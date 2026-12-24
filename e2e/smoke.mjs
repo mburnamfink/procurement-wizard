@@ -18,23 +18,24 @@ async function playthrough(name, viewport, seed) {
   const act = (a, arg) => page.click(`[data-act="${a}"]${arg ? `[data-arg="${arg}"]` : ''}`);
   await page.goto(`${file}?seed=${seed}`);
   await shot('1-visitors');
-  for (const who of ['pilot', 'senator', 'auditor']) {
+  for (const who of ['senator', 'auditor']) {
     await act('visit', who);
     if (who === 'senator') await shot('2-senator');
     await act('accept');
   }
   await act('closeDoor');
-  await page.locator('[data-act=strike]').first().click();
-  await page.locator('[data-act=strike]').first().click();
+  const forecastBefore = await page.locator('.compare b').innerText();
+  // Strike two lines that don't matter in this war.
+  for (let i = 0; i < 2; i++) await page.locator('tr:not(:has(.star)) [data-act=strike]').first().click();
+  if ((await page.locator('.compare b').innerText()) === forecastBefore) errors.push(`${name}: the forecast did not react`);
   await shot('3-requirement');
   await act('issue');
   if (await page.locator('[data-act=creepNo]').count()) {
     await shot('4-creep');
     await act('creepNo');
   }
-  await act('test', 'reliability');
-  await act('test', 'range');
-  if (await page.locator('[data-act=test]:not([disabled])').count()) errors.push(`${name}: tests should have run out`);
+  await page.locator('[data-act=fly]').first().click();
+  if (await page.locator('[data-act=fly]:not([disabled])').count()) errors.push(`${name}: flight tests should have run out`);
   await shot('5-flyoff');
   await page.locator('[data-act=award]').first().click();
   await page.waitForSelector('.report');

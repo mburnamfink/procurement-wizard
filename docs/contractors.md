@@ -24,7 +24,7 @@ Contractors are businesses with their own money, talents and habits. A Bid is as
 |---|---|
 | Engineering `E` | `investment × (1 − 0.5 × salesmanship) × efficiency` |
 | Capacity `K` | `2 + 2.8 × √E` |
-| Chance of a Flaw | `1 − 0.06 K`, limited to 15–80% |
+| Chance of a Flaw | `0.9 − 0.06 K`, limited to 15–50% |
 | Unit cost | multiplied by `1.15 − 0.15 × efficiency` |
 
 So a rich, wasteful company and a poor, brilliant one can arrive with similar aircraft for different reasons. A desperate company bids thin, hides Flaws and promises the most.

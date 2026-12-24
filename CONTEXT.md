@@ -90,8 +90,12 @@ _Avoid_: Proposal, offer
 **Claim**:
 What a Bid says the aircraft can do, as opposed to its true performance.
 
+**Staff Forecast**:
+An honest estimate, in ranges, of what each Contractor would build. The player's own staff make it, and they have nothing to sell.
+_Avoid_: Prediction, preview
+
 **Fly-off**:
-The stage where the player spends limited test slots to compare Claims with reality.
+The stage where the player compares Bids and spends limited flight tests, each revealing the truth about one aircraft.
 _Avoid_: Trial, evaluation
 
 **Award**:

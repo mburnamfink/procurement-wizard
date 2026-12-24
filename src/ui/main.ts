@@ -1,8 +1,9 @@
 import './style.css';
 import { VISITOR_TEXT } from '../content/visitors.ts';
 import { changeCost, decide, newCampaign, VISITS } from '../core/campaign.ts';
-import { ATTRS, type Attr, type Decision, type Requirement, type Testable, type VisitorId } from '../core/types.ts';
-import { ATTR_NAMES, viewOf, type Report, type View } from '../core/view.ts';
+import { HELPS, HURTS, STAGES } from '../core/aircraft.ts';
+import { ATTRS, type Attr, type Decision, type Requirement, type StageName, type VisitorId } from '../core/types.ts';
+import { ATTR_NAMES, bestLikely, forecast, middle, viewOf, type Forecast, type Range, type Report, type View } from '../core/view.ts';
 import { dollars, inUnits } from './units.ts';
 
 const app = document.querySelector<HTMLElement>('#app')!;
@@ -18,7 +19,7 @@ const pips = (n: number) => `<span class="pips" aria-label="${n}">${'●'.repeat
 
 function send(d: Decision) {
   state = decide(state, d);
-  if (d.t !== 'test') scrollTo(0, 0);
+  if (d.t !== 'fly') scrollTo(0, 0);
 }
 
 function header(v: View): string {
@@ -37,7 +38,7 @@ function header(v: View): string {
 /** Everything the player has learned or promised, kept in sight. */
 function notebook(v: View): string {
   const items = [
-    ...(v.pilotHint ? [`<b>Major Okafor:</b> “${v.pilotHint}”`] : []),
+    `<b>Major Okafor's briefing:</b> “${v.need.hint}”`,
     ...v.obligations.map((o) =>
       o.kind === 'award'
         ? `<b>You promised ${o.from}:</b> the contract goes to ${firm(v, o.to)}.`
@@ -70,49 +71,97 @@ function visitors(v: View): string {
       <p class="terms">${t.offer(v)}</p>
       <div class="row">${button('accept', t.accept, '', 'class="primary"')}${t.refuse ? button('refuse', t.refuse) : ''}</div></section>`;
   }
-  const last = v.met.at(-1);
   const waiting = v.visitsLeft
     ? v.visitors
         .map((id) => `<li><button class="card" data-act="visit" data-arg="${id}"><b>${VISITOR_TEXT[id].name}</b><span>${VISITOR_TEXT[id].waiting}</span></button></li>`)
         .join('')
     : '';
   return `<section class="paper"><h2>Outside your office</h2>
-    <p>The Air Service wants a new <b>Air Superiority Fighter</b>. ${v.met.length ? `You have time for ${v.visitsLeft || 'no'} more ${v.visitsLeft === 1 ? 'visitor' : 'visitors'}.` : `Six people want to talk to you first. You have time for ${VISITS}.`}</p>
-    ${last?.id === 'pilot' ? `<p class="speech">“${v.pilotHint}”</p>` : ''}
+    <p>The Air Service wants a new <b>Air Superiority Fighter</b>. ${v.met.length ? `You have time for ${v.visitsLeft || 'no'} more ${v.visitsLeft === 1 ? 'visitor' : 'visitors'}.` : `Five people want to talk to you first. You have time for ${VISITS}.`}</p>
+    ${v.met.length ? '' : `<p>Major Okafor is just back from a squadron, and has left you a briefing:</p><p class="speech">“${v.need.hint}”</p>`}
     <ul class="cards">${waiting}</ul>
     <div class="row">${button('closeDoor', v.visitsLeft ? 'Close the door and get to work' : 'Get to work', '', v.visitsLeft ? '' : 'class="primary"')}</div>
   </section>${v.contractors.some((c) => c.audit) ? dossiers(v) : ''}`;
 }
 
+const STAGE: Record<StageName, string> = { reach: 'Reach the fight', fight: 'Win the fight', survive: 'Come home' };
+const matters = (v: View, a: Attr) => Object.values(v.need.stages).some((w) => a in w);
+const names = (list: Attr[]) => list.map((a) => ATTR_NAMES[a]).join(', ');
+const helps = (a: Attr) => HELPS.flatMap(([x, y]) => (x === a ? [y] : y === a ? [x] : []));
+
+/** "0.8 behind to 0.1 ahead" */
+function gapText([low, high]: Range): string {
+  const side = (x: number) => (Math.abs(x) < 0.05 ? 'level' : `${Math.abs(x).toFixed(1)} ${x > 0 ? 'ahead' : 'behind'}`);
+  return side(low) === side(high) ? side(low) : `${side(low)} to ${side(high)}`;
+}
+/** Where an aircraft falls between two generations behind and one and a half ahead. The line is the Rival. */
+function gapBar([low, high]: Range): string {
+  const at = (x: number) => Math.max(0, Math.min(100, ((x + 2.5) / 4) * 100));
+  const mid = middle([low, high]);
+  const mood = mid >= 0.4 ? 'g-triumph' : mid >= -0.5 ? 'g-even' : mid >= -1.6 ? 'g-costly' : 'g-disaster';
+  return `<div class="gap ${mood}" role="img" aria-label="${gapText([low, high])}"><i style="left:${at(low)}%;width:${Math.max(2, at(high) - at(low))}%"></i></div>`;
+}
+const levelRange = ([low, high]: Range) => (high - low < 0.15 ? high.toFixed(1) : `${low.toFixed(1)}–${high.toFixed(1)}`);
+const odds = (p: number) => `1 in ${Math.round(1 / p)}`;
+
 function requirement(v: View): string {
   const cost = changeCost(v.wishList, draft);
   const over = cost > v.capital;
+  const now = forecast(state, draft);
+  const wish = bestLikely(forecast(state, v.wishList));
+  const best = bestLikely(now);
+  const spanned = (a: Attr): Range => {
+    const bids = now.filter((f) => f.willBid);
+    return [Math.min(...bids.map((f) => middle(f.lines[a]))), Math.max(...bids.map((f) => middle(f.lines[a])))];
+  };
   const rows = ATTRS.map((a) => {
-    const wish = v.wishList.lines[a];
-    const now = draft.lines[a];
-    const changed = wish !== now;
-    return `<tr class="${changed ? 'changed' : ''} ${now === undefined ? 'blank' : ''}">
-      <th scope="row">${ATTR_NAMES[a]}</th>
-      <td>${wish === undefined ? '<span class="quiet">not mentioned</span>' : `${inUnits(a, wish)} <span class="level">${wish}</span>`}</td>
-      <td>${now === undefined ? '<span class="quiet">left to chance</span>' : `${inUnits(a, now)} <span class="level">${now}</span>`}</td>
+    const asked = v.wishList.lines[a];
+    const mine = draft.lines[a];
+    const star = matters(v, a) ? ' <span class="star" title="Matters in the coming war">★</span>' : '';
+    const pet = v.obligations.some((o) => o.kind === 'keep' && o.line === a) ? '<br><span class="bad">promised</span>' : '';
+    return `<tr class="${asked !== mine ? 'changed' : ''} ${mine === undefined ? 'blank' : ''}">
+      <th scope="row">${ATTR_NAMES[a]}${star}${asked !== mine ? ' <span class="bad tag">changed</span>' : ''}${pet}<br><span class="side">${HURTS[a].length ? `hurts ${names(HURTS[a])}` : 'hurts nothing'}<br>helps with ${names(helps(a))}</span></th>
+      <td>${asked === undefined ? '<span class="quiet">not mentioned</span>' : `${inUnits(a, asked)} <span class="level">${asked}</span>`}</td>
+      <td>${mine === undefined ? '<span class="quiet">left blank</span>' : `${inUnits(a, mine)} <span class="level">${mine}</span>`}</td>
+      <td><b>${levelRange(spanned(a))}</b></td>
       <td class="tools">${
-        now === undefined
-          ? button('add', wish === undefined ? 'Demand' : 'Restore', a)
-          : `${button('less', '−', a, `aria-label="Lower ${ATTR_NAMES[a]}" ${now <= 3 ? 'disabled' : ''}`)}${button('more', '+', a, `aria-label="Raise ${ATTR_NAMES[a]}" ${now >= 9 ? 'disabled' : ''}`)}${button('strike', 'Strike', a, `aria-label="Strike ${ATTR_NAMES[a]}"`)}`
+        mine === undefined
+          ? button('add', asked === undefined ? 'Demand' : 'Restore', a)
+          : `${button('less', '−', a, `aria-label="Lower ${ATTR_NAMES[a]}" ${mine <= 3 ? 'disabled' : ''}`)}${button('more', '+', a, `aria-label="Raise ${ATTR_NAMES[a]}" ${mine >= 9 ? 'disabled' : ''}`)}${button('strike', 'Strike', a, `aria-label="Strike ${ATTR_NAMES[a]}"`)}`
       }</td></tr>`;
   }).join('');
   const caps = [null, 11, 12, 13, 14, 16, 18, 20];
   return `<section class="paper"><h2>Requirement: Air Superiority Fighter</h2>
-    <p>This is what the Air Service wants. Change it if you can afford to: every line that differs from the Wish List costs 1 Political Capital.
-    Level 3 is what the last generation could do, 6 is the current one, 9 is the next. Asking for everything has consequences.</p>
-    <table class="form"><thead><tr><th>Line</th><th>Wish List</th><th>Your Requirement</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+    <p>This is what the Air Service wants. Each line you change costs 1 Political Capital, however far you move it.
+    Level 3 is the last generation, 6 is the current one and 9 is the next. <b>Likely result</b> shows what the companies would really build, and updates as you edit.</p>
+    <div class="live"><div class="compare"><span>Best likely aircraft</span>${gapBar(best.gap)}<b>${gapText(best.gap)}</b>
+      <span>Under the original Wish List</span>${gapBar(wish.gap)}<span>${gapText(wish.gap)}</span></div>
+      <p class="${over ? 'bad' : ''}">Cost so far: ${cost} of your ${v.capital} Political Capital.${over ? ' You cannot afford this.' : ''}</p></div>
+    <table class="form"><thead><tr><th>Line (★ matters in this war)</th><th>Wish List</th><th>Your Requirement</th><th>Likely result</th><th></th></tr></thead><tbody>${rows}</tbody></table>
     <p><label>Cost Cap, per aircraft: <select data-change="cap">${caps
       .map((c) => `<option value="${c ?? ''}" ${c === draft.costCap ? 'selected' : ''}>${c === null ? 'None' : dollars(c)}</option>`)
       .join('')}</select></label></p>
+  </section>
+  <section class="paper"><h2>If you issued this today</h2>
+    <p class="quiet">The bars show generations against the Rival's fighter, which is the vertical line. Estimates are by your own staff, who have nothing to sell.</p>
+    ${forecastTable(v, now)}
     <div class="row">${button('issue', 'Issue the Requirement', '', `class="primary" ${over ? 'disabled' : ''}`)}
       <span class="${over ? 'bad' : ''}">Cost: ${cost} of your ${v.capital} Political Capital.${over ? ' You cannot afford this.' : ''}</span>
       ${cost ? button('reset', 'Start over') : ''}</div>
-  </section>${dossiers(v)}`;
+    <p class="quiet">Keep 1 in hand if you can. The Service sometimes adds a line afterwards, and refusing costs 1.</p></section>`;
+}
+
+function forecastTable(v: View, rows: Forecast[]): string {
+  const promised = v.obligations.find((o) => o.kind === 'award')?.to;
+  const sorted = [...rows].sort((a, b) => Number(b.willBid) - Number(a.willBid) || middle(b.gap) - middle(a.gap));
+  return `<div class="scroll"><table class="firms"><thead><tr><th>Company</th><th>Workload</th>${STAGES.map((s) => `<th>${STAGE[s]}</th>`).join('')}<th>Flaw risk</th><th>Against the Rival</th></tr></thead><tbody>${sorted
+    .map((f) => {
+      const c = v.contractors.find((x) => x.id === f.contractor)!;
+      return `<tr class="${f.willBid ? '' : 'blank'}"><td><b>${c.name}</b>${promised === c.id ? ' <span class="bad">promised</span>' : ''}<br><span class="side">${f.willBid ? '' : 'Unlikely to bid. '}${c.reputation.length ? `Good at ${names(c.reputation)}` : 'No special strength'}. ${c.finances}.${c.audit ? ` ${c.audit.efficiency}, ${c.audit.salesmanship.toLowerCase()}.` : ''}</span></td>
+      <td class="s-${f.strain.split(' ')[0]!.toLowerCase()}">${f.strain}</td>${STAGES.map((s) => `<td>${levelRange(f.stages[s])}</td>`).join('')}
+      <td>${odds(f.flawOdds)}</td><td>${gapBar(f.gap)}<span class="side">${gapText(f.gap)}</span></td></tr>`;
+    })
+    .join('')}</tbody></table></div>`;
 }
 
 function creep(v: View): string {
@@ -125,31 +174,25 @@ function creep(v: View): string {
 }
 
 function flyoff(v: View): string {
-  const lines: Testable[] = [...ATTRS.filter((a) => v.requirement.lines[a] !== undefined), ...ATTRS.filter((a) => v.requirement.lines[a] === undefined), 'reliability'];
-  const cell = (what: Testable, b: View['bids'][number]) => {
-    const real = b.measured[what];
-    const claim = what === 'reliability' ? null : b.claims[what];
-    const asked = what === 'reliability' ? undefined : v.requirement.lines[what];
-    const claimText = claim === null ? '“Excellent”' : inUnits(what, claim);
-    const short = claim !== null && asked !== undefined && claim < asked - 0.25;
-    if (real === undefined) return `<td class="${short ? 'short' : ''}">${claimText}${claim === null ? '' : ` <span class="level">${claim.toFixed(1)}</span>`}</td>`;
-    const lie = claim === null ? real < 4.5 : claim - real > 0.75;
-    return `<td class="${lie ? 'bad' : 'good'}">${lie ? `<s>${claimText}</s>` : claimText}<br><b>${inUnits(what, real)}</b> <span class="level">${real.toFixed(1)}</span></td>`;
+  const lines = [...ATTRS].sort((a, b) => Number(matters(v, b)) - Number(matters(v, a)));
+  const cell = (a: Attr, b: View['bids'][number]) => {
+    const claim = b.claims[a];
+    const brochure = claim === undefined ? '' : `<span class="side">brochure: ${claim.toFixed(1)}</span>`;
+    if (b.flight) return `<td class="flown"><b>${b.flight.lines[a].toFixed(1)}</b> <span class="side">${inUnits(a, b.flight.lines[a])}</span><br>${brochure}</td>`;
+    return `<td>${levelRange(b.staff.lines[a])}<br>${brochure}</td>`;
   };
+  const each = (f: (b: View['bids'][number]) => string) => v.bids.map((b) => `<td class="${b.flight ? 'flown' : ''}">${f(b)}</td>`).join('');
   return `<section class="paper"><h2>Fly-off</h2>
-    <p>Four companies have sent brochures. You can afford <b>${v.testsLeft} more ${v.testsLeft === 1 ? 'test' : 'tests'}</b>. A test measures one thing on every aircraft. Figures in amber admit to missing your Requirement.</p>
-    <div class="scroll"><table class="bids"><thead><tr><th>Line</th><th>You asked</th>${v.bids.map((b) => `<th>${firm(v, b.contractor)}</th>`).join('')}<th></th></tr></thead><tbody>
-    ${lines
-      .map((what) => {
-        const asked = what === 'reliability' ? undefined : v.requirement.lines[what];
-        return `<tr class="${asked === undefined ? 'blank' : ''}"><th scope="row">${ATTR_NAMES[what]}</th><td>${asked === undefined ? '<span class="quiet">did not ask</span>' : `<span class="level">${asked}</span>`}</td>${v.bids.map((b) => cell(what, b)).join('')}
-          <td>${v.tested.includes(what) ? 'Tested' : button('test', 'Test', what, `aria-label="Test ${ATTR_NAMES[what]}" ${v.testsLeft ? '' : 'disabled'}`)}</td></tr>`;
-      })
-      .join('')}
-    <tr><th scope="row">Quoted price</th><td>${v.requirement.costCap ? dollars(v.requirement.costCap) : ''}</td>${v.bids.map((b) => `<td>${dollars(b.price)}</td>`).join('')}<td></td></tr>
-    <tr class="award"><th scope="row">Award</th><td></td>${v.bids
-      .map((b) => `<td>${button('award', 'Award', b.contractor, `class="primary" aria-label="Award to ${firm(v, b.contractor)}"`)}${b.compliant ? '' : `<br><span class="bad">Fails the Requirement. A waiver costs 1 ${v.capital ? 'Political Capital' : 'Standing with Congress'}.</span>`}</td>`)
-      .join('')}<td></td></tr></tbody></table></div></section>${dossiers(v)}`;
+    <p>The Bids are in. Ranges are your staff's estimates, and the truth is inside them. The one thing they can't see is a hidden Flaw.
+    A flight test reveals <b>everything</b> about one aircraft, including Flaws. You have <b>${v.testsLeft || 'no'} flight ${v.testsLeft === 1 ? 'test' : 'tests'}</b> left.</p>
+    <div class="scroll"><table class="bids"><thead><tr><th></th>${v.bids.map((b) => `<th>${firm(v, b.contractor)}</th>`).join('')}</tr></thead><tbody>
+    <tr><th scope="row">Against the Rival</th>${each((b) => (b.flight ? `${gapBar([b.flight.gap, b.flight.gap])}<b>${gapText([b.flight.gap, b.flight.gap])}</b>` : `${gapBar(b.staff.gap)}${gapText(b.staff.gap)}`))}</tr>
+    <tr><th scope="row">Hidden Flaw</th>${each((b) => (b.flight ? (b.flight.flaw ? '<b class="bad">Yes. Often grounded.</b>' : '<b class="good">None</b>') : `${odds(b.staff.flawOdds)} risk<br><span class="side">about 1 generation worse if so</span>`))}</tr>
+    <tr><th scope="row">Quoted price</th>${each((b) => dollars(b.price))}</tr>
+    <tr><th scope="row">Flight test</th>${each((b) => (b.flight ? 'Flown' : button('fly', 'Fly it', b.contractor, `aria-label="Flight-test ${firm(v, b.contractor)}" ${v.testsLeft ? '' : 'disabled'}`)))}</tr>
+    <tr class="award"><th scope="row">Award</th>${each((b) => `${button('award', 'Award', b.contractor, `class="primary" aria-label="Award to ${firm(v, b.contractor)}"`)}${b.compliant ? '' : `<br><span class="bad">Fails the Requirement. A waiver costs 1 ${v.capital ? 'Political Capital' : 'Standing with Congress'}.</span>`}`)}</tr>
+    ${lines.map((a) => `<tr class="${matters(v, a) ? '' : 'blank'}"><th scope="row">${ATTR_NAMES[a]}${matters(v, a) ? ' <span class="star">★</span>' : ''}<br><span class="side">${v.requirement.lines[a] === undefined ? 'left blank' : `you asked for ${v.requirement.lines[a]}`}</span></th>${v.bids.map((b) => cell(a, b)).join('')}</tr>`).join('')}
+    </tbody></table></div></section>`;
 }
 
 const VERDICT: Record<Report['outcome'], [string, string]> = {
@@ -158,7 +201,6 @@ const VERDICT: Record<Report['outcome'], [string, string]> = {
   costly: ['A costly war', 'Our fighter was about a generation behind. Pilots made up the difference, and paid for it.'],
   disaster: ['Disaster', 'Our fighter was about two generations behind. Squadrons were withdrawn within a month.'],
 };
-const STAGE = { reach: 'Reach the fight', fight: 'Find and hurt the enemy', survive: 'Come home' };
 
 function report(v: View): string {
   const r = v.report!;
@@ -172,7 +214,10 @@ function report(v: View): string {
     <div class="stages">${r.stages
       .map((s) => `<div class="${s.stage === r.weakest ? 'weakest' : ''}"><span>${STAGE[s.stage]}${s.stage === r.weakest ? ' (weakest)' : ''}</span><meter min="0" max="10" low="4" high="5.5" optimum="9" value="${s.score}"></meter><span class="level">${s.score.toFixed(1)}</span></div>`)
       .join('')}</div>
-    <h3>Why</h3><ul>${r.causes.map((c) => `<li>${c}</li>`).join('')}</ul></section>
+    <h3>What your Requirement did</h3>
+    <p>Had you issued the original Wish List, ${firm(v, r.winner)}'s aircraft would have been <b>${gapText([r.wishListGap, r.wishListGap])}</b>.${r.changes.length ? ' Each change, on its own:' : ' You changed nothing.'}</p>
+    ${r.changes.length ? `<table class="changes"><tbody>${r.changes.map((c) => `<tr><td>${c.text}</td><td class="${c.worth > 0.04 ? 'good' : c.worth < -0.04 ? 'bad' : 'quiet'}">${Math.abs(c.worth) < 0.05 ? 'made no difference' : `${c.worth > 0 ? '+' : '−'}${Math.abs(c.worth).toFixed(1)} generations`}</td></tr>`).join('')}</tbody></table>` : ''}
+    <h3>Why it ended this way</h3><ul>${r.causes.map((c) => `<li>${c}</li>`).join('')}</ul></section>
   <section class="paper"><h2>What was really on the table</h2><div class="scroll"><table class="bids"><thead><tr><th>True performance</th>${r.truth.map((t) => `<th>${firm(v, t.contractor)}${t.contractor === r.winner ? '<br>(your choice)' : ''}</th>`).join('')}</tr></thead><tbody>
     ${ATTRS.map((a) => {
       const matters = Object.values(r.need.stages).some((w) => w[a as Attr]);
@@ -224,7 +269,7 @@ app.addEventListener('click', (e) => {
     issue: () => send({ t: 'issue', requirement: draft }),
     creepYes: () => send({ t: 'creep', accept: true }),
     creepNo: () => send({ t: 'creep', accept: false }),
-    test: () => send({ t: 'test', what: arg as Testable }),
+    fly: () => send({ t: 'fly', contractor: arg }),
     award: () => send({ t: 'award', contractor: arg }),
     again: () => restart(Math.floor(Math.random() * 1e6) + 1),
     retry: () => restart(state.seed),

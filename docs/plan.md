@@ -12,12 +12,12 @@ A campaign has 11 Cycles, from 1947 to 1991. Each has six steps.
 2. **Open a Program.** Choose which of the twelve Classes to work on. The rest get Routine Procurement.
 3. **Visitors and money.** Six are waiting and you can see four. They bring warnings, requests and offers. Split development money between Basic Research and Company Funding.
 4. **Requirement.** Spend Political Capital to change the Wish List, then issue it. The Service may come back later with new demands.
-5. **Fly-off and Award.** Read the Bids, choose two of six tests, pick a winner and an order size.
+5. **Fly-off and Award.** Compare the Bids with your staff's estimates, flight-test one aircraft, and pick a winner and an order size.
 6. **Consequences.** Patrons react, Contractors gain or lose money, and a Conflict may break out.
 
 ### Worked example
 
-The Air Service wants an Air Superiority Fighter with Top Speed 8, Climb Rate 7, Range 7, Max G 6, Payload 7 and Radar 8. A visiting pilot describes friends shot down far from home by aircraft they never saw, so you want Range, Max G and Radar. You have 4 Political Capital, enough to delete Top Speed, Climb Rate and Payload. That leaves those three to chance, and leaves you 1 to resist with if the Service changes its mind.
+The Air Service wants an Air Superiority Fighter with Top Speed 8, Climb Rate 7, Range 7, Max G 6, Payload 7 and Radar 8. A visiting pilot describes friends shot down far from home by aircraft they never saw, so you want Range, Max G and Radar. You have 4 Political Capital, enough to delete Top Speed, Climb Rate and Payload. The staff forecast improves with each cut. That leaves you 1 to resist with if the Service changes its mind.
 
 A senator offers 2 more if the contract goes to a plant in their district. That plant belongs to the Contractor with the best brochures. You can take the deal and lose your free choice at the Award, or refuse it and spend everything you have. You can also issue the Wish List unchanged, which pleases the generals and buys a bad aircraft.
 
@@ -29,7 +29,7 @@ All numbers are starting values, to be changed on evidence. Attributes and Relia
 
 - The Wish List sets six Attributes between 6 and 8.
 - Deleting, lowering or raising one line costs 1 Political Capital. So does adding a Cost Cap, which excludes any Bid quoted above it.
-- A deleted line becomes a Blank Line: its true value is half the Contractor's Strength plus a random 0 to 3, reduced by trade-offs and raised by the State of the Art.
+- A deleted line becomes a Blank Line: its true value is half the Contractor's Strength plus a random 0.5 to 2.5, reduced by trade-offs and raised by the State of the Art.
 - Requirement Creep: after issue, the Service may demand one Blank Line be filled at 6 to 8. Refusing costs 1 Political Capital.
 - You start with 4 Political Capital and gain 1 each Cycle. Favors give 1 or 2 each. Each point is owed by a named person and vanishes if they lose power.
 - Reliability never appears on the form. You have to learn to care about it.
@@ -44,12 +44,16 @@ Each Contractor has a Strength per Attribute (1 to 6) and a Salesmanship from 0 
 | Demand `D` | sum of the gaps, plus conflicts and minus helpful pairs (see [attributes.md](attributes.md)) |
 | Overreach `O` | `max(0, D − K)` |
 | True performance | `max(Strength, threshold)`, minus a share of `O` in proportion to that gap |
-| Reliability | random from 6 to 7.5, minus `0.5 O`, minus 5 if it has a Flaw; limited to 1–9 |
+| Reliability | random from 6 to 7.5, minus `0.5 O`, minus 3.5 if it has a Flaw; limited to 1–9 |
 | True unit cost | `10 × (1 + 0.025 D + 0.08 O)`, adjusted for Efficiency |
 | Claim | true performance plus `Salesmanship ×` the shortfall |
 | Quoted price | `true cost × 1.12 × (1 − 0.3 × Salesmanship)` |
 
-A Bid is eligible if every Claim is within 2 of its threshold. A stricter rule left fewer than two eligible Bids on average. If none is eligible, all are admitted under a waiver. Testing an Attribute or Reliability reveals its true value for every Bid.
+A Bid is eligible if every Claim is within 2 of its threshold. A stricter rule left fewer than two eligible Bids on average. If none is eligible, all are admitted under a waiver. A flight test reveals everything about one aircraft, including any Flaw.
+
+### Staff forecast
+
+While the player edits, the staff estimate what every company would build: ranges for each Attribute and Stage, workload, Flaw odds and the likely gap to the Rival. The truth is always inside the ranges, unless there is a Flaw. An audit makes them much narrower.
 
 ### Research and funding
 
@@ -93,28 +97,26 @@ Political Capital, Cost Caps and Conflicts have not been simulated.
 
 Each one ends with something to play or measure. Don't start the next until its question is answered.
 
-### M1: One Program (built, needs playtesting)
+### M1: One Program (second version, needs playtesting)
 
 **Question: is it fun to edit a Requirement and judge the Bids?**
 
 - Project scaffold, seeded random numbers, and the Requirement, Bid, Fly-off and Award rules.
-- One plain HTML screen: Wish List, Political Capital, four Bids, two tests, Award, and a report revealing the truth.
-- Six Visitors, of whom you can see three.
+- One plain HTML screen: Wish List, Political Capital, live staff forecast, four Bids, a flight test, Award, and a report showing what each change was worth.
+- A free briefing on the coming war, and five Visitors, of whom you can see two.
 - One 1951 Air Superiority Fighter with a six-line Wish List, four Contractors with cash and Efficiency, Blank Lines, trade-offs, Reliability Flaws, the Cost Cap and one Requirement Creep event.
 - Bots: rubber-stamper, blind cutter, blank form, cheapest and careful.
 
 **Done when** the careful bot clearly beats the others, players find the choice of winner hard, and three people have played it. Stop and redesign if they don't want a second try.
 
-**Bot results,** 8,000 Programs each. The gap is in generations against the Rival.
+**Bot results,** 300 Programs each. The gap is in generations against the Rival. See [playtests.md](playtests.md) for what changed and why.
 
 | Player | Gap | Triumph | Even | Costly | Disaster |
 |---|---|---|---|---|---|
-| Issues the Wish List, buys the cheapest | −1.22 | 0% | 3% | 82% | 16% |
-| Cuts blindly | −0.88 | 3% | 19% | 70% | 8% |
-| Good Requirement, cheapest Bid | −0.26 | 19% | 40% | 42% | 0% |
-| Careful and clean | −0.06 | 25% | 49% | 27% | 0% |
-| Takes every favor | −0.17 | 20% | 45% | 35% | 0% |
-| Takes only favors that suit the war | +0.05 | 32% | 43% | 24% | 0% |
+| Issues the Wish List, buys the cheapest | −1.10 | 0% | 3% | 95% | 2% |
+| Newcomer: strikes three junk lines | −0.02 | 24% | 54% | 22% | 0% |
+| Careful, sees nobody | +0.33 | 48% | 42% | 10% | 0% |
+| Careful, plus any one Visitor | +0.34 to +0.47 | 46–54% | 38–46% | 5–9% | 0% |
 
 **Known gaps:** the Paper Trail and Standing are tracked but have no consequences until M2, and a refused or ignored Visitor doesn't come back.
 

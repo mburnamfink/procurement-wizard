@@ -15,6 +15,8 @@ Browser game about writing aircraft requirements and picking bids. `docs/plan.md
 
 - `src/core/` is pure and deterministic: no DOM, clock or `Math.random`. Use `stream(seed, label)`.
 - The UI and bots read `viewOf(state)` and act through `decide`. Neither touches hidden values.
+- The staff forecast must contain the truth unless there is a Flaw. Tests enforce this.
+- Read `docs/playtests.md` before changing rules or numbers.
 - Every bad outcome must name a decision that caused it.
 
 ## Tone

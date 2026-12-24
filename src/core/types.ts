@@ -1,7 +1,7 @@
 export const ATTRS = ['speed', 'climb', 'ceiling', 'range', 'maxG', 'payload', 'radar', 'nav'] as const;
 export type Attr = (typeof ATTRS)[number];
 export type Levels = Record<Attr, number>;
-/** What a test slot can measure. */
+/** Anything that can be measured on an aircraft. */
 export type Testable = Attr | 'reliability';
 
 export type Weights = Partial<Record<Attr, number>>;
@@ -12,7 +12,7 @@ export interface Need {
   id: string;
   name: string;
   stages: Record<StageName, Weights>;
-  /** What the pilot says about it. */
+  /** What Major Okafor says about it. */
   hint: string;
   /** Ambiguous press coverage. */
   headline: string;
@@ -39,7 +39,8 @@ export interface Requirement {
 
 export interface Bid {
   contractor: string;
-  claims: Levels;
+  /** The brochure. Covers only demanded lines. */
+  claims: Partial<Levels>;
   price: number;
   compliant: boolean;
   /** Everything below is hidden until the report. */
@@ -52,7 +53,7 @@ export interface Bid {
   overreach: number;
 }
 
-export type VisitorId = 'pilot' | 'senator' | 'salesman' | 'auditor' | 'engineer' | 'general';
+export type VisitorId = 'senator' | 'salesman' | 'auditor' | 'engineer' | 'general';
 
 export type Obligation =
   | { kind: 'award'; to: string; from: string }
@@ -76,13 +77,15 @@ export interface State {
   obligations: Obligation[];
   /** Things the player has been told. */
   notes: string[];
-  knowsNeed: boolean;
-  audited: string[];
+  audited: boolean;
+  /** Bidders scared off by the hunting weekend. */
+  scared: number;
   met: { id: VisitorId; accepted: boolean }[];
   offers: { senatorFirm: string; salesFirm: string; petLine: Attr };
   creep: { line: Attr; level: number; accepted: boolean | null } | null;
   bids: Bid[];
-  tested: Testable[];
+  /** Contractors whose aircraft have been flight-tested. */
+  flown: string[];
   testsLeft: number;
   award: { contractor: string; waiver: boolean } | null;
 }
@@ -92,5 +95,5 @@ export type Decision =
   | { t: 'closeDoor' }
   | { t: 'issue'; requirement: Requirement }
   | { t: 'creep'; accept: boolean }
-  | { t: 'test'; what: Testable }
+  | { t: 'fly'; contractor: string }
   | { t: 'award'; contractor: string };

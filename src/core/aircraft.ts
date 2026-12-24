@@ -26,7 +26,11 @@ export const HELPS: [Attr, Attr][] = [
 ];
 
 const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
-const levels = (f: (a: Attr) => number): Levels => Object.fromEntries(ATTRS.map((a) => [a, f(a)])) as Levels;
+function levels(f: (a: Attr) => number): Levels {
+  const out = {} as Levels;
+  for (const a of ATTRS) out[a] = f(a);
+  return out;
+}
 
 export const demanded = (req: Requirement) => ATTRS.filter((a) => req.lines[a] !== undefined);
 
@@ -44,15 +48,23 @@ export function capacityOf(c: Contractor, investment: number): number {
   return 2 + 2.8 * Math.sqrt(investment * (1 - 0.5 * c.salesmanship) * c.efficiency);
 }
 
-export function makeBid(seed: number, c: Contractor, req: Requirement): Bid {
-  const r = stream(seed, `bid:${c.id}`);
-  // Draw every random number up front so that changing the Requirement doesn't change the luck.
-  const luck = levels(() => between(r, 0, 3));
-  const flawRoll = r();
-  const wear = between(r, 0, 1.5);
+/** The luck of the drawing board: what a company does with lines nobody specified, and how well it is built. */
+export interface Luck {
+  blanks: Levels;
+  wear: number;
+  flawRoll: number;
+}
+export const WEAR = 1.5;
 
-  const investment = invest(c, req);
-  const capacity = capacityOf(c, investment);
+export function luckOf(seed: number, c: Contractor): Luck {
+  const r = stream(seed, `bid:${c.id}`);
+  return { blanks: levels(() => between(r, 0.5, 2.5)), flawRoll: r(), wear: between(r, 0, WEAR) };
+}
+
+export const flawOdds = (capacity: number) => clamp(0.9 - 0.06 * capacity, 0.15, 0.5);
+
+/** How much engineering a Requirement asks of a company, and what its demands do to the lines left blank. */
+export function workloadOf(c: Contractor, req: Requirement) {
   const lines = demanded(req);
   const gap = levels((a) => Math.max(0, (req.lines[a] ?? 0) - c.strengths[a]));
   const push = lines.reduce((sum, a) => sum + gap[a], 0);
@@ -65,32 +77,46 @@ export function makeBid(seed: number, c: Contractor, req: Requirement): Bid {
     }
   for (const [a, b] of HELPS)
     if (req.lines[a] !== undefined && req.lines[b] !== undefined) workload -= 0.5 * Math.min(gap[a], gap[b]);
+  return { gap, push, drag, workload };
+}
 
+/** What a company builds, given its capacity and luck. More capacity or luck never makes it worse. */
+export function design(c: Contractor, req: Requirement, capacity: number, luck: Levels, wear: number, flaw: boolean) {
+  const { gap, push, drag, workload } = workloadOf(c, req);
   const overreach = Math.max(0, workload - capacity);
-  const shortfall = (a: Attr) => (push ? (overreach * gap[a]) / Math.max(workload, push) : 0);
   const actual = levels((a) => {
     const asked = req.lines[a];
     return asked === undefined
       ? clamp(luck[a] + c.strengths[a] * 0.5 - drag[a], 0.5, 10)
-      : Math.max(1, Math.max(c.strengths[a], asked) - shortfall(a));
+      : Math.max(1, Math.max(c.strengths[a], asked) - (push ? (overreach * gap[a]) / Math.max(workload, push) : 0));
   });
-  const flaw = flawRoll < clamp(1 - 0.06 * capacity, 0.15, 0.8);
-  const reliability = clamp(7.5 - wear - 0.5 * overreach - (flaw ? 5 : 0), 1, 9);
+  const reliability = clamp(7.5 - wear - 0.5 * overreach - (flaw ? 3.5 : 0), 1, 9);
   const cost = 10 * (1 + 0.025 * workload + 0.08 * overreach) * (1.15 - 0.15 * c.efficiency);
-  const claims = levels((a) => {
-    const asked = req.lines[a];
-    return asked === undefined
-      ? Math.min(10, actual[a] + 2 * c.salesmanship)
-      : actual[a] + Math.max(0, asked - actual[a]) * c.salesmanship;
-  });
+  return { actual, reliability, cost, overreach };
+}
+
+export function makeBid(seed: number, c: Contractor, req: Requirement): Bid {
+  const luck = luckOf(seed, c);
+  const investment = invest(c, req);
+  const capacity = capacityOf(c, investment);
+  const flaw = luck.flawRoll < flawOdds(capacity);
+  const { actual, reliability, cost, overreach } = design(c, req, capacity, luck.blanks, luck.wear, flaw);
+  // Brochures only cover what was asked for, and stretch only where the aircraft falls short.
+  const claims = Object.fromEntries(
+    demanded(req).map((a) => [a, actual[a] + Math.max(0, req.lines[a]! - actual[a]) * c.salesmanship]),
+  ) as Partial<Levels>;
   const price = cost * 1.12 * (1 - 0.3 * c.salesmanship);
   const compliant =
-    lines.every((a) => claims[a] >= req.lines[a]! - COMPLIANCE_SLACK) && (req.costCap === null || price <= req.costCap);
+    demanded(req).every((a) => claims[a]! >= req.lines[a]! - COMPLIANCE_SLACK) &&
+    (req.costCap === null || price <= req.costCap);
   return { contractor: c.id, claims, price, compliant, actual, reliability, flaw, cost, investment, capacity, overreach };
 }
 
 export function stageScore(need: Need, stage: StageName, of: Levels): number {
-  return Object.entries(need.stages[stage]).reduce((sum, [a, w]) => sum + w * of[a as Attr], 0);
+  const weights = need.stages[stage];
+  let sum = 0;
+  for (const a in weights) sum += weights[a as Attr]! * of[a as Attr];
+  return sum;
 }
 
 /** One terrible Stage ruins the aircraft. */
@@ -107,7 +133,7 @@ export function generationGap(score: number, cost: number, rival = 0): number {
   return (score - PAR_SCORE) / SCORE_PER_GENERATION + 0.3 * Math.log2(PAR_COST / cost) - rival;
 }
 /** A competent, unremarkable aircraft of the current generation. */
-export const PAR_SCORE = 3.4;
+export const PAR_SCORE = 3.2;
 export const PAR_COST = 12;
 /** Mission score separating one generation from the next. */
 const SCORE_PER_GENERATION = 2;

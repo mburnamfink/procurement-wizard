@@ -51,7 +51,6 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
 th, td { text-align: left; vertical-align: top; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--rule); }
 tr.blank th, tr.blank td { background: #0000000a; font-weight: normal; }
-tr.changed th::after { content: ' (changed)'; color: var(--stamp); font-weight: normal; font-size: 0.8rem; }
 .tools { white-space: nowrap; }
 .tools button { margin-right: 0.3rem; padding: 0.1rem 0.55rem; }
 .report h2 { font-size: 2rem; }
@@ -73,3 +72,23 @@ tr.changed th::after { content: ' (changed)'; color: var(--stamp); font-weight: 
 @media (max-width: 60rem) {
   .bids th:first-child { position: sticky; left: 0; background: var(--paper); box-shadow: 1px 0 0 var(--rule); }
 }
+.side { font-size: 0.8rem; font-weight: normal; color: var(--faint); }
+.star { color: var(--stamp); }
+.gap { position: relative; height: 0.8rem; min-width: 9rem; background: #0000001a; margin: 0.3rem 0; }
+.gap::after { content: ''; position: absolute; left: 62.5%; top: -0.2rem; bottom: -0.2rem; border-left: 2px solid var(--ink); }
+.gap i { position: absolute; top: 0; bottom: 0; }
+.g-triumph i { background: var(--good); }
+.g-even i { background: #4f7a94; }
+.g-costly i { background: #c58a1a; }
+.g-disaster i { background: var(--stamp); }
+.compare { display: grid; grid-template-columns: max-content minmax(8rem, 1fr) max-content; gap: 0.4rem 1rem; align-items: center; }
+.s-comfortable { color: var(--good); }
+.s-overreaching { color: var(--amber); }
+.s-fantasy { color: var(--stamp); font-weight: bold; }
+.flown { background: #fffaf0; }
+.changes { width: auto; }
+@media (max-width: 60rem) { .compare { grid-template-columns: 1fr; } }
+.live { position: sticky; top: 4.1rem; z-index: 1; background: #fffaf0; border: 1px solid var(--ink); padding: 0.6rem 0.9rem; margin: 1rem 0; }
+.live p { margin: 0.4rem 0 0; }
+.tag { font-size: 0.8rem; font-weight: normal; }
+@media (max-width: 60rem) { .live { top: 0; padding: 0.4rem 0.6rem; font-size: 0.85rem; } }
