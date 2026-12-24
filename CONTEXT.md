@@ -1,0 +1,171 @@
+# Procurement Wizard
+
+A dark satire in which the player runs aircraft procurement for a Cold War superpower. This glossary fixes the words used in design, code and UI.
+
+## The work
+
+**Cycle**:
+One turn of the game: four years, two Programs, and whatever the world does about it.
+_Avoid_: Turn, round, generation
+
+**Program**:
+The effort to replace the aircraft in one Class, from Wish List to Award.
+_Avoid_: Project, contract
+
+**Class**:
+The job an aircraft exists to do, such as Interceptor or Naval Patrol. There are twelve.
+_Avoid_: Role, type, sector
+
+**Joint Program**:
+A Program for one aircraft that must serve two Classes.
+_Avoid_: Multi-role, common airframe
+
+**Wish List**:
+The performance a Service asks for when a Program opens. It describes what the Service wants, not what the next war needs.
+_Avoid_: Specs, requirements
+
+**Requirement**:
+The document the player issues to Contractors, made of thresholds for some Attributes and an optional Cost Cap. It starts as a copy of the Wish List.
+_Avoid_: RFP, spec, tender
+
+**Attribute**:
+A measurable quality a Requirement can demand, such as Top Speed or Range. New ones appear as technology advances.
+_Avoid_: Stat
+
+**Option**:
+A yes-or-no feature on the Requirement: VTOL, Gun or Stealth.
+
+**Twist**:
+The way a particular Conflict changes what a Class needs.
+
+**Blank Line**:
+An Attribute the Requirement leaves unspecified. Its true value is left to chance, and differs between Bids.
+_Avoid_: Unset, default
+
+**Cost Cap**:
+The highest quoted unit price the Requirement allows. It limits what Contractors quote, not what the aircraft ends up costing.
+
+**Requirement Creep**:
+A Service changing its demands after the Requirement has been issued.
+_Avoid_: Change request
+
+**Strengths**:
+The Attributes in which a Contractor is better than its competitors.
+_Avoid_: Specialty, stats
+
+**Efficiency**:
+How much engineering a Contractor gets from each dollar.
+
+**Salesmanship**:
+The share of effort a Contractor puts into persuading instead of engineering.
+_Avoid_: Puffery, honesty
+
+**Unasked Quality**:
+Something that matters but never appears on a Wish List or Requirement: Reliability, Handling, Maintainability or Growth.
+_Avoid_: Hidden stat
+
+**Flaw**:
+A serious defect in one Unasked Quality of a Bid, which the Contractor doesn't disclose.
+_Avoid_: Bug, defect
+
+**Reliability**:
+How often the aircraft works. It is an Unasked Quality.
+_Avoid_: Quality, readiness
+
+**Need**:
+What the next Conflict will actually reward in a Class. The player never sees it directly.
+_Avoid_: Meta, threat
+
+**Bid**:
+A Contractor's answer to a Requirement: a set of Claims and a price.
+_Avoid_: Proposal, offer
+
+**Claim**:
+What a Bid says the aircraft can do, as opposed to its true performance.
+
+**Fly-off**:
+The stage where the player spends limited test slots to compare Claims with reality.
+_Avoid_: Trial, evaluation
+
+**Award**:
+The choice of one Bid for production, and the number of aircraft ordered.
+_Avoid_: Selection, purchase
+
+**Arsenal**:
+All the aircraft in service, by Class, with their age and true performance.
+_Avoid_: Inventory, fleet
+
+**Basic Research**:
+Public spending that slowly raises the State of the Art for everyone.
+_Avoid_: R&D, tech tree
+
+**Company Funding**:
+Money given to one Contractor to strengthen its next Bid or keep it alive.
+_Avoid_: Investment, subsidy
+
+**State of the Art**:
+What any competent Contractor can achieve without strain. It rises over the campaign.
+_Avoid_: Tech level
+
+## The people
+
+**Service**:
+A branch of the armed forces that issues Wish Lists and must live with the results.
+_Avoid_: Military, customer
+
+**Contractor**:
+A company that submits Bids. It can grow, merge or go bankrupt.
+_Avoid_: Company, vendor, manufacturer
+
+**Patron**:
+A power whose support keeps the player employed: the Services, Congress or the Secretary.
+_Avoid_: Faction, stakeholder
+
+**Visitor**:
+A person who comes to the player's desk with information, a request or an offer.
+_Avoid_: NPC, event, card
+
+## The pressures
+
+**Standing**:
+How much one Patron trusts the player.
+_Avoid_: Reputation, approval
+
+**Political Capital**:
+Favors owed to the player by named people, spent to depart from the Wish List. It is lost when the person who owes it loses power.
+_Avoid_: Leverage, influence, bribes
+
+**Obligation**:
+A promise given in return for Political Capital, which constrains a later decision.
+_Avoid_: Quest, debt
+
+**Paper Trail**:
+The accumulated evidence of what the player did to get things done.
+_Avoid_: Corruption, scandal
+
+**Hearing**:
+A public inquiry in which the Paper Trail is read back to the player.
+
+## The world
+
+**Rival**:
+The opposing superpower.
+_Avoid_: Enemy
+
+**Tension**:
+How close the two superpowers are to nuclear war.
+
+**Strain**:
+How close the Rival's economy is to collapse from matching the player's spending.
+
+**Conflict**:
+A limited war that tests several Classes of the Arsenal at once.
+_Avoid_: Battle, challenge
+
+**Stage**:
+One of the three parts of a sortie: Reach, Fight or Survive. The weakest one drags down the whole mission.
+_Avoid_: Phase, step
+
+**After-Action Report**:
+The account of a Conflict that names the player's decisions that caused the result.
+_Avoid_: Results screen, feedback

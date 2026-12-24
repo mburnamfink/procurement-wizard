@@ -1,7 +1,7 @@
 # Overview
 Procurement Wizard is a dark satire video game about the messed up world of defense procurement.  You play a procurement bureaucrat who is responsible for choosing ongoing generations of your country's weapon systems.
 
-You have to balance the ever-changing requirements of the military, the technical strength of different companies, political demands to manufacture in certain districts, scientific breakthroughs, and uncertain geopolitics. Do your job poorly and your budget is cut and you are eventually fired. Do it well, and your nation wins war after war, until one day the situation is pushed too far and the world ends in thermonuclear fire. The "best" ending of outspending your enemy 
+You have to balance the ever-changing requirements of the military, the technical strength of different companies, political demands to manufacture in certain districts, scientific breakthroughs, and uncertain geopolitics. Do your job poorly and your budget is cut and you are eventually fired. Do it well, and your nation wins war after war, until one day the situation is pushed too far and the world ends in thermonuclear fire. The "best" ending is outspending your enemy until their economy collapses.
 
 ## Design Inspirations
 * Papers Please
