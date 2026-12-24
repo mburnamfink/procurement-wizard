@@ -34,14 +34,14 @@ No general ever visits to ask for one.
 
 ### Twelve slots, too few Programs
 
-A Cycle has two Programs, so a full campaign has 22 for twelve Classes. Something is always rotting. There are two ways to cheat:
+A campaign has eleven Programs for twelve Classes. The ones you ignore get Routine Procurement: a mediocre aircraft, usually a generation behind. That is bad but not fatal. There are two ways to cheat:
 
 - **Press another Class into service.** An empty or obsolete slot is filled by the nearest relative at half strength.
 - **Run a Joint Program.** One aircraft for two Classes, for the price of one. It must satisfy both Wish Lists, and both Services get to change their minds. This is how you build an F-111.
 
 ## Attributes
 
-These are lines on the Requirement, from 0 to 10. A Service's Wish List picks six, usually including two of the three that matter. Examples are for fighters; larger aircraft use the same scale with larger ranges and loads.
+These are lines on the Requirement, from 0 to 10. A Service's Wish List picks six, usually including two of the three that matter. Levels are relative to the times, as explained in [generations.md](generations.md), so these examples suit a late Cold War fighter.
 
 | Attribute | At 3 | At 6 | At 9 | What it does |
 |---|---|---|---|---|

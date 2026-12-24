@@ -5,7 +5,7 @@ A dark satire in which the player runs aircraft procurement for a Cold War super
 ## The work
 
 **Cycle**:
-One turn of the game: four years, two Programs, and whatever the world does about it.
+One turn of the game: four years, one Program, and whatever the world does about it.
 _Avoid_: Turn, round, generation
 
 **Program**:
@@ -15,6 +15,13 @@ _Avoid_: Project, contract
 **Class**:
 The job an aircraft exists to do, such as Interceptor or Naval Patrol. There are twelve.
 _Avoid_: Role, type, sector
+
+**Routine Procurement**:
+How the bureaucracy renews Classes the player ignores, without ambition or results.
+
+**Generation**:
+A step in what aircraft can do, worth 3 levels on any Attribute.
+_Avoid_: Era, tier
 
 **Joint Program**:
 A Program for one aircraft that must serve two Classes.

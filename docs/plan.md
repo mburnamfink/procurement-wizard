@@ -1,6 +1,6 @@
 # Build plan
 
-This turns [design.md](design.md) into something buildable. Terms are defined in [CONTEXT.md](../CONTEXT.md), the aircraft model is in [attributes.md](attributes.md), the companies are in [contractors.md](contractors.md), and the reasons for the main choices are in [adr/](adr/). Each ADR is marked proposed or accepted.
+This turns [design.md](design.md) into something buildable. Terms are defined in [CONTEXT.md](../CONTEXT.md), the aircraft model is in [attributes.md](attributes.md), the companies are in [contractors.md](contractors.md), the historical baseline is in [generations.md](generations.md), and the reasons for the main choices are in [adr/](adr/). Each ADR is marked proposed or accepted.
 
 **The pitch:** the generals want an aircraft that does everything. You know it will be a disaster. Fixing the paperwork takes political capital, and the only people offering any are the ones you shouldn't owe.
 
@@ -9,15 +9,15 @@ This turns [design.md](design.md) into something buildable. Terms are defined in
 A campaign has 11 Cycles, from 1947 to 1991. Each has six steps.
 
 1. **Newspaper.** Results of earlier decisions, plus hints about Tension, Strain and the next war.
-2. **Open two Programs.** Choose which of the twelve Classes to replace. The rest get older.
+2. **Open a Program.** Choose which of the twelve Classes to work on. The rest get Routine Procurement.
 3. **Visitors and money.** Six are waiting and you can see four. They bring warnings, requests and offers. Split development money between Basic Research and Company Funding.
 4. **Requirement.** Spend Political Capital to change the Wish List, then issue it. The Service may come back later with new demands.
-5. **Fly-off and Award.** For each Program: read the Bids, choose two of six tests, pick a winner and an order size.
+5. **Fly-off and Award.** Read the Bids, choose two of six tests, pick a winner and an order size.
 6. **Consequences.** Patrons react, Contractors gain or lose money, and a Conflict may break out.
 
 ### Worked example
 
-The Air Service wants an Air Superiority Fighter with Top Speed 8, Climb Rate 7, Range 7, Max G 6, Payload 7 and Radar 8. A visiting pilot describes friends shot down far from home by aircraft they never saw, so you want Range, Max G and Radar. You have 3 Political Capital, enough to delete Top Speed, Climb Rate and Payload. That leaves those three to chance, and leaves you nothing to resist with if the Service changes its mind.
+The Air Service wants an Air Superiority Fighter with Top Speed 8, Climb Rate 7, Range 7, Max G 6, Payload 7 and Radar 8. A visiting pilot describes friends shot down far from home by aircraft they never saw, so you want Range, Max G and Radar. You have 4 Political Capital, enough to delete Top Speed, Climb Rate and Payload. That leaves those three to chance, and leaves you 1 to resist with if the Service changes its mind.
 
 A senator offers 2 more if the contract goes to a plant in their district. That plant belongs to the Contractor with the best brochures. You can take the deal and lose your free choice at the Award, or refuse it and spend everything you have. You can also issue the Wish List unchanged, which pleases the generals and buys a bad aircraft.
 
@@ -31,7 +31,7 @@ All numbers are starting values, to be changed on evidence. Attributes and Relia
 - Deleting, lowering or raising one line costs 1 Political Capital. So does adding a Cost Cap, which excludes any Bid quoted above it.
 - A deleted line becomes a Blank Line: its true value is half the Contractor's Strength plus a random 0 to 3, reduced by trade-offs and raised by the State of the Art.
 - Requirement Creep: after issue, the Service may demand one Blank Line be filled at 6 to 8. Refusing costs 1 Political Capital.
-- You start with 3 Political Capital and gain 1 each Cycle. Favors give 1 or 2 each. Each point is owed by a named person and vanishes if they lose power.
+- You start with 4 Political Capital and gain 1 each Cycle. Favors give 1 or 2 each. Each point is owed by a named person and vanishes if they lose power.
 - Reliability never appears on the form. You have to learn to care about it.
 
 ### Bids
@@ -44,7 +44,7 @@ Each Contractor has a Strength per Attribute (1 to 6) and a Salesmanship from 0 
 | Demand `D` | sum of the gaps, plus conflicts and minus helpful pairs (see [attributes.md](attributes.md)) |
 | Overreach `O` | `max(0, D − K)` |
 | True performance | `max(Strength, threshold)`, minus a share of `O` in proportion to that gap |
-| Reliability | random from 6 to 7.5, minus `0.5 O`, minus 4 if it has a Flaw; limited to 1–9 |
+| Reliability | random from 6 to 7.5, minus `0.5 O`, minus 5 if it has a Flaw; limited to 1–9 |
 | True unit cost | `10 × (1 + 0.025 D + 0.08 O)`, adjusted for Efficiency |
 | Claim | true performance plus `Salesmanship ×` the shortfall |
 | Quoted price | `true cost × 1.12 × (1 − 0.3 × Salesmanship)` |
@@ -62,7 +62,7 @@ A Bid is eligible if every Claim is within 2 of its threshold. A stricter rule l
 - Effectiveness comes from three Stages (Reach, Fight, Survive) and Reliability, as described in [attributes.md](attributes.md).
 - Need is the Conflict that is coming and its Twist, which together decide the Attributes each Stage uses.
 - Strength in a Class is effectiveness times `√(units delivered / units planned)`. Overruns reduce the units delivered.
-- Strength falls 15% per Cycle of age.
+- When a new generation arrives, everything in service drops 3 levels. One generation behind is bad, and two is a disaster ([generations.md](generations.md)).
 - A Conflict compares strength with the Rival's in several Classes. The larger the lead, the likelier the win.
 
 ### World and endings
@@ -73,7 +73,7 @@ Tension and Strain run from 0 to 100. Both rise with the player's lead, and Tens
 |---|---|
 | Fired | Standing with any Patron reaches 0 |
 | Prison | A Hearing goes badly with a long Paper Trail |
-| Defeat | Three lost Conflicts |
+| Defeat | Three Disasters. Costly wars hurt, but don't count |
 | Thermonuclear war | Tension reaches 100 |
 | The Rival collapses | Strain reaches 100 first |
 | Retirement | You reach 1991. A Contractor's board seat awaits, if you were helpful |
@@ -93,24 +93,37 @@ Political Capital, Cost Caps and Conflicts have not been simulated.
 
 Each one ends with something to play or measure. Don't start the next until its question is answered.
 
-### M1: One Program
+### M1: One Program (built, needs playtesting)
 
 **Question: is it fun to edit a Requirement and judge the Bids?**
 
 - Project scaffold, seeded random numbers, and the Requirement, Bid, Fly-off and Award rules.
 - One plain HTML screen: Wish List, Political Capital, four Bids, two tests, Award, and a report revealing the truth.
-- Three fixed Visitors who give hints or Political Capital.
+- Six Visitors, of whom you can see three.
 - One 1951 Air Superiority Fighter with a six-line Wish List, four Contractors with cash and Efficiency, Blank Lines, trade-offs, Reliability Flaws, the Cost Cap and one Requirement Creep event.
 - Bots: rubber-stamper, blind cutter, blank form, cheapest and careful.
 
 **Done when** the careful bot clearly beats the others, players find the choice of winner hard, and three people have played it. Stop and redesign if they don't want a second try.
 
+**Bot results,** 8,000 Programs each. The gap is in generations against the Rival.
+
+| Player | Gap | Triumph | Even | Costly | Disaster |
+|---|---|---|---|---|---|
+| Issues the Wish List, buys the cheapest | −1.22 | 0% | 3% | 82% | 16% |
+| Cuts blindly | −0.88 | 3% | 19% | 70% | 8% |
+| Good Requirement, cheapest Bid | −0.26 | 19% | 40% | 42% | 0% |
+| Careful and clean | −0.06 | 25% | 49% | 27% | 0% |
+| Takes every favor | −0.17 | 20% | 45% | 35% | 0% |
+| Takes only favors that suit the war | +0.05 | 32% | 43% | 24% | 0% |
+
+**Known gaps:** the Paper Trail and Standing are tracked but have no consequences until M2, and a refused or ignored Visitor doesn't come back.
+
 ### M2: A career
 
 **Question: does owing people create real dilemmas?**
 
-- Five linked Cycles with two Programs each and four or five Classes, with Standing, Political Capital that can be lost, Obligations, Paper Trail and Hearings.
-- Basic Research, Company Funding, and Contractor finances, including bankruptcy, mergers and bailouts.
+- Five linked Cycles with four or five Classes, with Standing, Political Capital that can be lost, Obligations, Paper Trail and Hearings.
+- Basic Research, Company Funding, and Contractor finances, including bankruptcy, bailouts, and mergers that make companies bloated.
 - About 20 Visitors, written as data.
 
 **Done when** clean and corrupt bots can both finish, neither dominates, and playtesters disagree about which favors were worth it.
@@ -154,5 +167,5 @@ The joke is always on the system and on the player's part in it. Pilots, civilia
 
 ## Decisions for the owner
 
-1. **Campaign length.** Eleven Cycles of two Programs is a guess, to be checked once M1 shows how long one takes.
-2. **Remaining proposed ADRs.** 0001 (setting), 0004 (hidden information), 0006 (no clock), 0007 (technology) and 0009 (two Programs per Cycle).
+1. **Is M1 fun?** Play it several times. This decides everything else.
+2. **Remaining proposed ADRs.** 0001 (setting), 0004 (hidden information), 0006 (no clock) and 0007 (technology).

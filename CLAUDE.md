@@ -1,0 +1,22 @@
+# Procurement Wizard
+
+Browser game about writing aircraft requirements and picking bids. `docs/plan.md` says what to build next.
+
+- Use the terms in `CONTEXT.md` in code, UI and docs.
+- ADRs marked `proposed` belong to the owner. Don't treat them as settled.
+- Numbers in docs are starting values. The code is the truth for anything already built.
+
+## Commands
+
+- `npm run check` before committing, then `npm run e2e` for any UI change, and look at `captures/`.
+- `npm run sim` before and after changing any number in `src/core/` or `src/content/`.
+
+## Architecture rules
+
+- `src/core/` is pure and deterministic: no DOM, clock or `Math.random`. Use `stream(seed, label)`.
+- The UI and bots read `viewOf(state)` and act through `decide`. Neither touches hidden values.
+- Every bad outcome must name a decision that caused it.
+
+## Tone
+
+The joke is on the system and the player. Pilots and civilians are never the punchline.

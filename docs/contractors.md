@@ -24,7 +24,7 @@ Contractors are businesses with their own money, talents and habits. A Bid is as
 |---|---|
 | Engineering `E` | `investment × (1 − 0.5 × salesmanship) × efficiency` |
 | Capacity `K` | `2 + 2.8 × √E` |
-| Chance of a Flaw | `0.75 − 0.06 K`, limited to 10–70% |
+| Chance of a Flaw | `1 − 0.06 K`, limited to 15–80% |
 | Unit cost | multiplied by `1.15 − 0.15 × efficiency` |
 
 So a rich, wasteful company and a poor, brilliant one can arrive with similar aircraft for different reasons. A desperate company bids thin, hides Flaws and promises the most.
@@ -38,7 +38,18 @@ So a rich, wasteful company and a poor, brilliant one can arrive with similar ai
 | Investment in a Bid | lost, win or lose |
 | Winning | +20, plus or minus the margin on the contract |
 
-A Contractor whose cash runs out goes bankrupt. Its Strengths leave the game with it, unless a rival buys it. A merger combines the Strengths, but also the overhead and the worse of the two efficiencies.
+A Contractor whose cash runs out goes bankrupt. The richest survivor usually buys what is left.
+
+### Consolidation breeds bloat
+
+Each merger makes the buyer bigger and worse:
+
+- **Efficiency** falls by about a third.
+- **Strengths** become the average of the two companies, because the good engineers leave.
+- **Overhead** is added together, so the giant needs constant contracts.
+- **Salesmanship** rises. It now has an office across the street from yours.
+
+Fewer bidders also means fewer honest ones to compare against. By the 1980s the player may face two giants who both know it.
 
 ### Buying in
 
@@ -83,4 +94,11 @@ I ran 4,000 careers of 22 Programs for each buying habit, with six randomly gene
 - **The Award shapes the industry.** Within one Program, perfect knowledge beats buying the cheapest by only 6 to 13%. Over a career, the same habit decides whether honest companies survive.
 - **The economy is delicate.** Raising outside income from 2.25 to 2.75 keeps nearly everyone alive, while lowering it to 1.5 usually leaves one or two. Overhead should probably grow with company size to steady this.
 
-Not simulated: mergers, bailouts, Company Funding, contract types and the effect of Order Size. The run assumed the country pays 70% of overruns.
+### With eleven Programs and mergers
+
+A second run used one Program per Cycle, with the richest company buying each failure. It averaged 3.5 mergers, usually leaving two or three companies.
+
+- **Efficiency losses alone barely hurt.** When the buyer kept the best Strengths of both, late-career aircraft got better unless efficiency fell by 35% per merger, and even then quality only held steady.
+- That is why Strengths are averaged in the rules above. This version still needs simulating in M2.
+
+Not simulated: bailouts, Company Funding, contract types and the effect of Order Size. The run assumed the country pays 70% of overruns.
