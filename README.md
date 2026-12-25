@@ -10,9 +10,10 @@ npm run dev      # play in the browser
 npm run build    # also writes dist/procurement-wizard.html, a single file you can open or share
 npm run check    # tests and build
 npm run e2e      # plays the built game in Chrome, screenshots go to captures/
+npm run replay -- log.json   # retells a saved campaign
 npm run sim      # bots play about a thousand campaigns
 ```
 
 Add `?seed=4` to the address to play a particular campaign.
 
-Start with [docs/plan.md](docs/plan.md). Terms are in [CONTEXT.md](CONTEXT.md).
+[docs/rules.md](docs/rules.md) explains the rules and assumptions, with spoilers. [docs/plan.md](docs/plan.md) says what to build next. Terms are in [CONTEXT.md](CONTEXT.md).

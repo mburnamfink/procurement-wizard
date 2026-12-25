@@ -2,43 +2,25 @@
 
 **The pitch:** you buy the aircraft for a war that hasn't happened, with money that depends on people you shouldn't owe. The Rival attacks wherever it *believes* you're weakest. Afterwards there is a museum, and every line on every card is something you did.
 
-Terms are in [CONTEXT.md](../CONTEXT.md). The whole campaign is in [campaign.md](campaign.md) and the reasons are in [adr/](adr/). The first game, about one Requirement and four Bids, was replaced; it's in git history before the `act-one` branch. [design.md](design.md), [attributes.md](attributes.md), [contractors.md](contractors.md) and [generations.md](generations.md) describe that version.
+The rules, numbers and assumptions are in [rules.md](rules.md). Terms are in [CONTEXT.md](../CONTEXT.md). The whole campaign is in [campaign.md](campaign.md) and the reasons are in [adr/](adr/). The first game, about one Requirement and four Bids, was replaced; it's in git history before the `act-one` branch. [design.md](design.md), [attributes.md](attributes.md), [contractors.md](contractors.md) and [generations.md](generations.md) describe that version.
 
-## Act One: 1947 to 1960 (built, needs playtesting)
+## Act One: 1947 to 1960 (second version, needs playtesting)
 
-**Question: is it fun to choose, and is it fun to read the museum afterwards?**
+**Question: can players see what their choices do, and are the last budgets as interesting as the first?**
 
-Seven Cycles. Each has a newspaper, sometimes an event, then the desk:
+Playtest 2 found a good game that was hard to read. The second version:
 
-| On the desk | The choice |
-|---|---|
-| The corridor | Four people. Talk is free. Two Closed Doors per Cycle. Going back later costs about double |
-| Six Missions | What to study, fund, slow, kill, buy, refit and retire. Most Programs bring one either/or question |
-| The budget | Money and votes update live. Three of five Blocs must say yes |
-| What the Rival sees | Nothing, a boast, or the truth |
-
-After the 1959 budget the war comes to one of three announced Theatres.
+1. **See clearly:** a briefing first, useful free talk, a labelled strength scale, planes compared side by side, and what each order would do.
+2. **Decide once:** answers become Doctrine, and contracts are signed once.
+3. **Compare:** Fly-offs between two companies.
+4. **Time matters:** delays, "one more Cycle" offers, production lines that close, and early orders.
+5. **The Rival acts:** Parades, punishment for empty Missions, and a reserve to place before the war.
 
 **Endings that exist:** victory, the line holds, a costly peace, defeat, fired, convicted, nuclear war. Each also gives the player a fate.
 
-**Done when** three people have played it, want a second try, and can say why they won or lost.
+**Done when** three people have played it, want a second try, can say why they won or lost, and weren't bored in 1957.
 
-### What the bots show
-
-`npm run sim` prints the current table. Results over 80 campaigns each, when the numbers were last set:
-
-| Style | Holds or better | Defeat | Other |
-|---|---|---|---|
-| Does nothing new | 0% | 36% | |
-| Only the future | 14% | 3% | |
-| Only the present | 33% | 0% | |
-| Zoo keeper | 30% | 0% | |
-| Careful | 56% | 0% | |
-| Careful, boasts | 78% | 0% | |
-| Careful, corrupt | 54% | 0% | 9% convicted |
-| Warmonger | 0% | 3% | 63% nuclear war |
-
-**Worth watching:** boasting may be too good. Nobody human has tested any of this.
+Bot results and their limits are in [rules.md](rules.md#10-how-well-its-balanced).
 
 ## Not built
 
@@ -62,7 +44,7 @@ tools/sim.ts   bot campaigns from the command line
 tests/  e2e/
 ```
 
-The core exposes `newCampaign(seed)`, `decide(state, decision)`, `viewOf(state)` and `assess(state, plan)` for the live ledger. The interface and bots use the same four.
+The core exposes `newCampaign(seed)`, `decide(state, decision)`, `viewOf(state)` and `assess(state, plan)` for the live ledger. The interface and bots use the same four, plus `warnings`, `afterDeal` and `forecast`, which say what a draft would do.
 
 ## Decisions for the owner
 

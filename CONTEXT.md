@@ -42,6 +42,24 @@ _Avoid_: Visit, meeting
 A false record shown to the Rival, to make it believe a Mission is stronger than it is.
 _Avoid_: Bluff
 
+**Doctrine**:
+A compromise the player has settled. Later aircraft follow it without asking.
+_Avoid_: Policy, preset
+
+**Parade**:
+Something the Rival shows off, which may be fake. The player's own version is a Boast.
+_Avoid_: Claim, bluff
+
+**Production Line**:
+The factory's ability to keep building one aircraft. It closes when nobody orders.
+
+**Early Order**:
+Squadrons bought before an aircraft is finished.
+_Avoid_: Pre-order, concurrency
+
+**Reserve**:
+Squadrons the player sends to one Theatre just before the war.
+
 **Theatre**:
 A place the war may come to, which tests two Missions.
 _Avoid_: Map, region
@@ -133,7 +151,7 @@ An honest estimate, in ranges, of what each Contractor would build. The player's
 _Avoid_: Prediction, preview
 
 **Fly-off**:
-The stage where the player compares Bids and spends limited flight tests, each revealing the truth about one aircraft.
+Two companies build a prototype of the same Program, and the player picks one from the test results.
 _Avoid_: Trial, evaluation
 
 **Award**:

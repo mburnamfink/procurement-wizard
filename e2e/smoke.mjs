@@ -36,18 +36,31 @@ async function playthrough(name, viewport, seed) {
     await page.click('[data-act=dismiss]');
     await page.locator('.visitor:not(.seen)').first().click();
     await page.click('[data-act=dismiss]');
-    for (const q of await page.locator('.question').all()) await q.locator('button').first().click();
+    if (await has('[data-act=unfold]')) await page.locator('[data-act=unfold]').first().click();
+    const settle = async () => { for (let i = 0; i < 12 && (await has('.problems button')); i++) {
+      // Jump to each undecided thing from the ledger, then decide it.
+      await page.locator('.problems button').first().click();
+      const id = await page.locator('.problems button').first().getAttribute('data-arg');
+      const row = page.locator(`[id="${id}"]`);
+      await row.waitFor();
+      const open = row.locator('.question:not(.offer)').filter({ hasNot: page.locator('[aria-pressed=true]') }).first();
+      await open.locator('button').nth(turn % 2).click();
+    } };
+    for (const b of await page.locator('[data-act=fly]').all()) { await b.click(); break; }
+    await settle();
+    if (turn === 2) await shot('fly-off');
     const before = await page.locator('.ledger .total td').last().innerText();
-    if (await has('.start button')) await page.locator('.start button').nth(turn * 2).click();
+    await page.locator('.start button').nth(turn * 2).click();
     if ((await page.locator('.ledger .total td').last().innerText()) === before) errors.push(`${name}: the ledger did not react`);
-    if (await has('.ledger .total.bad')) await page.locator('.start button').nth(turn * 2).click();
-    // Buy until something runs out, then step back once.
-    for (let i = 0; i < 5 && (await has('.step button[aria-label="One squadron more"]:not([disabled])')); i++) {
-      const plus = page.locator('.step button[aria-label="One squadron more"]:not([disabled])').first();
-      await plus.click();
-      if (await has('.ledger .total.bad')) { await page.locator('.step button[aria-label="One squadron fewer"]:not([disabled])').first().click(); break; }
+    const over = () => has('.ledger .total.bad');
+    if (await over()) await page.locator('.start button').nth(turn * 2).click();
+    const plus = page.locator('.step button[aria-label="One squadron more"]:not([disabled])');
+    for (let i = 0; i < 5 && (await plus.count()); i++) {
+      await plus.last().click();
+      if (await over()) { await page.locator('.step button[aria-label="One squadron fewer"]:not([disabled])').last().click(); break; }
     }
-    if (await has('.ledger .total.bad')) for (const k of await page.locator('.program button[data-arg$="|kill"]').all()) await k.click();
+    if (await over()) for (const id of await page.locator('.program button[data-arg$="|kill"]').evaluateAll((xs) => xs.map((x) => x.dataset.arg))) { await page.locator(`[data-arg="${id}"]`).click(); if (!(await over())) break; }
+    if (await over()) await page.click('[data-act=ops][data-arg=thin]');
     if (turn === 3) await shot('5-midgame');
     await page.click('[data-act=submit]');
     turn++;
@@ -62,8 +75,10 @@ async function playthrough(name, viewport, seed) {
     await page.goto(file);
     if ((await page.locator('.ending h1').innerText().catch(() => '')) !== head) errors.push('the saved game did not come back');
   }
+  await page.click('[data-act=copylog]');
   await page.click('[data-act=again]');
   await page.waitForSelector('.paper');
+  if (!(await page.evaluate(() => JSON.parse(localStorage.getItem('procurement-wizard-past') ?? '[]').length))) errors.push(`${name}: the finished campaign was not kept`);
   await page.close();
   return turn;
 }

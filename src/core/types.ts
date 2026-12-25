@@ -36,7 +36,23 @@ export interface Program {
   stage: StageId;
   /** 0, or 0.5 after one Cycle of slow funding. */
   progress: number;
+  from: number;
   rushed: boolean;
+  /** Signed when development starts. */
+  contract: 'fixed' | 'plus' | null;
+  /** Stages at which this Program has already had its question. */
+  quizzed: StageId[];
+  /** Late now, and has it ever been late. A Program is late at most once. */
+  late: boolean;
+  delayed: boolean;
+  /** Paying two companies for prototypes. */
+  fly: boolean;
+  /** The second company's aircraft, waiting for the player's choice. */
+  other: { firm: Firm; mult: number; bias: number } | null;
+  /** A Fly-off was held, so its results are known. */
+  flown: boolean;
+  /** Squadrons ordered before it was finished. */
+  pre: number;
   /** Hidden: true cost against the first estimate, and quality against the brochure. */
   mult: number;
   bias: number;
@@ -61,6 +77,11 @@ export interface AircraftType {
   unit: number;
   room: number;
   service: number;
+  from: number;
+  /** Whether the factory can still build it. 'gone' can't be reopened. */
+  line: 'open' | 'closed' | 'gone';
+  /** The company says it could be better, if you stop ordering for a Cycle. */
+  offer: { cost: number; q: number } | null;
   since: number;
   retired: number | null;
   proven: boolean;
@@ -91,6 +112,13 @@ export interface Plan {
   contracts: Record<string, 'fixed' | 'plus'>;
   answers: Record<string, 0 | 1>;
   buys: Record<string, number>;
+  /** Squadrons ordered before the aircraft is finished, by Program. */
+  pre: Record<string, number>;
+  flyoffs: string[];
+  picks: Record<string, 0 | 1>;
+  improve: string[];
+  /** Doctrine to reverse, by question. */
+  reverse: string | null;
   refits: string[];
   retire: string[];
   starts: Start[];
@@ -143,6 +171,15 @@ export interface State {
   theatres: string[];
   rival: { q: Record<Mission, number>; n: Record<Mission, number>; believes: Record<Mission, number> };
   boasts: number;
+  /** Compromises already settled, by question. */
+  doctrine: Record<string, { pick: 0 | 1; year: number; plane: string }>;
+  /** What the Rival is showing off this Cycle. `known` once you've learned the truth. */
+  parade: { mission: Mission; real: boolean; known: boolean } | null;
+  parades: number;
+  reserves: string | null;
+  /** Every loss of Trust and rise in Tension that a decision caused. */
+  blame: { kind: 'trust' | 'tension'; year: number; by: number; text: string }[];
+  keepLines: boolean;
   believed: boolean;
   own: Line[];
   strained: { program: string; firm: Firm } | null;
