@@ -1,99 +1,183 @@
-export const ATTRS = ['speed', 'climb', 'ceiling', 'range', 'maxG', 'payload', 'radar', 'nav'] as const;
-export type Attr = (typeof ATTRS)[number];
-export type Levels = Record<Attr, number>;
-/** Anything that can be measured on an aircraft. */
-export type Testable = Attr | 'reliability';
+export const MISSIONS = ['fighter', 'defense', 'bomber', 'close', 'naval', 'lift'] as const;
+export type Mission = (typeof MISSIONS)[number];
 
-export type Weights = Partial<Record<Attr, number>>;
-export type StageName = 'reach' | 'fight' | 'survive';
+export const BLOCS = ['thackeray', 'oakes', 'pruitt', 'crandall', 'whitehouse'] as const;
+export type Bloc = (typeof BLOCS)[number];
+export type PersonId = Bloc | 'whitlock' | 'okafor' | 'lyle' | 'admiral';
 
-/** The Conflict that is coming. Hidden from the player until the report. */
-export interface Need {
+export type Firm = 'meridian' | 'stratton' | 'halvorsen';
+export type Tech = 'proven' | 'new' | 'icbm' | 'atomic';
+export const STAGES = ['study', 'prototype', 'development'] as const;
+export type StageId = (typeof STAGES)[number];
+
+/** What a drawing needs to know. Every field comes from a decision or a design. */
+export interface Look {
+  shape: 'jet' | 'delta' | 'big' | 'prop' | 'bigprop' | 'icbm';
+  gun: 'none' | 'internal' | 'pod';
+  hook: boolean;
+  tanks: boolean;
+  hump: boolean;
+  rockets: boolean;
+  nose: 0 | 1 | 2;
+}
+
+export interface Line {
+  year: number;
+  text: string;
+}
+
+export interface Program {
   id: string;
   name: string;
-  stages: Record<StageName, Weights>;
-  /** What Major Okafor says about it. */
-  hint: string;
-  /** Ambiguous press coverage. */
-  headline: string;
-  /** Opening line of the After-Action Report. */
-  story: string;
+  mission: Mission;
+  tech: Tech;
+  gen: number;
+  firm: Firm;
+  stage: StageId;
+  /** 0, or 0.5 after one Cycle of slow funding. */
+  progress: number;
+  rushed: boolean;
+  /** Hidden: true cost against the first estimate, and quality against the brochure. */
+  mult: number;
+  bias: number;
+  /** Changes made by the player's answers. */
+  mods: { q: number; unit: number; room: number };
+  asked: string[];
+  audited: boolean;
+  spent: number;
+  look: Look;
+  history: Line[];
 }
 
-export interface Contractor {
+export interface AircraftType {
   id: string;
   name: string;
-  character: string;
-  strengths: Levels;
-  cash: number;
-  efficiency: number;
-  appetite: number;
-  salesmanship: number;
+  mission: Mission;
+  firm: Firm;
+  gen: number;
+  q: number;
+  squadrons: number;
+  /** Price of one Squadron, in billions. */
+  unit: number;
+  room: number;
+  service: number;
+  since: number;
+  retired: number | null;
+  proven: boolean;
+  look: Look;
+  history: Line[];
 }
 
-/** A missing line is a Blank Line. */
-export interface Requirement {
-  lines: Partial<Levels>;
-  costCap: number | null;
+/** A finished story: a killed Program. Types in service carry their own. */
+export interface DeadProgram {
+  name: string;
+  mission: Mission;
+  look: Look;
+  from: number;
+  to: number;
+  spent: number;
+  history: Line[];
 }
 
-export interface Bid {
-  contractor: string;
-  /** The brochure. Covers only demanded lines. */
-  claims: Partial<Levels>;
-  price: number;
-  compliant: boolean;
-  /** Everything below is hidden until the report. */
-  actual: Levels;
-  reliability: number;
-  flaw: boolean;
-  cost: number;
-  investment: number;
-  capacity: number;
-  overreach: number;
+export type Funding = 'fund' | 'slow' | 'hold' | 'kill';
+export interface Start {
+  mission: Mission;
+  tech: Tech;
+  rush: boolean;
+}
+export interface Plan {
+  ops: 'full' | 'thin';
+  programs: Record<string, Funding>;
+  contracts: Record<string, 'fixed' | 'plus'>;
+  answers: Record<string, 0 | 1>;
+  buys: Record<string, number>;
+  refits: string[];
+  retire: string[];
+  starts: Start[];
+  research: boolean;
+  show: { kind: 'quiet' | 'boast' | 'reveal'; mission: Mission | null };
 }
 
-export type VisitorId = 'senator' | 'salesman' | 'auditor' | 'engineer' | 'general';
+export interface Promise_ {
+  to: Bloc;
+  due: number;
+  mission: Mission;
+}
 
-export type Obligation =
-  | { kind: 'award'; to: string; from: string }
-  | { kind: 'keep'; line: Attr; from: string };
+export interface News {
+  kind: 'lead' | 'plane' | 'world' | 'trouble' | 'small';
+  head: string;
+  body: string;
+}
 
-export type Phase = 'visitors' | 'requirement' | 'creep' | 'flyoff' | 'report';
+export type Outcome = 'triumph' | 'held' | 'costly' | 'disaster';
+export interface Battle {
+  place: string;
+  missions: { mission: Mission; gap: number; types: string }[];
+  outcome: Outcome;
+  causes: string[];
+  lost: number;
+}
+
+export type EndKind = 'survived' | 'defeat' | 'fired' | 'convicted' | 'nuclear';
 
 export interface State {
   seed: number;
-  year: number;
-  phase: Phase;
-  need: Need;
-  /** How far the Rival's fighter differs from what intelligence expects, in generations. Hidden. */
-  rival: number;
-  contractors: Contractor[];
-  wishList: Requirement;
-  requirement: Requirement;
-  capital: number;
-  standing: { services: number; congress: number };
-  paperTrail: string[];
-  obligations: Obligation[];
-  /** Things the player has been told. */
-  notes: string[];
-  audited: boolean;
-  /** Bidders scared off by the hunting weekend. */
-  scared: number;
-  met: { id: VisitorId; accepted: boolean }[];
-  offers: { senatorFirm: string; salesFirm: string; petLine: Attr };
-  creep: { line: Attr; level: number; accepted: boolean | null } | null;
-  bids: Bid[];
-  /** Contractors whose aircraft have been flight-tested. */
-  flown: string[];
-  testsLeft: number;
-  award: { contractor: string; waiver: boolean } | null;
+  /** Cycle, from 0. The year is 1947 + 2t. */
+  t: number;
+  phase: 'paper' | 'event' | 'desk' | 'end';
+  trust: number;
+  trail: { year: number; text: string; weight: number }[];
+  tension: number;
+  extra: number;
+  nextExtra: number;
+  sota: number;
+  researched: number;
+  ready: number;
+  strainLater: number[];
+  types: AircraftType[];
+  programs: Program[];
+  dead: DeadProgram[];
+  lastFunded: Record<Mission, number>;
+  known: { supersonic: number; missiles: number; icbm: number };
+  theatres: string[];
+  rival: { q: Record<Mission, number>; n: Record<Mission, number>; believes: Record<Mission, number> };
+  boasts: number;
+  believed: boolean;
+  own: Line[];
+  strained: { program: string; firm: Firm } | null;
+  inflation: boolean;
+  corridor: string[];
+  seen: string[];
+  room: { scene: string; door: boolean; done: boolean; back: boolean } | null;
+  doors: number;
+  used: string[];
+  votesSold: Bloc[];
+  owed: PersonId[];
+  /** Someone you went back to will take one of next Cycle's closed doors. */
+  collecting: PersonId | null;
+  factory: boolean;
+  promises: Promise_[];
+  bitter: Partial<Record<Bloc, number>>;
+  revealed: Partial<Record<Mission, number>>;
+  toldBelief: number;
+  event: string | null;
+  eventFacts: Record<string, string | number>;
+  warDone: boolean;
+  blowback: { due: number; mission: Mission; how: 'captured' | 'turned'; name: string; year: number } | null;
+  lesson: { mission: Mission; until: number } | null;
+  hearings: number;
+  news: News[];
+  crises: number;
+  battles: Battle[];
+  end: { kind: EndKind; head: string; body: string } | null;
 }
 
 export type Decision =
-  | { t: 'see'; visitor: VisitorId; accept: boolean }
-  | { t: 'closeDoor' }
-  | { t: 'issue'; requirement: Requirement }
-  | { t: 'creep'; accept: boolean }
-  | { t: 'fly'; contractor: string }
-  | { t: 'award'; contractor: string };
+  | { t: 'read' }
+  | { t: 'event'; choice: number }
+  | { t: 'call'; scene: string }
+  | { t: 'door' }
+  | { t: 'deal'; accept: boolean }
+  | { t: 'dismiss' }
+  | { t: 'submit'; plan: Plan };

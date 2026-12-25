@@ -1,6 +1,6 @@
 # Procurement Wizard
 
-A dark satire in which the player runs aircraft procurement for a Cold War superpower. This glossary fixes the words used in design, code and UI.
+A dark satire in which the player runs aircraft procurement for a Cold War superpower. This glossary fixes the words used in design, code and UI. Terms about the Requirement, Bids and Attributes, from Class to Company Funding, belong to the first version and aren’t used in Act One.
 
 ## The work
 
@@ -11,6 +11,44 @@ _Avoid_: Turn, round, generation
 **Program**:
 The effort to develop one new weapon. It moves through stages that cost more and reveal more, and can be killed at any of them.
 _Avoid_: Project, contract
+
+**Mission**:
+A job aircraft do: Air Superiority, Air Defense, Bombing, Close Support, Naval Aviation or Airlift.
+_Avoid_: Class, role, sector
+
+**Study, Prototype, Development**:
+The three stages of a Program, in order. Each costs more and reveals more.
+
+**Refit**:
+Improving the Squadrons already in service, for as long as the airframe has room to grow.
+_Avoid_: Upgrade
+
+**Operations**:
+The money that keeps Squadrons flying. Paying it thinly saves money now and grounds aircraft later.
+
+**Breakthrough**:
+A discovery that lets everyone start a kind of weapon that wasn't possible before.
+_Avoid_: Relic, unlock
+
+**Bloc**:
+One of the five votes on the budget, held by a named person who wants something.
+_Avoid_: Faction
+
+**Closed Door**:
+A private talk, limited to two per Cycle, that always gives information and offers a deal.
+_Avoid_: Visit, meeting
+
+**Boast**:
+A false record shown to the Rival, to make it believe a Mission is stronger than it is.
+_Avoid_: Bluff
+
+**Theatre**:
+A place the war may come to, which tests two Missions.
+_Avoid_: Map, region
+
+**Museum Card**:
+The history of one aircraft, or of the player. Every line comes from a choice or its result.
+_Avoid_: Bio
 
 **Class**:
 The job an aircraft exists to do, such as Interceptor or Naval Patrol. There are twelve.

@@ -2,6 +2,13 @@
 
 Newest first. Read before changing rules or numbers.
 
+## Bots, first build of Act One
+
+- A plane in its first months had no strength defined, so the Rival's belief became `NaN`. The war then went to an arbitrary place, and a crisis in those months was always a disaster. A test now checks that every number stays finite.
+- With that fixed, the war really does find the weakest Mission, and careful play almost never won. The Rival now builds more slowly.
+
+**Lesson:** distrust balance numbers until something unusual in them has been traced to a rule.
+
 ## 1. The owner, first build of M1
 
 **What they said**
