@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: superseded by ADR-0013
 ---
 
 # Scarce attention instead of a clock

@@ -5,11 +5,11 @@ A dark satire in which the player runs aircraft procurement for a Cold War super
 ## The work
 
 **Cycle**:
-One turn of the game: four years, one Program, and whatever the world does about it.
+One turn of the game: two years, one budget shared between several Programs, and whatever the world does about it.
 _Avoid_: Turn, round, generation
 
 **Program**:
-The effort to replace the aircraft in one Class, from Wish List to Award.
+The effort to develop one new weapon. It moves through stages that cost more and reveal more, and can be killed at any of them.
 _Avoid_: Project, contract
 
 **Class**:
@@ -117,6 +117,18 @@ _Avoid_: Investment, subsidy
 **State of the Art**:
 What any competent Contractor can achieve without strain. It rises over the campaign.
 _Avoid_: Tech level
+
+**Squadron**:
+Twenty-four aircraft of one type, and the unit in which aircraft are bought and counted.
+_Avoid_: Wing, unit
+
+**ICBM**:
+A nuclear missile fired from a silo at another continent. It competes with Bombers for the same job.
+_Avoid_: Missile (on its own)
+
+**Air-to-air Missile**:
+A weapon an aircraft carries to shoot down other aircraft.
+_Avoid_: Missile (on its own)
 
 ## The people
 

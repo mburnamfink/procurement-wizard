@@ -4,3 +4,6 @@ captures/
 .vite/
 *.log
 .env*
+
+# Third-party books, kept locally
+docs/research/*.pdf

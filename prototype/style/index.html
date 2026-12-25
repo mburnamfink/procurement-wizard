@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Procurement Wizard: style sample</title>
+<style>
+body{margin:0;background:#5b6256;font:16px/1.45 Georgia,serif;color:#22303c}main{max-width:1080px;margin:auto;padding:24px 16px}
+h1,h2{font-weight:600;margin:0 0 4px;color:#efe6d0}h2{margin-top:32px}.sub{color:#d8d3bf;margin:0 0 14px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:#efe6d0;padding:14px 16px;box-shadow:0 2px 0 #3c4239}.card h3{margin:0;font-size:19px;letter-spacing:.04em}
+.views{display:grid;grid-template-columns:1fr;border-block:1.5px solid #22303c;margin:8px 0}.views svg{width:100%;height:auto;display:block}.top svg{height:190px;width:auto;margin:6px auto}
+.card p{margin:6px 0 0}.spec{font:13px/1.4 ui-monospace,monospace}
+.badge{display:grid;grid-template-columns:170px 1fr;gap:14px}.badge svg{width:100%;display:block;border:2px solid #22303c}
+.say{font-style:italic}.tag{font:12px ui-monospace,monospace;letter-spacing:.08em;color:#a8321f}@media(max-width:420px){.badge{grid-template-columns:120px 1fr}}
+</style><main><h1>Style sample</h1><p class="sub">One plane, drawn from its parts. Every difference below is a decision.</p><div class="grid" id="planes"></div>
+<h2>One senator</h2><p class="sub">The door is the interface.</p><div class="grid" id="people"></div></main>
+<script type="module">
+import {planeSide,planeTop,senator} from './art.js';
+const P=[
+ ['KESTREL','1965, as promised',{wing:'swept',engine:'old',radar:0,gun:'internal',hook:false},'What the generals were shown.'],
+ ['KESTREL','1971, as you built it',{wing:'swept',engine:'new',radar:1,gun:'pod',hook:false},'New engine. No hook, so no Navy. The gun is outside because the inside was full.'],
+ ['KESTREL','1971, if you had said yes to everyone',{wing:'swept',engine:'new',radar:2,gun:'pod',hook:true,misfit:true,tanks:true},'Everybody got what they asked for.'],
+];
+planes.innerHTML=P.map(([n,y,p,t])=>`<article class="card"><h3>${n}</h3><div class="spec">${y}</div><div class="views">${planeSide(p)}<div class="top">${planeTop(p)}</div></div><p>${t}</p></article>`).join('');
+people.innerHTML=[['open','DOOR OPEN','“That wing factory is the backbone of this nation.”','Votes yes if the factory stays open.'],['closed','DOOR CLOSED','“Sign them to a fixed price and I’ll have four thousand people standing in a parking lot.”','Wants $0.10B up front. Call it tooling.']].map(([m,t,q,d])=>`<article class="card badge"><div>${senator(m)}</div><div><h3>Sen. Crandall</h3><div class="tag">${t}</div><p class="say">${q}</p><p>${d}</p></div></article>`).join('');
+</script></html>

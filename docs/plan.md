@@ -1,5 +1,7 @@
 # Build plan
 
+> **Under review.** The owner has accepted ADRs 0011 to 0014, a redesign. This plan still describes the old game, as built, and must be rewritten. ADRs 0015 to 0018 are proposed.
+
 This turns [design.md](design.md) into something buildable. Terms are defined in [CONTEXT.md](../CONTEXT.md), the aircraft model is in [attributes.md](attributes.md), the companies are in [contractors.md](contractors.md), the historical baseline is in [generations.md](generations.md), and the reasons for the main choices are in [adr/](adr/). Each ADR is marked proposed or accepted.
 
 **The pitch:** the generals want an aircraft that does everything. You know it will be a disaster. Fixing the paperwork takes political capital, and the only people offering any are the ones you shouldn't owe.

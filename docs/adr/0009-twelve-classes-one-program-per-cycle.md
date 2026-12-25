@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR-0011
 ---
 
 # Twelve aircraft Classes, but only one Program per Cycle
