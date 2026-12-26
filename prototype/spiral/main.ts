@@ -40,7 +40,7 @@ function go(a: Act): void {
   render();
   if (a.t === 'submit' || a.t === 'read') scrollTo(0, 0);
 }
-const TOLD: Record<string, string> = { answer: 'your answer at the door', fix: 'this year’s fix', clean: 'the clean sheet', rush: 'the hurry', order: 'the order', choose: 'the choice of Lancer', scrap: 'the scrapping', guard: 'the move to the Guard', refit: 'the depot’s job', early: 'the unfinished planes' };
+const TOLD: Record<string, string> = { answer: 'your answer at the door', fix: 'this year’s fix', clean: 'the clean sheet', rush: 'the hurry', order: 'the order', choose: 'the choice of Lancer', scrap: 'the scrapping', guard: 'the move to the Guard', refit: 'the depot’s job', early: 'the unfinished planes', research: 'the research' };
 /** Takes back one decision made this year, and anything that only made sense because of it. */
 function undo(i: number): void {
   if (!begin || !today[i]) return;
@@ -87,7 +87,8 @@ function start(): string {
     <li><b>Every gadget keeps a few more in the hangar.</b> “Ready” is how many of every 100 can fly on a given day. The best plane in the world can’t fight from a hangar.</li>
     <li><b>There are five kinds of war.</b> Bombers over the Pole need climb and radar. A dogfight needs turning and speed. A war a long way from home needs range and a load. A crowded front needs numbers. A small war doesn’t care what you fly, as long as it flies every day. The last war is two of them at once: your planes go where they’re most use, and you have to win both.</li>
     <li><b>The price can run away.</b> If a plane gets too expensive, Congress orders fewer, and then each costs more.</li>
-    <li><b>You can always start again.</b> A clean sheet uses today’s technology. It takes three years, and the old plane gets no more fixes, but the depot can refit the ones you have. They’re away for the year, and can’t fight. In the last year you can buy the new one unfinished. Breakthroughs come without warning, or with a rumor. Each makes new planes better and dearer, and Congress pays more after it.</li>
+    <li><b>You can always start again.</b> A clean sheet uses today’s technology. It takes three years, and the old plane gets no more fixes, but the depot can refit the ones you have. They’re away for the year, and can’t fight. In the last year you can buy the new one unfinished.</li>
+    <li><b>Breakthroughs make new planes better, and dearer.</b> They come without warning, or with a rumor, and Congress pays more after each. Research brings one closer. It does nothing for a plane that’s already drawn, and Congress won’t pay more until the year it would have come anyway.</li>
     <li><b>There’ll be three crises, and the third is the war.</b> Nobody knows when. The odds go up every quiet year. Having something there beats having nothing, even if it loses. The longer the war takes to come, the more planes the Rival brings. Its new planes arrive a third at a time.</li>
     <li><b>The war ends in Victory, a Costly Stalemate or a Humiliating Defeat.</b> What becomes of you depends on that, and on how Congress feels about you by then.</li></ul>
     <p class="fact">The weights, speeds and prices are based on real American fighters of the 1950s. The light Lancer is very nearly an F-86A.</p>
@@ -277,6 +278,15 @@ function money(g: State): string {
   const l = M.left(g);
   return `<p class="left"><span>Left</span><b>${$(l)}</b></p><p class="fact">You can hide half of what’s left until next year.</p>`;
 }
+/** The people who find things out. They can't say when. */
+function research(g: State): string {
+  const said = { engines: ['The engine people would like some money. They won’t say what for, in case it works.', 'The engine people report that it’s going very well. They can’t say what “it” is.', 'The engine people report that it’s going very well. They’ve asked for a bigger building, further away.', 'The engine people report that it’s going very well. The report is singed.'],
+    wings: ['The wing people have a tunnel with nothing in it but wind. They’d like more wind.', 'The wing people report that it’s going very well. They’ve worn out the wind.', 'The wing people report that it’s going very well. The new wing is so thin that they’ve mislaid it.', 'The wing people report that it’s going very well. They’d rather you didn’t visit.'] };
+  const row = (lab: M.Lab) => { const a: Act = { t: 'research', lab }, no = M.refuse(g, a), n = g.funded[lab]; return `<p class="reply">${said[lab][Math.min(n, 3)]}</p>${btn(a, `<span class="line"><b>Fund the ${lab === 'engines' ? 'engine' : 'wing'} people for a year</b><span class="to">$${M.labCost(g)}M</span></span><span class="what">The next ${lab === 'engines' ? 'engine' : 'wing'} breakthrough comes a year sooner.${n ? ` You’ve paid for ${n} year${n > 1 ? 's' : ''} so far.` : ''}${no ? ` <span class="fact">${no}</span>` : ''}</span>`, 'feature')}`; };
+  return `<section class="panel lab"><h2>Research</h2><p>Nobody knows how close they are. If it was coming next year anyway, the money’s wasted.${g.next ? ` <b class="bad">The ${g.next.name} is already drawn, and won’t get it.</b>` : ''}</p>
+    ${g.lab ? `<p class="reply">You’ve paid the ${g.lab === 'engines' ? 'engine' : 'wing'} people for ${g.year}. They’ve closed the door.</p>${undoBtn('research')}` : `<div class="rowbtns">${row('engines')}${row('wings')}</div>`}
+    <p class="fact">A breakthrough makes new planes better and dearer. If you’ve hurried it, Congress pays no more until the year it would have come anyway.</p></section>`;
+}
 const goLabel = (g: State) => `${g.order || g.ahead ? `Buy ${g.order + g.ahead} and go` : 'Buy nothing and go'} on to ${g.year + 1}`;
 /** The next plane, bought while people are still drawing it. */
 function ahead(g: State): string {
@@ -284,7 +294,7 @@ function ahead(g: State): string {
   if (!M.canEarly(g)) return `<p class="fact">You can buy the ${n.name} from ${g.ready - 1}, a year before it’s finished, if you can’t wait.</p>`;
   const m = M.mostEarly(g);
   return `<h3>Buy the ${n.name} X, unfinished, at ${usd(M.earlyPrice(n))} <span class="fact" id="many2">${g.ahead} of ${m} possible</span></h3>
-    <p class="fact">They fight this year. They cost a quarter more, one in four can’t fly, and nobody will ever finish them.</p>
+    <p class="fact">They fight this year. They cost a quarter more, one in four can’t fly, and the rest fight half as well as finished ones. Nobody will ever finish them.</p>
     <input type="range" min="0" max="${m}" value="${g.ahead}" id="early" aria-label="How many to buy before it’s finished" ${m ? '' : 'disabled'}>
     <div class="acts">${btn({ t: 'early', n: 0 }, 'None')}${btn({ t: 'early', n: Math.floor(m / 2) }, 'Half')}${btn({ t: 'early', n: m }, `All ${m}`)}${undoBtn('early')}</div>`;
 }
@@ -352,7 +362,7 @@ function render(): void {
   const now = Math.min(g.quiet, 4);
   const head = `<header><div class="year"><b>${g.year}</b><span>${['Two crises, then the war', 'One more crisis, then the war', 'The next one is the war'][g.past]}</span></div><div>Chance this year <span class="odds">${M.ODDS.map((o, i) => `<i class="${i === now ? 'now' : i < now ? 'past' : ''}">${o}</i>`).join('')}</span>%</div><div>Congress’s support ${pips(g.support, 10)} <span class="worth">${g.support} of 10. Each is worth $${M.worthOf(g)}M a year</span> ${g.support <= 2 ? '<b class="alarm">At 0 you’re out</b>' : ''}</div>${g.phase === 'desk' ? `<div id="pins">${pins(g)}</div>` : ''}</header>`;
   app.innerHTML = g.phase === 'news' ? `${head}<main class="intro">${newsPage(g)}</main>`
-    : `${head}<main class="desk">${g.quiet ? `<p class="quiet">${['', 'A quiet year. Whitlock says he didn’t care for it.', 'Another quiet year. People have started to whistle.', 'A third quiet year. The whistling has stopped.', 'Four quiet years. Whitlock has bought a boat.'][now]}</p>` : ''}<div class="wide2">${outlook(g)}${visitor(g)}</div><div class="side">${workshop(g)}${clean(g)}</div><div class="side">${ledger(g)}${fleet(g)}${g.trail.length > 1 ? `<section class="panel"><h2>So far</h2>${chart(g)}</section>` : ''}</div></main>${msg ? `<p class="toast" role="status">${msg}</p>` : ''}`;
+    : `${head}<main class="desk">${g.quiet ? `<p class="quiet">${['', 'A quiet year. Whitlock says he didn’t care for it.', 'Another quiet year. People have started to whistle.', 'A third quiet year. The whistling has stopped.', 'Four quiet years. Whitlock has bought a boat.'][now]}</p>` : ''}<div class="wide2">${outlook(g)}${visitor(g)}</div><div class="side">${workshop(g)}${clean(g)}${research(g)}</div><div class="side">${ledger(g)}${fleet(g)}${g.trail.length > 1 ? `<section class="panel"><h2>So far</h2>${chart(g)}</section>` : ''}</div></main>${msg ? `<p class="toast" role="status">${msg}</p>` : ''}`;
   document.documentElement.style.setProperty('--head', `${document.querySelector('header')?.offsetHeight ?? 0}px`);
 }
 app.addEventListener('click', (e) => {
@@ -363,7 +373,7 @@ app.addEventListener('click', (e) => {
   else if (b.dataset.snub) { const id = b.dataset.snub; snub = snub.includes(id) ? snub.filter((x) => x !== id) : [...snub, id]; render(); }
   else if (b.dataset.undo) undo(Number(b.dataset.undo));
   else if ('reset' in b.dataset) { s = begin; retiring = null; today = []; msg = ''; picks = null; long = false; render(); scrollTo(0, 0); }
-  else if ('copy' in b.dataset) { const t = JSON.stringify({ prototype: 'spiral', rules: 16, seed: s!.seed, log }); navigator.clipboard.writeText(t).catch(() => prompt('Copy this:', t)); copied = true; render(); }
+  else if ('copy' in b.dataset) { const t = JSON.stringify({ prototype: 'spiral', rules: 17, seed: s!.seed, log }); navigator.clipboard.writeText(t).catch(() => prompt('Copy this:', t)); copied = true; render(); }
   else if (b.dataset.act) go(JSON.parse(b.dataset.act) as Act);
 });
 app.addEventListener('change', (e) => {

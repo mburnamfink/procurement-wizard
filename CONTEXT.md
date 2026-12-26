@@ -94,6 +94,10 @@ A plane with so much fitted that it's hardly ever Ready.
 What a Crisis or the war demands: the Pole, a Dogfight, the Long Way, a Crowded Front or a Small War. The last war has two halves, one of each kind, and both have to be won.
 _Avoid_: Need, scenario, theater
 
+**Research**:
+Money paid for one year to the engine or wing people, to bring their next Breakthrough a year closer.
+_Avoid_: Studies (which keep a promise alive), R&D
+
 **Unfinished Plane**:
 A plane bought in the last year of drawing, before its design is done. It carries the letter X.
 _Avoid_: Prototype, preproduction

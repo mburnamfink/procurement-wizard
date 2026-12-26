@@ -87,6 +87,9 @@ function changes(seed: number, plan: Plan): Change[] {
     if (M.canEarly(s) && !s.ahead) alter(`you’d bought the ${s.next!.name} in ${s.year}, before it was finished`, (ys) => { ys[i]!.early = 9999; ys[i]!.order = 0; ys[i]!.all = false; });
     about = `depot ${s.year}`;
     if (!s.refit) for (const r of M.refits(s)) if (r.cost <= M.cash(s)) alter(`you’d refitted the ${name}s with ${r.id === 'engine' ? 'a new engine' : M.low(M.item(r.id).name)} ${in_}`, (ys) => { ys[i]!.acts.push({ t: 'refit', id: r.id }); });
+    about = `research ${s.year}`;
+    if (s.lab) alter(`you hadn’t paid for research into ${s.lab} ${in_}`, (ys) => { ys[i]!.acts = ys[i]!.acts.filter((a) => a.t !== 'research'); });
+    else for (const lab of ['engines', 'wings'] as const) if (!M.refuse({ ...s, order: 0, ahead: 0 }, { t: 'research', lab })) alter(`you’d paid for research into ${lab} ${in_}`, (ys) => { ys[i]!.acts.push({ t: 'research', lab }); });
     about = 'rushing';
     if (s.next && !s.rushed && s.ready - s.year >= 2) alter(`you’d finished the ${s.next.name} a year early`, (ys) => { ys[i]!.acts.push({ t: 'rush' }); });
     if (y?.acts.some((a) => a.t === 'rush')) alter(`you hadn’t rushed the ${s.next?.name ?? name}`, (ys) => { ys[i]!.acts = ys[i]!.acts.filter((a) => a.t !== 'rush'); });
