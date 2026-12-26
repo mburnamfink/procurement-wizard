@@ -86,7 +86,7 @@ export interface State {
   news: News[]; card: { year: number; name: string; text: string }[]; trail: { year: number; name: string; weight: number; price: number }[];
   report: Report | null; end: { country: string; line: string; you: string; youLine: string } | null;
 }
-export type Act = { t: 'choose'; heavy: boolean } | { t: 'answer'; a: 'fit' | 'later' | 'no' | 'legs' | 'climb' } | { t: 'fix'; f: Fix } | { t: 'order'; n: number } | { t: 'scrap'; v: string; no: string[]; guard?: boolean } | { t: 'guard'; v: string }
+export type Act = { t: 'choose'; heavy: boolean } | { t: 'answer'; a: 'fit' | 'later' | 'no' | 'legs' | 'climb' } | { t: 'fix'; f: Fix } | { t: 'order'; n: number } | { t: 'scrap'; v: string; no: string[] } | { t: 'guard'; v: string }
   | { t: 'clean'; long: boolean; items: string[] } | { t: 'rush' } | { t: 'submit' } | { t: 'read' };
 
 // ---- Numbers
@@ -122,8 +122,11 @@ const keeping = (bs: Batch[]) => bs.reduce((t, b) => t + (b.n * b.keep) / 1e6, 0
 const guarding = (s: State) => s.guard.reduce((t, b) => t + ((b.n * b.keep) / 1e6) * ((b.since ?? 0) >= s.year ? 1 : 0.5), 0);
 export const upkeep = (s: State) => Math.round(keeping(s.fleet)) + Math.round(guarding(s));
 export const grown = (s: State, n: number) => Math.round(n * (1 + 0.25 * (s.year - FIRST)));
+/** Every breakthrough frightens Congress into a bigger budget, because planes cost more after it. */
+const BOOM = 0.2;
+export const congress = (s: State, year = s.year) => Math.round(grown({ ...s, year }, 40) * (1 + BOOM * s.breaks.filter((y) => y <= year).length) + worthOf({ ...s, year }) * s.support);
 export function income(s: State): [string, number][] {
-  const l: [string, number][] = [[`Congress, at ${s.support} of 10`, Math.round(grown(s, 40) + worthOf(s) * s.support)]];
+  const l: [string, number][] = [[`Congress, at ${s.support} of 10`, congress(s)]];
   if (has(s.plane, 'bombs')) l.push(['General Oakes, for the Bomb', Math.round(l[0]![1] / 8)]);
   if (s.extra) l.push(['Money from fright', s.extra]);
   if (s.carry) l.push(['Hidden from last year', s.carry]);
@@ -142,10 +145,13 @@ export const worthOf = (s: State) => Math.round(3 * (1 + 0.1 * (s.year - FIRST))
 export const studies = (s: State, more = 0) => { const n = s.owed.length + more; return Math.round((worthOf(s) * 0.75 * n * (n + 1)) / 2); };
 export const cash = (s: State) => Math.max(0, income(s).reduce((t, [, n]) => t + n, 0));
 /** The yearly budget to expect later, at today's support and without this year's windfalls. */
-export const steady = (s: State, year: number) => { const t = { ...s, year }; return Math.max(0, grown(t, 40) + worthOf(t) * s.support - s.navy - upkeep(s) - studies(t)); };
+export const steady = (s: State, year: number) => { const t = { ...s, year }; return Math.max(0, congress(t) - s.navy - upkeep(s) - studies(t)); };
 export const left = (s: State) => cash(s) - (s.order * price(s.plane)) / 1e6;
 export const most = (s: State) => Math.max(0, Math.min(s.plane.plan - s.plane.built, Math.floor((cash(s) * 1e6) / price(s.plane) + 1e-9)));
-export const crisis = (s: State) => s.crises[s.past]!;
+/** The Rival is building too, so a later war is a bigger one. */
+export const WAR = [215, 25] as const;
+export const sentIn = (s: State, year: number) => (s.past === 2 ? WAR[0] + WAR[1] * Math.max(0, year - 1953) : s.crises[s.past]!.sent);
+export const crisis = (s: State) => ({ ...s.crises[s.past]!, sent: sentIn(s, s.year) });
 export const isWar = (s: State) => s.past === 2;
 export const maybe = (s: State): Need[] => crisis(s).maybe;
 export const rival = (s: State) => s.arrive.filter((y) => y <= s.year).length;
@@ -155,7 +161,7 @@ export const guess = (s: State): [number, number] => (s.fleet.some((b) => b.item
 /** How many of a design it would take to match what the Rival sends, if the next crisis came in that year. */
 export function enough(s: State, d: Design, year: number): [number, number] {
   const b = batch(s, d, 100), sets = isWar(s) ? [maybe(s)] : maybe(s).map((n) => [n]), [a, z] = guessAt(s, year), t: number[] = [];
-  for (const n of sets) for (let r = a; r <= z; r++) t.push(Math.ceil(crisis(s).sent / (there(b, n, year).share * duel(b, n, r) * (1 - (FAULT / 100) * d.faults.length))));
+  for (const n of sets) for (let r = a; r <= z; r++) t.push(Math.ceil(sentIn(s, year) / (there(b, n, year).share * duel(b, n, r) * (1 - (FAULT / 100) * d.faults.length))));
   return [Math.min(...t), Math.max(...t)];
 }
 
@@ -211,7 +217,6 @@ function fit(s: State, d: Design, id: string): void {
   const i = item(id), clean = !!s.next;
   if (i.gun) for (const g of d.items.filter((x) => item(x).gun)) { d.items = d.items.filter((x) => x !== g); d.weight -= item(g).lb; d.gear -= each(d, g); }
   d.weight += growth(d, i.lb, clean); d.gear += each(d, id); d.items.push(id); d.bill += (clean ? i.dev / 2 : i.dev) * dearer(d, id); note(s, d, i.card);
-  if (s.owed.some((o) => o.id === id)) d.friends.push(id);
   s.owed = s.owed.filter((o) => o.id !== id);
 }
 const closed = (s: State) => !s.next && s.plane.built >= s.plane.plan;
@@ -220,7 +225,7 @@ export function refuse(s: State, a: Act): string | null {
     case 'choose': return s.phase === 'choice' ? null : 'Already chosen';
     case 'answer': return !s.visitor || s.answer ? 'Already answered' : (s.visitor === 'contest') !== ['legs', 'climb', 'no'].includes(a.a) && a.a !== 'no' ? 'Not on offer' : a.a !== 'no' && a.a !== 'later' && closed(s) ? 'Nobody is building any more of them, and they’ve noticed' : null;
     case 'fix': return s.next ? 'Your engineers are busy with the clean sheet' : s.fixed ? 'One change a year' : fixes(s).includes(a.f) ? null : 'Not possible';
-    case 'scrap': return (a.guard ? s.guard : s.fleet).some((b) => titled(b) === a.v) ? null : 'There aren’t any';
+    case 'scrap': return s.fleet.some((b) => titled(b) === a.v) ? null : 'There aren’t any';
     case 'guard': return isWar(s) && s.quiet < 0 ? 'Too late' : s.fleet.some((b) => titled(b) === a.v) ? null : 'There aren’t any';
     case 'order': return a.n > most(s) ? `You can have ${most(s)} at most` : null;
     case 'clean': return s.next ? 'You’ve already started again' : s.fixed ? 'Your engineers have already changed something this year' : null;
@@ -259,30 +264,32 @@ export function act(prev: State, a: Act): State {
     case 'guard': {
       const b = s.fleet.find((x) => titled(x) === a.v)!, g = s.guard.find((x) => titled(x) === a.v);
       s.fleet = s.fleet.filter((x) => x !== b);
+      // The Governor only has so many hangars. A newer plane sends the last kind away, and he helps push.
+      const gone = s.guard.filter((x) => x.name !== b.name); s.guard = s.guard.filter((x) => x.name === b.name);
+      for (const x of gone) s.card.push({ year: s.year, name: x.name, text: `The Guard gave up its last ${x.n} of the ${x.mark} model. The Governor had been offered something newer.` });
       if (g) { g.keep = (g.keep * g.n + b.keep * b.n) / (g.n + b.n); g.n += b.n; g.since = s.year; } else s.guard.push({ ...b, guard: true, since: s.year });
       s.card.push({ year: s.year, name: b.name, text: `The ${b.mark} model went to the Guard. The Governor has had his picture taken with all ${b.n} of them.` });
       break;
     }
     case 'scrap': {
-      const from = a.guard ? s.guard : s.fleet, b = from.find((x) => titled(x) === a.v)!, them = friends(s, b), cross = them.filter((f) => f.wants && a.no.includes(f.id));
+      const b = s.fleet.find((x) => titled(x) === a.v)!, them = friends(s, b), cross = them.filter((f) => f.wants && a.no.includes(f.id));
       support(s, -scrapCost(s, b, a.no));
       for (const f of them) if (f.wants && !a.no.includes(f.id)) s.owed.push({ id: f.id, due: s.year + 3 });
       // Somebody who's been told no stops asking after the other versions too.
       for (const x of [...s.fleet, ...s.guard]) x.friends = x.friends.filter((id) => !cross.some((f) => f.id === id));
-      if (a.guard) s.guard = s.guard.filter((x) => titled(x) !== a.v); else s.fleet = s.fleet.filter((x) => titled(x) !== a.v);
+      s.fleet = s.fleet.filter((x) => titled(x) !== a.v);
       s.card.push({ year: s.year, name: b.name, text: `The ${b.mark} model was scrapped. ${them.length ? `${them.length === 1 ? 'Somebody' : `${them.length} people`} came to the gate, ${them.length === 1 ? 'to ask about one part of it' : 'each about a different part'}.` : 'Nobody came.'}` });
       break;
     }
     case 'clean': {
       const was = s.plane;
-      support(s, -cleanCost(s, a.items));
+      support(s, -CLEAN);
       s.next = { ...blank(s.year, a.long, techAt(s.breaks, s.year)), name: NAMES[NAMES.indexOf(was.name) + 1] ?? 'Last' };
       s.ready = s.year + YEARS; s.rushed = false;
       note(s, was, `Its engineers were moved to a new drawing, the ${s.next.name}. They took the kettle.`);
       note(s, s.next, `Begun as a sensible replacement for the ${was.name}, which had also been sensible.`);
       for (const id of a.items) fit(s, s.next, id);
       s.next.asked = [...a.items];
-      for (const id of a.items) if (was.friends.includes(id) && !s.next.friends.includes(id)) s.next.friends.push(id);
       break;
     }
     case 'rush': s.ready--; s.rushed = true; s.next!.faults.push(s.corner); s.next!.bill += 5; s.next!.thrust = Math.round((s.next!.thrust * 0.88) / 50) * 50; note(s, s.next!, `Finished a year early. ${corner(s.corner).card}`); break;
@@ -298,10 +305,10 @@ export function friends(s: State, b: Batch): { id: string; by: string; wants: bo
   const d = drawing(s), gun = BIG.indexOf(gunOf(d.items));
   return b.friends.map((id) => { const why = !closed(s) && (d.items.includes(id) || (item(id).gun && gun >= BIG.indexOf(id))) ? 'aboard' as const : s.owed.some((o) => o.id === id) ? 'promised' as const : 'wants' as const; return { id, by: item(id).by, wants: why === 'wants', why }; });
 }
-/** One support for everybody told no, up to 3, and one more for the Governor if the Guard has them. */
-export const scrapCost = (s: State, b: Batch, no: string[]) => Math.min(3, friends(s, b).filter((f) => f.wants && no.includes(f.id)).length) + (b.guard ? 1 : 0);
-/** Starting again costs 2 support, and 1 more if you leave off anything somebody asked for. */
-export const cleanCost = (s: State, items: string[]) => 2 + (s.plane.items.some((i) => !items.includes(i) && s.plane.asked.includes(i) && !(item(i).gun && items.some((x) => item(x).gun))) ? 1 : 0);
+/** One support for everybody told no, up to 3. */
+export const scrapCost = (s: State, b: Batch, no: string[]) => Math.min(3, friends(s, b).filter((f) => f.wants && no.includes(f.id)).length);
+/** Starting again costs 2 support. What people got onto the last plane doesn't bind the next one. */
+export const CLEAN = 2;
 export const low = (t: string) => (/^[A-Z][a-z]* by|^The /.test(t) ? t : t[0]!.toLowerCase() + t.slice(1));
 
 /** How many of every ten get to the fight, and why the rest don't. */
@@ -414,7 +421,7 @@ function submit(s: State): void {
       note(s, s.old.find((d) => d.name === trap.b.name) ?? s.plane, `Sent to the front at ${c.place}, because there was nothing better to send.`);
     }
     const w = maybe(s).map((n) => NEED[n]);
-    news.push({ head: isWar(s) ? 'THE NEXT ONE IS THE WAR' : 'WHITLOCK HAS BEEN LISTENING', body: isWar(s) ? `Everyone agrees there’ll be one more. It’ll be fought **${w[0]!.where} and ${w[1]!.where}**, against ${crisis(s).sent} of theirs. Nobody will say when. Whitlock says it like a man reading out a menu.` : `The next one will be fought **${w[0]!.where} or ${w[1]!.where}**. Whitlock couldn’t hear which. Somebody was running a bath.` });
+    news.push({ head: isWar(s) ? 'THE NEXT ONE IS THE WAR' : 'WHITLOCK HAS BEEN LISTENING', body: isWar(s) ? `Everyone agrees there’ll be one more. It’ll be fought **${w[0]!.where} and ${w[1]!.where}**, against **${crisis(s).sent}** of theirs if it comes this year, and ${WAR[1]} more for every year it doesn’t. Nobody will say when. Whitlock says it like a man reading out a menu.` : `The next one will be fought **${w[0]!.where} or ${w[1]!.where}**. Whitlock couldn’t hear which. Somebody was running a bath.` });
   } else s.quiet++;
   if (!has(p, 'hook')) s.navy = Math.max(0, s.navy + (s.order ? -3 : 3));
   s.year++;
@@ -423,7 +430,7 @@ function submit(s: State): void {
     const old = s.plane; s.old.push(old); s.plane = s.next; s.next = null; const st = stats(s.plane);
     news.push({ head: `THE ${s.plane.name.toUpperCase()} IS READY`, tone: 'good', body: `It does **${st.speed} mph**, climbs **${st.climb.toLocaleString('en-US')} feet a minute**, and costs **$${price(s.plane).toLocaleString('en-US')}**. The ${old.name} line has closed. The last one off it was signed by everybody, including some people who’d never been seen before.` });
   }
-  s.breaks.forEach((y, i) => { if (y === s.year) { const b = BREAKS[i]!, x = stats(blank(y, false, techAt(s.breaks, y - 1))), z = stats(blank(y, false, techAt(s.breaks, y))); news.push({ head: b.head, body: `${b.body} A plain clean sheet begun now would do **${z.speed.toLocaleString('en-US')} mph**. Last year’s would have done ${x.speed.toLocaleString('en-US')}.${s.next ? ` The ${s.next.name} was drawn before this, and will be the last to know.` : ''}` }); } });
+  s.breaks.forEach((y, i) => { if (y === s.year) { const b = BREAKS[i]!, x = stats(blank(y, false, techAt(s.breaks, y - 1))), z = stats(blank(y, false, techAt(s.breaks, y))); news.push({ head: b.head, body: `${b.body} Congress has seen what the Rival might do with it, and found **$${congress(s) - congress({ ...s, breaks: s.breaks.filter((v) => v !== y) })}M a year** more. A plain clean sheet begun now would do **${z.speed.toLocaleString('en-US')} mph**. Last year’s would have done ${x.speed.toLocaleString('en-US')}.${s.next ? ` The ${s.next.name} was drawn before this, and will be the last to know.` : ''}` }); } });
   const q = s.plane, usd = (n: number) => `$${n.toLocaleString('en-US')}`;
   if (price(q) > limit(q)) {
     const was = q.plan, cost = price(q); q.plan = PLANS[PLANS.indexOf(q.plan) + 1]!;

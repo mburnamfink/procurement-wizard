@@ -10,7 +10,9 @@ Throwaway. Run `npm run prototype`. Rules are in `model.ts`, the page is in `mai
 
 **Art:** the plane is drawn from above (`art-top.ts`). To go back to the side view, change `ART` in `main.ts` to `'side'`, or add `?art=side` to the address to compare.
 
-**Eighth version (rules 8):** promises need a yearly study, because near the war they were free. Not played yet.
+**Ninth version (rules 9):** each breakthrough adds 20% to Congress's base budget. The war starts at 215 and grows by 25 a year after 1953, where it was always 320. A clean sheet owes nothing for what was on the last plane. The Guard swaps old types for newer ones. Every feature has the same layout. Over 400 campaigns the best bot wins 57% (was 32 to 36%), and 37% with only two planes (was 23%). Always yes wins 32%, always no 4%. It may now be too easy. Not played yet.
+
+**Eighth version (rules 8):** promises need a yearly study, because near the war they were free. Played: too punishing ([playtest 10](../../docs/playtests.md)).
 
 **Seventh version (rules 7):** versions have letters, and old planes have friends, a Guard and a second line ([ADR 0027](../../docs/adr/0027-old-planes-have-friends.md)). Over 300 campaigns, a bot that keeps old planes wins 29 to 32%, and one that sends them to the Guard wins 29 to 36%. Played and won ([playtest 9](../../docs/playtests.md)).
 

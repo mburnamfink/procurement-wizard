@@ -75,7 +75,7 @@ function changes(seed: number, plan: Plan): Change[] {
       const before = structuredClone(s); before.fixed = null;
       for (const f of M.fixes(before)) { about = `${f} ${name}`; if (/^(engine|stretch|fit:(wheels|tanks|radar|cannon|gatling|tail|sight|tooling))$/.test(f) && !(fix?.t === 'fix' && fix.f === f)) alter(`you’d ${f === 'engine' ? `given the ${name} another engine` : f === 'stretch' ? `made the ${name} longer` : `fitted ${M.low(M.item(f.slice(4)).name)} to the ${name}`} ${in_}`, (ys) => { ys[i]!.acts = [...ys[i]!.acts.filter((a) => a.t !== 'fix'), { t: 'fix', f }]; }); }
     }
-    for (const a of y?.acts ?? []) if ((a.t === 'scrap' && !a.guard) || a.t === 'guard') {
+    for (const a of y?.acts ?? []) if (a.t === 'scrap' || a.t === 'guard') {
       about = `retiring ${a.v}`;
       alter(`you’d kept the ${a.v} in ${s.year}`, (ys) => { ys[i]!.acts = ys[i]!.acts.filter((x) => JSON.stringify(x) !== JSON.stringify(a)); });
       alter(a.t === 'guard' ? `you’d scrapped the ${a.v} in ${s.year}` : `you’d sent the ${a.v} to the Guard in ${s.year}`, (ys) => { ys[i]!.acts = ys[i]!.acts.map((x) => (JSON.stringify(x) !== JSON.stringify(a) ? x : a.t === 'guard' ? { t: 'scrap', v: a.v, no: [] } : { t: 'guard', v: a.v })); });

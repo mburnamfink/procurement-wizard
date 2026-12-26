@@ -146,6 +146,31 @@ The owner found retiring old planes too easy. In that campaign, 407 Lancers went
 
 **Lesson:** a cost that arrives after the game ends isn't a cost.
 
+## 10. The owner, eighth spiral prototype
+
+No log.
+
+**What they said**
+
+- Too punishing. "If the war comes before Plane 3, you're doomed. Budgets don't grow with plane costs."
+- Retiring planes from the Guard didn't matter: about $5M saved, and about $5M of support lost.
+- "I think promises should expire at some point. They're happy you put it on *this* plane, the next plane can be different."
+- The feature boxes should line up: name and who it's promised to, then the numbers, then the description.
+
+**What the bots showed**
+
+- A new plane's price rises about sevenfold from 1949 to 1957. The budget rose less than threefold.
+- The best bot won 23% of wars fought with two planes, and 35% with three. The war was 320 planes whenever it came.
+
+**What changed**
+
+- Congress pays 20% more after each breakthrough.
+- The war is 215 planes in 1953, and 25 more each year after.
+- A yes lasts for one plane. Only open promises carry over to a clean sheet.
+- Planes in the Guard can't be scrapped. Sending a newer type replaces the older one.
+
+**To watch:** the best bot now wins 57%, up from 32%. This may have gone too far.
+
 ## 4. The owner, triangle prototype
 
 No log. Played several times.
