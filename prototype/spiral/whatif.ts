@@ -22,6 +22,7 @@ export function planOf(seed: number, log: Act[]): Plan {
 export function replay(seed: number, plan: Plan, watch?: (s: State) => void): State {
   let s = M.newGame(seed);
   while (s.phase !== 'end') {
+    if (s.phase === 'choice') { s = M.act(s, plan.years[0]?.acts.find((a) => a.t === 'choose') ?? { t: 'choose', heavy: false }); continue; }
     if (s.phase === 'news') { s = M.act(s, { t: 'read' }); continue; }
     const y = plan.years[s.year - M.FIRST];
     for (const a of y?.acts ?? []) s = M.act(s, a);
@@ -44,7 +45,9 @@ function changes(seed: number, plan: Plan): Change[] {
   replay(seed, plan, (s) => seen.push(s));
   let about = 'visitors';
   const alter = (text: string, f: (years: Year[]) => void) => { const p = structuredClone(plan); while (p.years.length < seen.length) p.years.push({ acts: [], order: 0, all: true, scrap: [] }); f(p.years); out.push({ text, about, plan: p }); };
-  const answer = (a: 'fit' | 'later' | 'no' | 'legs' | 'climb') => (y: Year) => { y.acts = [...y.acts.filter((x) => x.t !== 'answer'), { t: 'answer', a }]; y.acts.sort((p, q) => Number(q.t === 'answer') - Number(p.t === 'answer')); };
+  const answer = (a: 'fit' | 'later' | 'no' | 'legs' | 'climb') => (y: Year) => { y.acts = [...y.acts.filter((x) => x.t !== 'answer'), { t: 'answer', a }]; const at = (x: Act) => (x.t === 'choose' ? 0 : x.t === 'answer' ? 1 : 2); y.acts.sort((p, q) => at(p) - at(q)); };
+  const heavy = plan.years[0]?.acts.some((a) => a.t === 'choose' && a.heavy);
+  about = 'the first choice'; alter(`you’d picked the ${heavy ? 'light' : 'heavy'} Lancer`, (ys) => { ys[0]!.acts = ys[0]!.acts.map((a) => (a.t === 'choose' ? { ...a, heavy: !heavy } : a)); }); about = 'visitors';
   const yes = (s: State) => (s.visitor === 'contest' ? 'legs' as const : 'fit' as const);
   const no = seen.filter((s) => s.visitor && s.answer === 'no').length;
   if (no > 1) alter(`you’d said yes each of the ${no} times you said no`, (ys) => seen.forEach((s, i) => { if (s.answer === 'no') answer(yes(s))(ys[i]!); }));

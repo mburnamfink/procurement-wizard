@@ -8,6 +8,8 @@ Throwaway. Run `npm run prototype`. Rules are in `model.ts`, the page is in `mai
 
 **First version:** played by the owner ([playtest 5](../../docs/playtests.md)). More fun, but silly requests were easy to refuse and the numbers felt arbitrary.
 
+**Fourth version (rules 4):** breakthroughs move, the Lancer is light or heavy, add-ons are rebalanced, options show their effect on worth, and the ending says why.
+
 **Third version (rules 3):** support is shown as money and moves the budget less. Gadgets cost more on later planes. Clean sheets show how many you could afford and how many you’d need. The ending replays the campaign with one decision changed (`whatif.ts`). Every decision this year can be undone.
 
 **Second version (rules 2):** real units and equipment. Each plane's worth is speed, climb and guns against the Rival's, multiplied, times the share that can reach the fight.
@@ -18,4 +20,8 @@ Throwaway. Run `npm run prototype`. Rules are in `model.ts`, the page is in `mai
 
 **Verdict on the second version:** played by the owner ([playtest 6](../../docs/playtests.md)). It hid that support is money.
 
-**Verdict on the third version:** not played yet.
+**Verdict on the third version:** played ([playtest 7](../../docs/playtests.md)). The ending said what to change, not why.
+
+**Bots, fourth version:** starting again at each breakthrough wins 38 to 40%, always in 1953 28 to 31%, always yes 12%, always no 0%. Light and heavy come out even.
+
+**Verdict on the fourth version:** not played yet.

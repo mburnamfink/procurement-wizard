@@ -35,7 +35,7 @@ Game prices include a share of development, which flyaway costs don't.
 | 2.75-inch rockets | 18.5 lb each, 24 on the F-86D. One volley covered a football field. In 1956, 208 of them missed one drone | 900 lb with launcher |
 | Sidewinder | About 155 lb. 65% expected from tests, 18% achieved in Vietnam | 500 lb with rails, 1 in 6 |
 
-**My estimates, not sourced:** the weight and price of the radar, second crewman, tail, armor, wheels, racks, cameras, hook and seat; how much each weapon is worth; development costs; the share of planes that manage without the right equipment.
+**My estimates, not sourced:** the heavy Lancer; the timing and size of the breakthroughs; the weight and price of the radar, second crewman, tail, armor, wheels, racks, cameras, hook and seat; how much each weapon is worth; development costs; the share of planes that manage without the right equipment.
 
 ## Sources
 
