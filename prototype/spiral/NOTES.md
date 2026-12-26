@@ -10,7 +10,7 @@ Throwaway. Run `npm run prototype`. Rules are in `model.ts`, the page is in `mai
 
 **Art:** the plane is drawn from above (`art-top.ts`). To go back to the side view, change `ART` in `main.ts` to `'side'`, or add `?art=side` to the address to compare.
 
-**Twelfth version (rules 12):** the war has three outcomes. Matching the Rival is a Victory, half is a Costly Stalemate, and less is a Humiliating Defeat. That and Congress's support pick one of nine fates.
+**Twelfth version (rules 12):** the war has three outcomes. Matching the Rival is a Victory, half is a Costly Stalemate, and less is a Humiliating Defeat. That and Congress's support pick one of nine fates. The player is a Pentagon civilian, so the best are Secretary of Defense and Secretary of the Navy (rules 13).
 
 **Eleventh version (rules 11):** planes being refitted are away for the year, and you choose which version goes. The best bot now wins 61% with refits or without. It refits 71% of the time at 10% odds, 21% at 25%, and 5% or less above that. Not played yet.
 

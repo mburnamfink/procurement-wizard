@@ -4,6 +4,8 @@ status: accepted
 
 # The player is an Air Force officer, and the other services are rivals
 
+**Changed after playtest 12:** the player is a Pentagon civilian who buys planes for the Air Force, not an officer. They're still on the Air Force's side, and the rest of this decision stands. The best ending is Secretary of Defense, not Chief of Staff.
+
 "The Russians are the adversary, but the Navy is the enemy." Until now the player stood above the services and collected votes. A referee has no enemies, so the player now belongs to the Air Force and competes for one pot of money with three rivals, each a different kind of problem:
 
 - **The Navy** is a duel. It builds, promises and sabotages under the player's own rules.

@@ -1,6 +1,6 @@
 # Build plan
 
-**The pitch:** you're an Air Force officer with a brochure, a drawing and somebody else's money. Keep your promises in the air long enough for some of them to become a real air force, before the war finds out which ones didn't. The Russians are the adversary. The Navy is the enemy.
+**The pitch:** you're a Pentagon civilian who buys planes for the Air Force, with a brochure, a drawing and somebody else's money. Keep your promises in the air long enough for some of them to become a real air force, before the war finds out which ones didn't. The Russians are the adversary. The Navy is the enemy.
 
 ## The new direction (being prototyped)
 
