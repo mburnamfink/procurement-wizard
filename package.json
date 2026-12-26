@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "prototype": "vite --open /prototype/",
+    "prototype": "vite --open /prototype/spiral/",
     "build": "tsc --noEmit && vite build && node tools/build-single.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
