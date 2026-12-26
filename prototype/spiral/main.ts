@@ -85,7 +85,7 @@ function start(): string {
     <li><b>Support is money.</b> Every point of Congress’s support is worth $3M a year now, and twice that by 1960. Saying no costs support. So does starting again.</li>
     <li><b>A promise isn’t free.</b> “It’ll be in the next version” needs a study, every year, until it is. A yes lasts for one plane. The next one starts with nobody’s ideas on it.</li>
     <li><b>Every gadget keeps a few more in the hangar.</b> “Ready” is how many of every 100 can fly on a given day. The best plane in the world can’t fight from a hangar.</li>
-    <li><b>There are five kinds of war.</b> Bombers over the Pole need climb and radar. A dogfight needs turning and speed. A war a long way from home needs range and a load. A crowded front needs numbers. A small war doesn’t care what you fly, as long as it flies every day. The last war is two of them at once.</li>
+    <li><b>There are five kinds of war.</b> Bombers over the Pole need climb and radar. A dogfight needs turning and speed. A war a long way from home needs range and a load. A crowded front needs numbers. A small war doesn’t care what you fly, as long as it flies every day. The last war is two of them at once: your planes go where they’re most use, and you have to win both.</li>
     <li><b>The price can run away.</b> If a plane gets too expensive, Congress orders fewer, and then each costs more.</li>
     <li><b>You can always start again.</b> A clean sheet uses today’s technology. It takes three years, and the old plane gets no more fixes, but the depot can refit the ones you have. They’re away for the year, and can’t fight. In the last year you can buy the new one unfinished. Breakthroughs come without warning, or with a rumor. Each makes new planes better and dearer, and Congress pays more after it.</li>
     <li><b>There’ll be three crises, and the third is the war.</b> Nobody knows when. The odds go up every quiet year. Having something there beats having nothing, even if it loses. The longer the war takes to come, the more planes the Rival brings. Its new planes arrive a third at a time.</li>
@@ -120,9 +120,10 @@ function because(g: State): string {
 const behind = (r: M.Report) => { const back = r.rows.filter((x) => x.there && !x.front), n = back.reduce((t, x) => t + x.there, 0), dead = back.reduce((t, x) => t + x.lost, 0); return n ? ` The ${back.map((x) => x.name).join(' and the ')} stayed in the second line, behind better planes, and ${n - dead} of ${n} came home.` : ''; };
 function fightTable(g: State): string {
   const r = g.report; if (!r) return '';
-  return `<table class="fight"><tr><th></th><th>Could fly</th><th>Got there</th><th>Speed, climb, gun</th><th>Each worth</th><th>In all</th><th>Lost</th><th>Shot down</th></tr>${r.rows.map((x) => `<tr><td>${x.name}</td><td>${x.flying} of ${x.n}</td><td>${x.there}${x.there ? `<br><span class="fact">${x.front === x.there ? 'all in front' : x.front ? `${x.front} in front` : 'second line'}</span>` : ''}</td><td>${x.speed} mph, ${n0(x.climb)} ft/min, ${x.gun}</td><td>${x.duel.toFixed(2)}</td><td><b>${n0(x.worth)}</b></td><td>${x.lost}</td><td>${x.shot}</td></tr>${x.why.length ? `<tr class="why"><td></td><td colspan="7">Only ${x.why.join('. Only ')}.</td></tr>` : ''}`).join('') || '<tr><td colspan="8">Nothing new.</td></tr>'}
+  return `<table class="fight"><tr><th></th><th>Could fly</th><th>Got there</th><th>Speed, climb, gun</th><th>Each worth</th><th>In all</th><th>Lost</th><th>Shot down</th></tr>${r.rows.map((x) => `<tr><td>${x.name}${r.halves ? `<br><span class="fact">to ${GOES[x.kind]}</span>` : ''}</td><td>${x.flying} of ${x.n}</td><td>${x.there}${x.there ? `<br><span class="fact">${x.front === x.there ? 'all in front' : x.front ? `${x.front} in front` : 'second line'}</span>` : ''}</td><td>${x.speed} mph, ${n0(x.climb)} ft/min, ${x.gun}</td><td>${x.duel.toFixed(2)}</td><td><b>${n0(x.worth)}</b></td><td>${x.lost}</td><td>${x.shot}</td></tr>${x.why.length ? `<tr class="why"><td></td><td colspan="7">Only ${x.why.join('. Only ')}.</td></tr>` : ''}`).join('') || '<tr><td colspan="8">Nothing new.</td></tr>'}
     ${M.sends(r.rival, r.sent).map((x) => { const e = M.RIVALS.find((y) => y.name === x.name)!; return `<tr><td>Their ${e.name}</td><td>${x.n}</td><td>${x.n}</td><td>${e.speed} mph, ${n0(e.climb)} ft/min, cannon</td><td>1.00</td><td><b>${x.n}</b></td><td></td><td></td></tr>`; }).join('')}</table>
     <p class="tally">You shot down <b>${r.shot}</b> of their ${r.sent}. They shot down <b>${r.lost}</b> of yours.${behind(r)}</p>
+    ${r.halves ? `<ul>${r.halves.map((h) => `<li><b>${SHORT[h.kind]}:</b> they sent ${h.sent}, and yours were worth <b class="${h.worth >= h.sent ? 'good' : 'bad'}">${n0(h.worth)}</b>. ${h.worth >= h.sent ? 'You won it.' : h.worth >= h.sent * M.HALF ? 'You held some of it.' : 'You lost it.'}</li>`).join('')}</ul><p class="fact">Winning one half by more than you need doesn’t help the other.</p>` : ''}
     <p>They sent <b>${r.sent}</b>. Yours were worth <b>${r.total}</b> of them${r.navy ? `, counting ${r.navy} from the Navy, who’ll mention it` : ''}.</p>`;
 }
 function newsPage(g: State): string {
@@ -147,20 +148,26 @@ function pins(g: State): string {
   const plane = (d: Design, year: number, tag: string, gone = false) => { const p = M.price(d), lim = M.limit(d); return `<div class="pinrow"><b>${d.name}${gone ? '' : ` ${M.mark(d)}`}</b>${tag ? ` <span>${tag}</span>` : ''}${asks(g, d, year)}${gone ? '<span class="pin">line closed</span>' : `<span class="pin ${p > lim ? 'short' : ''}">${usd(p)}${d.plan > M.PLANS.at(-1)! ? `, Congress’s limit ${usd(lim)}` : ''}</span>`}</div>`; };
   return `<div class="pinrow"><b>${M.isWar(g) ? 'The war' : 'Next crisis'}</b> <span>${w.join(M.isWar(g) ? ' and ' : ' or ')}</span><span class="pin ${o.lo >= o.sent ? 'ok' : o.hi < o.sent ? 'short' : ''}">yours worth ${span(o.lo, o.hi)} of ${o.sent} ${them(g).map((e) => `${e.name}s`).join(' or ')}</span><span class="pin">${$(M.left(g))} left of ${$(M.cash(g))}</span></div>${plane(g.plane, g.year, '', closed)}${g.next ? plane(g.next, g.ready, `ready ${g.ready}`) : ''}`;
 }
+/** How each half of the war would go, against the newest planes they might have. */
+function halves(g: State): string {
+  const r = M.fight(g, M.maybe(g), M.guess(g)[1], true);
+  return (r.halves ?? []).map((h) => `<b class="${h.worth >= h.sent ? 'good' : 'bad'}">${n0(h.worth)} of ${h.sent}</b> ${M.NEED[h.kind].where}`).join(', and ');
+}
 function outlook(g: State): string {
   const o = M.outlook(g), max = Math.max(o.sent * 1.5, o.hi * 1.05), pc = (n: number) => Math.min(100, (n / max) * 100), w = M.maybe(g).map((n) => `<b>${M.NEED[n].where}</b> (${M.NEED[n].ask})`), en = them(g);
   const cls = o.lo >= o.sent ? 'good' : o.hi < o.sent ? 'bad' : '', war = M.isWar(g);
   const verdict = o.lo >= o.sent ? (war ? 'You’d win.' : 'You’d hold.') : o.hi < o.sent ? (o.hi < 1 ? 'You’d have nothing there.' : war ? (o.lo >= o.sent * M.HALF ? 'A costly stalemate.' : o.hi < o.sent * M.HALF ? 'A humiliating defeat.' : 'A stalemate, or worse.') : 'You’d be beaten.') : 'It could go either way.';
   return `<section class="panel coming ${cls}" id="outlook"><h2>If ${war ? 'the war' : 'a crisis'} comes this year: <span class="${cls}">${verdict}</span></h2>
-    <p>It’ll be fought ${w[0]} ${war ? 'and' : 'or'} ${w[1]}, against <b>${theirs(g, o.sent)}</b>. Yours would be worth <b>${span(o.lo, o.hi)}</b> of them.</p>
+    <p>It’ll be fought ${w[0]} ${war ? 'and' : 'or'} ${w[1]}, against <b>${theirs(g, o.sent)}</b>. ${war ? 'Half of them go to each, and you have to win both. ' : ''}Yours would be worth <b>${span(o.lo, o.hi)}</b> of them${war ? `: ${halves(g)}` : ''}.</p>
     <p class="fact">${en.map((e) => `${e.name}: ${e.speed} mph, climbs ${n0(e.climb)} feet a minute`).join('. ')}.</p>
     <div class="outbar" role="img" aria-label="Your planes would be worth ${o.lo} to ${o.hi}, and they would send ${o.sent}"><i class="sure" style="width:${pc(o.lo)}%"></i><i class="maybe" style="left:${pc(o.lo)}%;width:${pc(o.hi) - pc(o.lo)}%"></i><i class="need" style="left:${pc(o.sent)}%"></i></div><p class="fact">Dark: yours, for certain. Striped: maybe. Red line: what they’d send.${g.order || g.ahead ? ` Counts the ${g.order + g.ahead} you’re about to buy.` : ''}</p></section>`;
 }
 const useful = (g: State, id: string) => { const h = M.helps(id).filter((n: Need) => M.maybe(g).includes(n)); return h.length ? ` <b class="good">${M.isWar(g) ? 'The war' : 'The next one'} ${M.isWar(g) ? 'will be' : 'may be'} fought ${M.NEED[h[0]!].where}</b>` : ''; };
+const GOES: Record<Need, string> = { pole: 'the Pole', dogfight: 'the dogfight', long: 'the far war', front: 'the crowded front', small: 'the small war' };
 const SHORT: Record<Need, string> = { pole: 'The Pole', dogfight: 'Dogfight', long: 'Long way', front: 'Crowded', small: 'Small war' };
 /** What a change is worth in each fight that may be coming, and what it does to the price. Always the same cells in the same order, so that they line up. */
 function cells(g: State, was: Design, now: Design, year: number): string {
-  const a = M.prospects(g, was, year), b = M.prospects(g, now, year), names = M.isWar(g) ? ['In the war'] : M.maybe(g).map((n) => SHORT[n]);
+  const a = M.prospects(g, was, year), b = M.prospects(g, now, year), names = M.maybe(g).map((n) => SHORT[n]);
   const cell = (label: string, n: number, up: boolean) => `<span class="cell"><i>${label}</i><b class="${n === 0 ? '' : n > 0 === up ? 'good' : 'bad'}">${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}%</b></span>`;
   return `<span class="cells n${names.length + 1}">${names.map((x, i) => cell(x, Math.round((b[i]!.worth / a[i]!.worth - 1) * 100), true)).join('')}${cell('Price', Math.round((M.price(now) / M.price(was) - 1) * 100), false)}</span>`;
 }
@@ -304,9 +311,10 @@ function goodbye(g: State): string {
 function fleet(g: State): string {
   const needs = M.maybe(g), [ra, rb] = M.guess(g), sets = M.isWar(g) ? [needs] : needs.map((n) => [n]), fights = sets.flatMap((n) => [ra, rb].map((r) => M.fight(g, n, r, true)));
   const row = (b: M.Batch) => {
-    const name = M.titled(b) + (b.guard ? ' (Guard)' : ''), xs = fights.map((f) => f.rows.find((x) => x.name === name)).filter((x) => !!x), v = xs.map((x) => x.worth / x.n), a = Math.min(...v).toFixed(1), z = Math.max(...v).toFixed(1);
+    const name = M.titled(b) + (b.guard ? ' (Guard)' : ''), mine = fights.map((f) => f.rows.filter((x) => x.name === name)).filter((x) => x.length);
+    const xs = mine.map((q) => ({ worth: q.reduce((t, x) => t + x.worth, 0), n: q.reduce((t, x) => t + x.n, 0), front: q.reduce((t, x) => t + x.front, 0), duel: Math.min(...q.filter((x) => x.front > 0).map((x) => x.duel), 99) })), goes = M.isWar(g) && mine.length ? `${mine.at(-1)!.map((x) => `${x.n} to ${GOES[x.kind]}`).join(', ')}. ` : '', v = xs.map((x) => x.worth / x.n), a = Math.min(...v).toFixed(1), z = Math.max(...v).toFixed(1);
     const front = Math.max(0, ...xs.map((x) => x.front)), trap = xs.some((x) => x.front > 0 && x.duel < M.TRAP);
-    const role = b.away ? `<b>At the depot until ${g.year + 1}</b>` : !xs.length ? 'Not in this one' : trap ? `<b class="bad">Death trap: up to ${front} at the front</b>` : front ? `Up to ${front} at the front` : 'Second line, behind better planes';
+    const role = b.away ? `<b>At the depot until ${g.year + 1}</b>` : !xs.length ? 'Not in this one' : trap ? `<b class="bad">Death trap: up to ${front} at the front</b>` : front ? `${goes}Up to ${front} at the front` : `${goes}Second line, behind better planes`;
     return `<tr><td>${M.titled(b)}<br><span class="fact">${role}</span></td><td>${b.n}</td><td>${xs.length ? (a === z ? a : `${a} to ${z}`) : '–'}</td><td>${b.guard ? '' : `<button data-retire="${M.titled(b)}">Retire</button>`}</td></tr>${retiring && retiring.v === M.titled(b) && !b.guard ? `<tr><td colspan="4">${goodbye(g)}</td></tr>` : ''}`;
   };
   const table = (bs: M.Batch[]) => `<table><tr><th>Version</th><th>Number</th><th>Each worth</th><th></th></tr>${bs.map(row).join('')}</table>`;
@@ -355,7 +363,7 @@ app.addEventListener('click', (e) => {
   else if (b.dataset.snub) { const id = b.dataset.snub; snub = snub.includes(id) ? snub.filter((x) => x !== id) : [...snub, id]; render(); }
   else if (b.dataset.undo) undo(Number(b.dataset.undo));
   else if ('reset' in b.dataset) { s = begin; retiring = null; today = []; msg = ''; picks = null; long = false; render(); scrollTo(0, 0); }
-  else if ('copy' in b.dataset) { const t = JSON.stringify({ prototype: 'spiral', rules: 15, seed: s!.seed, log }); navigator.clipboard.writeText(t).catch(() => prompt('Copy this:', t)); copied = true; render(); }
+  else if ('copy' in b.dataset) { const t = JSON.stringify({ prototype: 'spiral', rules: 16, seed: s!.seed, log }); navigator.clipboard.writeText(t).catch(() => prompt('Copy this:', t)); copied = true; render(); }
   else if (b.dataset.act) go(JSON.parse(b.dataset.act) as Act);
 });
 app.addEventListener('change', (e) => {

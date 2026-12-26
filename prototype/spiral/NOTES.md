@@ -10,6 +10,8 @@ Throwaway. Run `npm run prototype`. Rules are in `model.ts`, the page is in `mai
 
 **Art:** the plane is drawn from above (`art-top.ts`). To go back to the side view, change `ART` in `main.ts` to `'side'`, or add `?art=side` to the address to compare.
 
+**Sixteenth version (rules 16):** the last war has two halves, one of each kind. Half the Rival's force goes to each, and the player's planes are split for them in the best way. Both halves have to be won. The war is 500 planes in 1953 and 55 more a year. Over 240 campaigns the best bot wins 55%, and between 38% (dogfight) and 74% (small war) of each kind. Always yes wins 39%, always no 16%. The bots almost never end in a Humiliating Defeat. Not played yet.
+
 **Fifteenth version (rules 15):** five kinds of war, each based on a real one, replace range, night, bombers and dirt strips ([ADR 0029](../../docs/adr/0029-five-kinds-of-war.md)). Planes have Turn, Load and Ready. Over 240 campaigns the best bot wins 46%, holds a stalemate or better in 89%, and wins between 21% (Pole) and 66% (dogfight) of each kind. Always yes wins 30%. Not played yet.
 
 **Twelfth version (rules 12):** the war has three outcomes. Matching the Rival is a Victory, half is a Costly Stalemate, and less is a Humiliating Defeat. That and Congress's support pick one of nine fates. The player is a Pentagon civilian, so the best are Secretary of Defense and Secretary of the Navy (rules 13).

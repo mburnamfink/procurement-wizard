@@ -78,8 +78,9 @@ export interface Batch extends Stats { name: string; mark: string; year: number;
 export interface Crisis { year: number; need: Need; maybe: Need[]; place: string; sent: number }
 export interface News { head: string; body: string; tone?: 'good' | 'bad' }
 export type Fix = 'engine' | 'stretch' | 'corner' | `fit:${string}` | `drop:${string}` | `mend:${string}`;
-export interface Row { name: string; n: number; flying: number; there: number; front: number; why: string[]; speed: number; climb: number; gun: string; duel: number; worth: number; lost: number; shot: number }
-export interface Report { need: Need[]; rival: number; sent: number; rows: Row[]; total: number; navy: number; lost: number; shot: number }
+export interface Row { of: number; kind: Need; name: string; n: number; flying: number; there: number; front: number; why: string[]; speed: number; climb: number; gun: string; duel: number; worth: number; lost: number; shot: number }
+/** `halves` is only for the war: what each half asked for, what they sent there, and what yours were worth. */
+export interface Report { need: Need[]; halves?: { kind: Need; sent: number; worth: number }[]; rival: number; sent: number; rows: Row[]; total: number; navy: number; lost: number; shot: number }
 export interface State {
   seed: number; year: number; phase: 'choice' | 'desk' | 'news' | 'end';
   crises: Crisis[]; past: number; quiet: number; arrive: number[]; early: number[]; late: number[]; breaks: number[]; heard: number[];
@@ -175,7 +176,7 @@ export const mostEarly = (s: State) => (canEarly(s) ? Math.max(0, Math.min(s.nex
 export const left = (s: State) => cash(s) - (s.order * price(s.plane)) / 1e6 - earlyCost(s);
 export const most = (s: State) => Math.max(0, Math.min(s.plane.plan - s.plane.built, Math.floor(((cash(s) - earlyCost(s)) * 1e6) / price(s.plane) + 1e-9)));
 /** The Rival is building too, so a later war is a bigger one. */
-export const WAR = [300, 30] as const;
+export const WAR = [500, 55] as const;
 export const sentIn = (s: State, year: number) => (s.past === 2 ? WAR[0] + WAR[1] * Math.max(0, year - 1953) : s.crises[s.past]!.sent);
 export const crisis = (s: State) => ({ ...s.crises[s.past]!, sent: sentIn(s, s.year) });
 export const isWar = (s: State) => s.past === 2;
@@ -195,8 +196,9 @@ export const guessAt = (s: State, year: number): [number, number] => [level(s.la
 export const guess = (s: State): [number, number] => (s.fleet.some((b) => b.items.includes('camera')) ? [rival(s), rival(s)] : guessAt(s, s.year));
 /** How many of a design it would take to match what the Rival sends, if the next crisis came in that year. */
 export function enough(s: State, d: Design, year: number): [number, number] {
-  const b = batch(s, d, 100), sets = isWar(s) ? [maybe(s)] : maybe(s).map((n) => [n]), [a, z] = guessAt(s, year), t: number[] = [];
-  for (const n of sets) for (const r of [a, z]) t.push(Math.ceil(sentIn(s, year) / (there(b, n, year).share * duel(b, n, r, year) * b.ready)));
+  const b = batch(s, d, 100), [a, z] = guessAt(s, year), t: number[] = [], sent = sentIn(s, year);
+  const need = (n: Need, r: number, of: number) => of / (there(b, [n], year).share * duel(b, [n], r, year) * b.ready);
+  for (const r of [a, z]) { if (isWar(s)) t.push(Math.ceil(maybe(s).reduce((x, n) => x + need(n, r, sent / 2), 0))); else for (const n of maybe(s)) t.push(Math.ceil(need(n, r, sent))); }
   return [Math.min(...t), Math.max(...t)];
 }
 
@@ -410,7 +412,7 @@ export function duel(b: Stats & { items: string[] }, needs: Need[], r: number, y
   return f ? versus(b, needs, i, year) * (1 - f) + versus(b, needs, i + 1, year) * f : versus(b, needs, i, year);
 }
 /** Keeps the five wars about as hard as each other. Bombers don't shoot back much, and a crowded front is crowded for you too. */
-const EVEN: Record<Need, number> = { pole: 2.7, dogfight: 0.76, long: 2, front: 0.7, small: 0.9 };
+const EVEN: Record<Need, number> = { pole: 2.7, dogfight: 0.76, long: 2, front: 0.7, small: 0.8 };
 function versus(b: Stats & { items: string[] }, needs: Need[], i: number, year: number): number {
   const e = RIVALS[i]!, speed = b.speed / e.speed, climb = (b.climb / e.climb) ** 0.4, turn = b.turn / e.turn, gun = b.kills[0] / e.kills, tough = b.items.includes('armor') ? 1.1 : 1;
   const any = speed ** 2 * climb * turn * gun * tough;
@@ -425,24 +427,48 @@ function versus(b: Stats & { items: string[] }, needs: Need[], i: number, year: 
 }
 /** What one of this design would be worth in each fight that may be coming, against the newest plane the Rival might have. */
 export function prospects(s: State, d: Design, year: number): { where: string; worth: number }[] {
-  const b = batch(s, d, 100), [, r] = guessAt(s, year), sets = isWar(s) ? [maybe(s)] : maybe(s).map((n) => [n]);
-  return sets.map((n) => ({ where: isWar(s) ? 'in the war' : NEED[n[0]!].where, worth: there(b, n, year).share * duel(b, n, r, year) * b.ready }));
+  const b = batch(s, d, 100), [, r] = guessAt(s, year), sets = maybe(s).map((n) => [n]);
+  return sets.map((n) => ({ where: NEED[n[0]!].where, worth: there(b, n, year).share * duel(b, n, r, year) * b.ready }));
+}
+type Seen = { b: Batch; of: number; f: number; share: number[]; why: string[][]; duel: number[] };
+/** Splits the planes that can fly between the two halves of the war, so as to match as much as possible of what's sent to each.
+ *  Sorted by which half they're better at, the best split is always a single cut through the list. */
+function split(xs: Seen[], half: number): number[] {
+  const v = xs.map((x) => [x.share[0]! * x.duel[0]!, x.share[1]! * x.duel[1]!] as const);
+  const order = xs.map((_, i) => i).sort((p, q) => v[q]![0] * v[p]![1] - v[p]![0] * v[q]![1] || p - q), total = xs.reduce((t, x) => t + x.f, 0);
+  const at = (cut: number) => { const m = xs.map(() => 0); let k = cut, a = 0, b = 0; for (const i of order) { const n = Math.min(xs[i]!.f, k); k -= n; m[i] = n; a += n * v[i]![0]; b += (xs[i]!.f - n) * v[i]![1]; } return { m, a, b, score: Math.min(half, a) + Math.min(half, b) + Math.min(a, b) * 1e-3 }; };
+  // The first half gains and the second loses as the cut moves, so the score climbs to one peak.
+  let lo = 0, hi = total; while (hi - lo > 2) { const p = Math.floor(lo + (hi - lo) / 3), q = Math.ceil(hi - (hi - lo) / 3); if (at(p).score < at(q).score) lo = p; else hi = q; }
+  let best = at(lo); for (let c = lo + 1; c <= hi; c++) { const x = at(c); if (x.score > best.score) best = x; }
+  return best.m;
 }
 export function fight(s: State, needs: Need[], r: number, withOrder = false): Report {
-  const all = force(s, withOrder);
-  const rows = all.map((b): Row => { const t = there(b, needs, s.year), d = duel(b, needs, r, s.year), f = flying(b); return { name: titled(b) + (b.guard ? ' (Guard)' : ''), front: 0, n: b.n, flying: f, there: Math.round(f * t.share), why: b.away ? ['were in pieces at the depot, being improved'] : t.why, speed: b.speed, climb: b.climb, gun: GUNS[b.gun]!.name, duel: d, worth: f * t.share * d, lost: 0, shot: 0 }; });
+  const all = force(s, withOrder), sent = crisis(s).sent, war = needs.length > 1, half = war ? sent / 2 : sent;
+  const seen = all.map((b, of): Seen => { const t = needs.map((n) => there(b, [n], s.year)); return { b, of, f: flying(b), share: t.map((x) => x.share), why: t.map((x) => x.why), duel: needs.map((n) => duel(b, [n], r, s.year)) }; });
+  const first = war ? split(seen, half) : seen.map((x) => x.f), rows: Row[] = [];
+  for (const [i, x] of seen.entries()) needs.forEach((kind, k) => {
+    const m = k === 0 ? first[i]! : x.f - first[i]!, b = x.b, only = first[i] === 0 || first[i] === x.f;
+    if (k === 1 ? m === 0 : m === 0 && war && x.f > 0) return;
+    const n0 = x.f ? Math.round((b.n * first[i]!) / x.f) : b.n, n = only ? b.n : k === 0 ? n0 : b.n - n0;
+    rows.push({ of: x.of, kind, name: titled(b) + (b.guard ? ' (Guard)' : ''), front: 0, n, flying: m, there: Math.round(m * x.share[k]!), why: b.away ? ['were in pieces at the depot, being improved'] : x.why[k]!, speed: b.speed, climb: b.climb, gun: GUNS[b.gun]!.name, duel: x.duel[k]!, worth: m * x.share[k]! * x.duel[k]!, lost: 0, shot: 0 });
+  });
   // The best planes that got there take the front line, one against each of theirs. The rest stay behind them.
-  let gap = crisis(s).sent; for (const x of [...rows].sort((p, q) => q.duel - p.duel)) { x.front = Math.min(x.there, gap); gap -= x.front; }
-  const navy = isWar(s) ? Math.round(s.navy / 2) : 0;
-  return { need: needs, rival: r, sent: crisis(s).sent, rows, total: Math.round(rows.reduce((t, x) => t + x.worth, 0)) + navy, navy, lost: 0, shot: 0 };
+  for (const kind of needs) { let gap = Math.round(half); for (const x of rows.filter((y) => y.kind === kind).sort((p, q) => q.duel - p.duel)) { x.front = Math.min(x.there, gap); gap -= x.front; } }
+  const navy = isWar(s) ? Math.round(s.navy / 2) : 0, base = { need: needs, rival: r, sent, rows, navy, lost: 0, shot: 0 };
+  if (!war) return { ...base, total: Math.round(rows.reduce((t, x) => t + x.worth, 0)) + navy };
+  const worth = needs.map((kind) => rows.filter((x) => x.kind === kind).reduce((t, x) => t + x.worth, 0));
+  worth[worth[0]! < worth[1]! ? 0 : 1]! += navy; // The Navy turns up where it's most noticeable.
+  // Winning one half twice over doesn't win the other.
+  const both = worth.every((w) => w >= half), total = both ? Math.round(worth[0]! + worth[1]!) : Math.min(sent - 1, Math.round(worth.reduce((t, w) => t + Math.min(w, half), 0)));
+  return { ...base, halves: needs.map((kind, k) => ({ kind, sent: Math.round(half), worth: Math.round(worth[k]!) })), total };
 }
 /** Fills in who shot down whom. Planes in the front line are lost more often the worse they are. Behind it, few are.
  *  Theirs grow with how well you did, and are only for the record: what they send next time doesn't change. */
 function toll(s: State, r: Report, f: number): void {
   const down = r.sent * Math.min(0.6, (0.3 * r.total) / r.sent);
   const all = force(s), won = r.total >= r.sent, pull = (x: Row) => x.duel * (x.front + 0.3 * (x.there - x.front)), pulls = r.rows.reduce((t, x) => t + pull(x), 0), yours = r.total ? (r.total - r.navy) / r.total : 0;
-  r.rows.forEach((x, i) => {
-    const b = all[i]!, rate = Math.min(won ? 0.35 : 0.7, f / Math.sqrt(Math.max(0.1, x.duel)));
+  r.rows.forEach((x) => {
+    const b = all[x.of]!, rate = Math.min(won ? 0.35 : 0.7, f / Math.sqrt(Math.max(0.1, x.duel)));
     x.lost = b.away ? 0 : f === 1 ? b.n : Math.round((x.front * rate + (x.there - x.front) * f * 0.15) * (b.items.includes('armor') ? 0.5 : 1));
     x.shot = pulls ? Math.round((down * yours * pull(x)) / pulls) : 0;
   });
@@ -517,7 +543,7 @@ function submit(s: State): void {
       note(s, s.old.find((d) => d.name === trap.b.name) ?? s.plane, `Sent to the front at ${c.place}, because there was nothing better to send.`);
     }
     const w = maybe(s).map((n) => NEED[n]);
-    news.push({ head: isWar(s) ? 'THE NEXT ONE IS THE WAR' : 'WHITLOCK HAS BEEN LISTENING', body: isWar(s) ? `Everyone agrees there’ll be one more. It’ll be fought **${w[0]!.where} and ${w[1]!.where}**, against **${crisis(s).sent}** of theirs if it comes this year, and ${WAR[1]} more for every year it doesn’t. Nobody will say when. Whitlock says it like a man reading out a menu.` : `The next one will be fought **${w[0]!.where} or ${w[1]!.where}**. Whitlock couldn’t hear which. Somebody was running a bath.` });
+    news.push({ head: isWar(s) ? 'THE NEXT ONE IS THE WAR' : 'WHITLOCK HAS BEEN LISTENING', body: isWar(s) ? `Everyone agrees there’ll be one more. It’ll be fought **${w[0]!.where} and ${w[1]!.where}**, against **${crisis(s).sent}** of theirs if it comes this year, and ${WAR[1]} more for every year it doesn’t. Half of them will go to each, and yours will go wherever they’re most use. **You have to win both.** Nobody will say when. Whitlock says it like a man reading out a menu.` : `The next one will be fought **${w[0]!.where} or ${w[1]!.where}**. Whitlock couldn’t hear which. Somebody was running a bath.` });
   } else s.quiet++;
   for (const b of [...s.fleet, ...s.guard]) delete b.away;
   if (!has(p, 'hook')) s.navy = Math.max(0, s.navy + (s.order || s.ahead || s.spent ? -3 : 3));
