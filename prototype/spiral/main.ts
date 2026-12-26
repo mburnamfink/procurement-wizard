@@ -86,7 +86,8 @@ function start(): string {
     <li><b>A promise isn’t free.</b> “It’ll be in the next version” needs a study, every year, until it is. A yes lasts for one plane. The next one starts with nobody’s ideas on it.</li>
     <li><b>The price can run away.</b> If a plane gets too expensive, Congress orders fewer, and then each costs more.</li>
     <li><b>You can always start again.</b> A clean sheet uses today’s technology. It takes three years, and the old plane gets no more fixes, but the depot can refit the ones you have. They’re away for the year, and can’t fight. In the last year you can buy the new one unfinished. Breakthroughs come without warning, or with a rumor. Each makes new planes better and dearer, and Congress pays more after it.</li>
-    <li><b>There’ll be three crises, and the third is the war.</b> Nobody knows when. The odds go up every quiet year. Having something there beats having nothing, even if it loses. The longer the war takes to come, the more planes the Rival brings. Its new planes arrive a third at a time.</li></ul>
+    <li><b>There’ll be three crises, and the third is the war.</b> Nobody knows when. The odds go up every quiet year. Having something there beats having nothing, even if it loses. The longer the war takes to come, the more planes the Rival brings. Its new planes arrive a third at a time.</li>
+    <li><b>The war ends in Victory, a Costly Stalemate or a Humiliating Defeat.</b> What becomes of you depends on that, and on how Congress feels about you by then.</li></ul>
     <p class="fact">The weights, speeds and prices are based on real American fighters of the 1950s. The light Lancer is very nearly an F-86A.</p>
     <div class="acts"><button class="main big" data-new>Go to work</button></div></section></main>`;
 }
@@ -141,7 +142,7 @@ function pins(g: State): string {
 function outlook(g: State): string {
   const o = M.outlook(g), max = Math.max(o.sent * 1.5, o.hi * 1.05), pc = (n: number) => Math.min(100, (n / max) * 100), w = M.maybe(g).map((n) => `<b>${M.NEED[n].where}</b> (${M.NEED[n].ask})`), en = them(g);
   const cls = o.lo >= o.sent ? 'good' : o.hi < o.sent ? 'bad' : '', war = M.isWar(g);
-  const verdict = o.lo >= o.sent ? (war ? 'You’d win.' : 'You’d hold.') : o.hi < o.sent ? (o.hi < 1 ? 'You’d have nothing there.' : war ? (o.lo >= o.sent * 0.65 ? 'The line would just hold.' : 'You’d lose.') : 'You’d be beaten.') : 'It could go either way.';
+  const verdict = o.lo >= o.sent ? (war ? 'You’d win.' : 'You’d hold.') : o.hi < o.sent ? (o.hi < 1 ? 'You’d have nothing there.' : war ? (o.lo >= o.sent * M.HALF ? 'A costly stalemate.' : o.hi < o.sent * M.HALF ? 'A humiliating defeat.' : 'A stalemate, or worse.') : 'You’d be beaten.') : 'It could go either way.';
   return `<section class="panel coming ${cls}" id="outlook"><h2>If ${war ? 'the war' : 'a crisis'} comes this year: <span class="${cls}">${verdict}</span></h2>
     <p>It’ll be fought ${w[0]} ${war ? 'and' : 'or'} ${w[1]}, against <b>${theirs(g, o.sent)}</b>. Yours would be worth <b>${span(o.lo, o.hi)}</b> of them.</p>
     <p class="fact">${en.map((e) => `${e.name}: ${e.speed} mph, climbs ${n0(e.climb)} feet a minute`).join('. ')}.</p>
@@ -320,7 +321,7 @@ function studied(): string {
 function ending(g: State): string {
   const e = g.end!, names = [...new Set(g.card.map((c) => c.name))], cur = [...g.old, g.plane, ...(g.next ? [g.next] : [])];
   return `<main class="intro">${g.news.length ? `<section class="sheetbox news">${g.news.map((n) => `<article><h3>${n.head}</h3><p>${md(n.body)}</p></article>`).join('')}</section>` : ''}<section class="sheetbox"><p class="stamp">${g.year}</p><div class="two"><div><p class="stamp">The country</p><h1>${e.country}</h1><p>${e.line}</p></div><div><p class="stamp">You</p><h1>${e.you}</h1><p>${e.youLine}</p></div></div>
-    ${M.isWar(g) && g.report && e.country !== 'NO VERDICT' ? `<h2>Why</h2>${because(g)}${fightTable(g)}<p class="fact">Even is a victory. Two thirds holds the line. A third is a costly peace.</p>` : ''}</section>
+    ${M.isWar(g) && g.report && e.country !== 'NO VERDICT' ? `<h2>Why</h2>${because(g)}${fightTable(g)}<p class="fact">Match them, and it’s a victory. Manage half, and it’s a costly stalemate. Below that, it’s a humiliating defeat.</p><p class="fact">Congress’s support at the end was ${g.support} of 10${g.owed.length ? `, after ${g.owed.length} promise${g.owed.length > 1 ? 's' : ''} you hadn’t kept` : ''}. That, and the war, decided what became of you.</p>` : ''}</section>
     <section class="sheetbox" id="lessons">${studied()}</section>
     <section class="sheetbox card">${chart(g)}${names.map((n) => { const d = cur.find((c) => c.name === n); return `<h2>${n.toUpperCase()}</h2>${d ? `<div class="bloat">${draw(d)}</div>` : ''}<ul>${g.card.filter((c) => c.name === n).map((c) => `<li><b>${c.year}</b> ${c.text}</li>`).join('')}</ul>`; }).join('')}
     <div class="acts"><button class="main big" data-new>Again</button><button data-copy>${copied ? 'Copied' : 'Copy the log'}</button></div></section></main>`;
@@ -344,7 +345,7 @@ app.addEventListener('click', (e) => {
   else if (b.dataset.snub) { const id = b.dataset.snub; snub = snub.includes(id) ? snub.filter((x) => x !== id) : [...snub, id]; render(); }
   else if (b.dataset.undo) undo(Number(b.dataset.undo));
   else if ('reset' in b.dataset) { s = begin; retiring = null; today = []; msg = ''; picks = null; long = false; render(); scrollTo(0, 0); }
-  else if ('copy' in b.dataset) { const t = JSON.stringify({ prototype: 'spiral', rules: 11, seed: s!.seed, log }); navigator.clipboard.writeText(t).catch(() => prompt('Copy this:', t)); copied = true; render(); }
+  else if ('copy' in b.dataset) { const t = JSON.stringify({ prototype: 'spiral', rules: 12, seed: s!.seed, log }); navigator.clipboard.writeText(t).catch(() => prompt('Copy this:', t)); copied = true; render(); }
   else if (b.dataset.act) go(JSON.parse(b.dataset.act) as Act);
 });
 app.addEventListener('change', (e) => {

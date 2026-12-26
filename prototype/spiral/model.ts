@@ -457,7 +457,7 @@ function submit(s: State): void {
   if (c.year === s.year) {
     const war = isWar(s), r = rival(s), rep = fight(s, war ? c.maybe : [c.need], r), ratio = rep.total / c.sent, present = s.fleet.reduce((t, b) => t + (b.away ? 0 : b.n), 0) >= 20, them = sends(r, c.sent).map((x) => x.name);
     s.report = rep;
-    if (war) { toll(s, rep, ratio >= 1 ? 0.15 : ratio >= 0.65 ? 0.3 : 0.45); return ending(s, ratio); }
+    if (war) { toll(s, rep, [0.45, 0.3, 0.15][warEnds(ratio)]!); return ending(s, ratio); }
     const last = s.fleet.length ? titled(s.fleet.at(-1)!) : p.name, scene = `The Rival came to ${c.place} with ${listed(r, c.sent)}, and it was fought ${NEED[c.need].where}.`;
     const lose = (f: number) => { toll(s, rep, f); s.fleet.forEach((b, i) => { b.n -= rep.rows[i]!.lost; }); s.fleet = s.fleet.filter((b) => b.n > 0); return rep.lost; };
     const force0 = s.fleet.map((b) => ({ ...b }));
@@ -508,11 +508,25 @@ function submit(s: State): void {
   open(s);
 }
 function finish(s: State, country: string, line: string, you: string, youLine: string): void { s.phase = 'end'; s.end = { country, line, you, youLine }; }
+/** How the war goes: match them and you win, manage half and nobody does. */
+export const HALF = 0.5;
+export const warEnds = (ratio: number): 0 | 1 | 2 => (ratio >= 1 ? 2 : ratio >= HALF ? 1 : 0);
+export const OUTCOMES: { name: string; line: string; card: string }[] = [
+  { name: 'HUMILIATING DEFEAT', line: 'The brochures were found in excellent condition.', card: 'Was there for the war, and so were the people in it.' },
+  { name: 'COSTLY STALEMATE', line: 'The line on the map is where it was. It has been a very expensive line.', card: 'Was there for the war. Nobody won it.' },
+  { name: 'VICTORY', line: 'It was the right force at the right time. The time was picked by somebody else.', card: 'Was there for the war, and won it.' },
+];
+/** How Congress feels about you once it's over: 0 is cold, 1 is fair, 2 is warm. */
+export const mood = (support: number): 0 | 1 | 2 => (support >= 7 ? 2 : support >= 4 ? 1 : 0);
+/** What becomes of you: the war first, then Congress's mood. */
+export const FATES: [string, string][][] = [
+  [['CALLED TO TESTIFY', 'It’s on television. The Admiral has brought a slide for every question.'], ['VICE PRESIDENT, SALES', 'The company that built it was impressed by how many you bought.'], ['RETIRED, WITH A MEDAL', 'Nobody could agree whose fault it was, so everyone got one.']],
+  [['EARLY RETIREMENT', 'There was a cake. It said “Good luck, Admiral”.'], ['THE SAME DESK', 'It’s in Alaska now. They sent it ahead.'], ['HEAD OF THE INQUIRY', 'You’re to find out who was responsible. Congress trusts you to look everywhere else.']],
+  [['CONSULTANT', 'You won the war, and nobody in Congress returns your calls. You’re paid three times as much to say it was somebody else’s idea.'], ['A CORNER OFFICE', 'It has a window. The window faces the Navy.'], ['CHIEF OF STAFF', 'You now decide which planes are sensible.']],
+];
 function ending(s: State, ratio: number): void {
-  const [c, l] = ratio >= 1 ? ['VICTORY', 'It was the right force at the right time. The time was picked by somebody else.'] : ratio >= 0.65 ? ['THE LINE HOLDS', 'It was nearly enough, and the crews made up the difference. They shouldn’t have had to.']
-    : ratio >= 0.35 ? ['A COSTLY PEACE', 'There’s a new line on the map, and a long list of names.'] : ['DEFEAT', 'The brochures were found in excellent condition.'];
   s.support = Math.max(1, s.support - s.owed.length); // everybody still holding a promise turns up at the end
-  const [y, yl] = ratio < 0.35 ? ['RETIRED, WITH A MEDAL', 'Nobody could agree whose fault it was, so everyone got one.'] : s.support >= 8 ? ['CHIEF OF STAFF', 'You now decide which planes are sensible.'] : s.support >= 4 ? ['A CORNER OFFICE', 'It has a window. The window faces the Navy.'] : ['CONSULTANT', 'You’re paid three times as much to say it was somebody else’s idea.'];
-  note(s, s.plane, ratio >= 1 ? 'Was there for the war, and won it.' : ratio >= 0.65 ? 'Was there for the war. It held.' : ratio >= 0.35 ? 'Was there for the war. It wasn’t enough.' : 'Was there for the war, and so were the people in it.');
-  finish(s, c!, l!, y!, yl!);
+  const w = warEnds(ratio), o = OUTCOMES[w]!, [you, youLine] = FATES[w]![mood(s.support)]!;
+  note(s, s.plane, o.card);
+  finish(s, o.name, o.line, you, youLine);
 }

@@ -10,6 +10,8 @@ Throwaway. Run `npm run prototype`. Rules are in `model.ts`, the page is in `mai
 
 **Art:** the plane is drawn from above (`art-top.ts`). To go back to the side view, change `ART` in `main.ts` to `'side'`, or add `?art=side` to the address to compare.
 
+**Twelfth version (rules 12):** the war has three outcomes. Matching the Rival is a Victory, half is a Costly Stalemate, and less is a Humiliating Defeat. That and Congress's support pick one of nine fates.
+
 **Eleventh version (rules 11):** planes being refitted are away for the year, and you choose which version goes. The best bot now wins 61% with refits or without. It refits 71% of the time at 10% odds, 21% at 25%, and 5% or less above that. Not played yet.
 
 **Tenth version (rules 10):** no more dead years. When the engineers can't change the plane, the depot can refit the ones in service, one job a year. The next plane can be bought unfinished in its last year of drawing. The Rival's new planes arrive a third at a time, so the war is bigger to make up for it: 300, and 30 more each year after 1953. Over 200 campaigns the best bot wins 68%, about equally in every year after 1954. Always yes wins 43%, always no 10%. Played: the line held ([playtest 12](../../docs/playtests.md)).
