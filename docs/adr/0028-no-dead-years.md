@@ -6,7 +6,7 @@ status: proposed
 
 In playtest 11 the war came one year before the third plane was ready. The player had $188M and nothing to spend it on: the old line had closed and the engineers were busy. The same gap had already cost two empty years earlier in the campaign. A loss you can't act on feels unfair, even when an earlier choice led to it.
 
-- **Refit.** When the engineers can't change the current plane, the depot can change the ones in service. One job a year, on all of them, at one and a half times the usual price.
+- **Refit.** When the engineers can't change the current plane, the depot can change the ones in service. One job a year, on one version or all of them, at one and a half times the usual price. They're away until next year and can't fight, because in playtest 12 a refit was an automatic yes.
 - **Unfinished planes.** In a clean sheet's last year of drawing you can buy it early. Each costs a quarter more, one in four can't fly, and they're never finished.
 - **The Rival changes over gradually.** A third of what it sends is new in the first year, two thirds in the second. Before this, its whole force changed overnight and good planes became useless between one year and the next.
 

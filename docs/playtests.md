@@ -197,6 +197,26 @@ No log.
 
 **Lesson:** the player can lose to bad luck, but not with a full budget and no buttons.
 
+## 12. The owner, tenth spiral prototype
+
+[Log](playtests/12-owner-spiral.json), rules 10. **The line held** in 1957: 282 against 420, and Chief of Staff. Both earlier crises were won.
+
+**What they said**
+
+- "The only 'no-duh' choice was upgrades." We took this to mean refits.
+
+**What the log showed**
+
+- They refitted in both years they could. In 1956, drop tanks for every Halberd cost $5M and added 43%. In 1953, wheels cost $13M and could more than double the fleet's worth.
+- They bought unfinished planes twice: 79, then 11.
+
+**What changed**
+
+- Planes being refitted are at the depot for the year, and can't fight.
+- The player chooses one version to send, or all of them.
+
+**Lesson:** if a choice is automatic, don't raise its price. Make it cost something the player is already worried about.
+
 ## 4. The owner, triangle prototype
 
 No log. Played several times.

@@ -71,7 +71,7 @@ export const ENGINES = [
 
 export interface Design { name: string; begun: number; tech: number; long: boolean; retool: number; marks: number; sold: string; friends: string[]; thrust: number; weight: number; frame: number; fuel: number; engines: number; items: string[]; faults: string[]; gear: number; bill: number; plan: number; built: number; asked: string[] }
 export interface Stats { speed: number; climb: number; radius: number; kills: [number, number]; gun: string }
-export interface Batch extends Stats { name: string; mark: string; year: number; n: number; items: string[]; faults: string[]; keep: number; friends: string[]; d: Design; early?: boolean; guard?: boolean; since?: number }
+export interface Batch extends Stats { name: string; mark: string; year: number; n: number; items: string[]; faults: string[]; keep: number; friends: string[]; d: Design; early?: boolean; away?: boolean; guard?: boolean; since?: number }
 export interface Crisis { year: number; need: Need; maybe: Need[]; place: string; sent: number }
 export interface News { head: string; body: string; tone?: 'good' | 'bad' }
 export type Fix = 'engine' | 'stretch' | 'corner' | `fit:${string}` | `drop:${string}` | `mend:${string}`;
@@ -89,7 +89,7 @@ export interface State {
   report: Report | null; end: { country: string; line: string; you: string; youLine: string } | null;
 }
 export type Act = { t: 'choose'; heavy: boolean } | { t: 'answer'; a: 'fit' | 'later' | 'no' | 'legs' | 'climb' } | { t: 'fix'; f: Fix } | { t: 'order'; n: number } | { t: 'scrap'; v: string; no: string[] } | { t: 'guard'; v: string }
-  | { t: 'clean'; long: boolean; items: string[] } | { t: 'rush' } | { t: 'refit'; id: string } | { t: 'early'; n: number } | { t: 'submit' } | { t: 'read' };
+  | { t: 'clean'; long: boolean; items: string[] } | { t: 'rush' } | { t: 'refit'; id: string; v?: string } | { t: 'early'; n: number } | { t: 'submit' } | { t: 'read' };
 
 // ---- Numbers
 export const ODDS = [10, 25, 45, 70, 100], FIRST = 1949, YEARS = 3, FAULT = 8, PLANS = [800, 600, 400, 250, 120], OVER = [1.35, 1.75, 2.3, 3.2, 99], FAR = 450;
@@ -118,7 +118,7 @@ export const blank = (begun: number, long: boolean, tech = 0): Design => { const
 export const limit = (d: Design) => Math.round((price(blank(d.begun, false, d.tech)) * OVER[PLANS.indexOf(d.plan)]!) / 1000) * 1000;
 export const drawing = (s: State) => s.next ?? s.plane;
 /** Two in three of the Guard's planes are ready when the war comes. The rest are in pieces in a hangar somewhere. */
-export const flying = (b: { n: number; faults: string[]; guard?: boolean; early?: boolean }) => Math.round(b.n * (b.guard ? 2 / 3 : 1) * (b.early ? EARLY.fly : 1) * (1 - (FAULT / 100) * b.faults.length));
+export const flying = (b: { n: number; faults: string[]; guard?: boolean; early?: boolean; away?: boolean }) => b.away ? 0 : Math.round(b.n * (b.guard ? 2 / 3 : 1) * (b.early ? EARLY.fly : 1) * (1 - (FAULT / 100) * b.faults.length));
 const keeping = (bs: Batch[]) => bs.reduce((t, b) => t + (b.n * b.keep) / 1e6, 0);
 /** The Guard flies at weekends, so it costs half as much, once the first year has gone on hangars. */
 const guarding = (s: State) => s.guard.reduce((t, b) => t + ((b.n * b.keep) / 1e6) * ((b.since ?? 0) >= s.year ? 1 : 0.5), 0);
@@ -243,11 +243,11 @@ export const depot = (s: State) => !!s.next || s.plane.built >= s.plane.plan;
 const RETRO = ['tanks', 'wheels', 'radar', 'cannon', 'gatling', 'missiles', 'sight', 'tail', 'armor', 'seat', 'camera'];
 const suits = (s: State, b: Batch, id: string) => b.name === s.plane.name && !b.early && (id === 'engine' ? b.d.engines < ENGINES.length : possible(s, b.d).some((i) => i.id === id));
 const DEPOT = 1.5;
-/** Every job the depot could do, and its cost in $M for all the planes it would go on. */
-export function refits(s: State): { id: string; n: number; cost: number }[] {
+/** Every job the depot could do, and its cost in $M, for one version or for all of them. */
+export function refits(s: State, v?: string): { id: string; n: number; cost: number }[] {
   if (!depot(s)) return [];
   return ['engine', ...RETRO].map((id) => {
-    const bs = s.fleet.filter((b) => suits(s, b, id));
+    const bs = s.fleet.filter((b) => (!v || titled(b) === v) && suits(s, b, id));
     return { id, n: bs.reduce((t, b) => t + b.n, 0), cost: Math.ceil(bs.reduce((t, b) => t + (b.n * DEPOT * (id === 'engine' ? b.d.thrust * ENGINES[b.d.engines]!.by * 11 : each(b.d, id))) / 1e6, 0)) };
   }).filter((x) => x.n > 0);
 }
@@ -260,8 +260,10 @@ function refitted(s: State, b: Batch, id: string): Batch {
     d.weight += growth(d, i.lb); d.gear += each(d, id); d.items.push(id);
   }
   let m = `${b.mark}+`; while (s.fleet.some((x) => x !== b && x.name === b.name && x.mark === m)) m += '+';
-  return { ...b, ...stats(d), mark: m, items: [...d.items], friends: b.friends.filter((f) => d.items.includes(f)), d };
+  return { ...b, ...stats(d), mark: m, items: [...d.items], friends: b.friends.filter((f) => d.items.includes(f)), d, away: true };
 }
+/** The same desk once the depot has given everything back, to see what a job is worth. */
+export const returned = (s: State): State => ({ ...s, fleet: s.fleet.map((b) => ({ ...b, away: false })) });
 export function refuse(s: State, a: Act): string | null {
   switch (a.t) {
     case 'choose': return s.phase === 'choice' ? null : 'Already chosen';
@@ -271,7 +273,7 @@ export function refuse(s: State, a: Act): string | null {
     case 'guard': return isWar(s) && s.quiet < 0 ? 'Too late' : s.fleet.some((b) => titled(b) === a.v) ? null : 'There aren’t any';
     case 'order': return a.n > most(s) ? `You can have ${most(s)} at most` : null;
     case 'clean': return s.next ? 'You’ve already started again' : s.fixed ? 'Your engineers have already changed something this year' : null;
-    case 'refit': { const r = refits(s).find((x) => x.id === a.id); return s.refit ? 'The depot does one job a year' : !r ? 'Not possible' : r.cost > left(s) ? `It would cost $${r.cost}M, and you have $${Math.floor(left(s))}M left` : null; }
+    case 'refit': { const r = refits(s, a.v).find((x) => x.id === a.id); return s.refit ? 'The depot does one job a year' : !r ? 'Not possible' : r.cost > left(s) ? `It would cost $${r.cost}M, and you have $${Math.floor(left(s))}M left` : null; }
     case 'early': return !canEarly(s) ? 'Not yet' : a.n > mostEarly(s) ? `You can have ${mostEarly(s)} at most` : null;
     case 'rush': return !s.next ? 'Nothing to rush' : s.rushed ? 'Already rushed' : s.ready - s.year < 2 ? 'It’s nearly done' : null;
     case 'submit': return s.visitor && !s.answer ? 'Somebody is still standing in your doorway' : null;
@@ -338,10 +340,10 @@ export function act(prev: State, a: Act): State {
     }
     case 'rush': s.ready--; s.rushed = true; s.next!.faults.push(s.corner); s.next!.bill += 5; s.next!.thrust = Math.round((s.next!.thrust * 0.88) / 50) * 50; note(s, s.next!, `Finished a year early. ${corner(s.corner).card}`); break;
     case 'refit': {
-      const r = refits(s).find((x) => x.id === a.id)!, name = a.id === 'engine' ? 'a new engine' : low(item(a.id).name);
+      const r = refits(s, a.v).find((x) => x.id === a.id)!, name = a.id === 'engine' ? 'a new engine' : low(item(a.id).name);
       s.refit = a.id; s.spent = r.cost;
       // In reverse, so that a B+ has become a B++ before the B becomes a B+.
-      for (let i = s.fleet.length - 1; i >= 0; i--) if (suits(s, s.fleet[i]!, a.id)) s.fleet[i] = refitted(s, s.fleet[i]!, a.id);
+      for (let i = s.fleet.length - 1; i >= 0; i--) if ((!a.v || titled(s.fleet[i]!) === a.v) && suits(s, s.fleet[i]!, a.id)) s.fleet[i] = refitted(s, s.fleet[i]!, a.id);
       s.owed = s.owed.filter((o) => o.id !== a.id);
       note(s, s.plane, `${r.n} went back to the depot for ${name}. They came out heavier, with a plus sign.`);
       break;
@@ -397,7 +399,7 @@ export function prospects(s: State, d: Design, year: number): { where: string; w
 }
 export function fight(s: State, needs: Need[], r: number, withOrder = false): Report {
   const all = force(s, withOrder);
-  const rows = all.map((b): Row => { const t = there(b, needs, s.year), d = duel(b, needs, r), f = flying(b); return { name: titled(b) + (b.guard ? ' (Guard)' : ''), front: 0, n: b.n, flying: f, there: Math.round(f * t.share), why: t.why, speed: b.speed, climb: b.climb, gun: GUNS[b.gun]!.name, duel: d, worth: f * t.share * d, lost: 0, shot: 0 }; });
+  const rows = all.map((b): Row => { const t = there(b, needs, s.year), d = duel(b, needs, r), f = flying(b); return { name: titled(b) + (b.guard ? ' (Guard)' : ''), front: 0, n: b.n, flying: f, there: Math.round(f * t.share), why: b.away ? ['were in pieces at the depot, being improved'] : t.why, speed: b.speed, climb: b.climb, gun: GUNS[b.gun]!.name, duel: d, worth: f * t.share * d, lost: 0, shot: 0 }; });
   // The best planes that got there take the front line, one against each of theirs. The rest stay behind them.
   let gap = crisis(s).sent; for (const x of [...rows].sort((p, q) => q.duel - p.duel)) { x.front = Math.min(x.there, gap); gap -= x.front; }
   const navy = isWar(s) ? Math.round(s.navy / 2) : 0;
@@ -410,7 +412,7 @@ function toll(s: State, r: Report, f: number): void {
   const all = force(s), won = r.total >= r.sent, pull = (x: Row) => x.duel * (x.front + 0.3 * (x.there - x.front)), pulls = r.rows.reduce((t, x) => t + pull(x), 0), yours = r.total ? (r.total - r.navy) / r.total : 0;
   r.rows.forEach((x, i) => {
     const b = all[i]!, rate = Math.min(won ? 0.35 : 0.7, f / Math.sqrt(Math.max(0.1, x.duel)));
-    x.lost = f === 1 ? b.n : Math.round((x.front * rate + (x.there - x.front) * f * 0.15) * (b.items.includes('armor') ? 0.5 : 1));
+    x.lost = b.away ? 0 : f === 1 ? b.n : Math.round((x.front * rate + (x.there - x.front) * f * 0.15) * (b.items.includes('armor') ? 0.5 : 1));
     x.shot = pulls ? Math.round((down * yours * pull(x)) / pulls) : 0;
   });
   r.lost = r.rows.reduce((t, x) => t + x.lost, 0); r.shot = r.rows.reduce((t, x) => t + x.shot, 0) + (r.total ? Math.round((down * r.navy) / r.total) : 0);
@@ -453,7 +455,7 @@ function submit(s: State): void {
   s.trail.push({ year: s.year, name: p.name, weight: p.weight, price: price(p) });
   const c = crisis(s);
   if (c.year === s.year) {
-    const war = isWar(s), r = rival(s), rep = fight(s, war ? c.maybe : [c.need], r), ratio = rep.total / c.sent, present = s.fleet.reduce((t, b) => t + b.n, 0) >= 20, them = sends(r, c.sent).map((x) => x.name);
+    const war = isWar(s), r = rival(s), rep = fight(s, war ? c.maybe : [c.need], r), ratio = rep.total / c.sent, present = s.fleet.reduce((t, b) => t + (b.away ? 0 : b.n), 0) >= 20, them = sends(r, c.sent).map((x) => x.name);
     s.report = rep;
     if (war) { toll(s, rep, ratio >= 1 ? 0.15 : ratio >= 0.65 ? 0.3 : 0.45); return ending(s, ratio); }
     const last = s.fleet.length ? titled(s.fleet.at(-1)!) : p.name, scene = `The Rival came to ${c.place} with ${listed(r, c.sent)}, and it was fought ${NEED[c.need].where}.`;
@@ -472,8 +474,8 @@ function submit(s: State): void {
       news.push({ head: `BEATEN OVER ${c.place.toUpperCase()}`, tone: 'bad', body: `${scene} You shot down **${rep.shot}** and lost **${n}**${seat ? '. Most of the crews got out, because somebody had asked for a seat that let them' : ', and many of the people in them'}. Congress is frightened, and has found $${s.extra}M. It would like the ${p.name} fixed at once.` });
       note(s, p, `Beaten over ${c.place}. ${seat ? 'Most of the crews got out.' : 'Crews were lost.'}`);
     } else {
-      toll(s, rep, 1); s.fleet = []; support(s, -4); s.navy += 6;
-      news.push({ head: `LAST WAR’S PLANES SENT TO ${c.place.toUpperCase()}`, tone: 'bad', body: `${scene} You had nothing new to send, so the crews went in planes from the last war. Few came back. Congress has asked what it’s been paying for, and the Navy has brought a slide.` });
+      toll(s, rep, 1); s.fleet = s.fleet.filter((b) => b.away); support(s, -4); s.navy += 6;
+      news.push({ head: `LAST WAR’S PLANES SENT TO ${c.place.toUpperCase()}`, tone: 'bad', body: `${scene} ${s.fleet.length ? 'Your new planes were at the depot' : 'You had nothing new to send'}, so the crews went in planes from the last war. Few came back. Congress has asked what it’s been paying for, and the Navy has brought a slide.` });
       note(s, p, `Wasn’t at ${c.place}. Others went, in older planes.`);
     }
     // Keeping a hopeless plane is a decision too.
@@ -486,6 +488,7 @@ function submit(s: State): void {
     const w = maybe(s).map((n) => NEED[n]);
     news.push({ head: isWar(s) ? 'THE NEXT ONE IS THE WAR' : 'WHITLOCK HAS BEEN LISTENING', body: isWar(s) ? `Everyone agrees there’ll be one more. It’ll be fought **${w[0]!.where} and ${w[1]!.where}**, against **${crisis(s).sent}** of theirs if it comes this year, and ${WAR[1]} more for every year it doesn’t. Nobody will say when. Whitlock says it like a man reading out a menu.` : `The next one will be fought **${w[0]!.where} or ${w[1]!.where}**. Whitlock couldn’t hear which. Somebody was running a bath.` });
   } else s.quiet++;
+  for (const b of [...s.fleet, ...s.guard]) delete b.away;
   if (!has(p, 'hook')) s.navy = Math.max(0, s.navy + (s.order || s.ahead || s.spent ? -3 : 3));
   s.year++;
   for (const o of s.owed.filter((x) => x.due <= s.year)) { support(s, -3); s.owed = s.owed.filter((x) => x !== o); news.push({ head: `${item(o.id).by.toUpperCase()} HAS KEPT THE LETTER`, tone: 'bad', body: `You promised ${low(item(o.id).name)} in ${o.due - 3}, and it isn’t there. The letter has been read out in Congress, in your voice. That’s 3 support, or **$${Math.round(3 * worthOf(s))}M a year**.` }); note(s, drawing(s), `Was still without ${low(item(o.id).name)}. The promise was found in writing, and was genuine.`); }

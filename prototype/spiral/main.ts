@@ -13,6 +13,7 @@ const app = document.getElementById('app')!;
 let s: State | null = null, begin: State | null = null, today: Act[] = [], log: Act[] = [], lesson: Lessons | null = null, game = 0, msg = '', copied = false;
 let picks: string[] | null = null, long = false;
 /** Which version is being retired, and who's going to be told no. */
+let sending: string | null = null;
 let retiring: { v: string } | null = null, snub: string[] = [];
 
 const md = (t: string) => t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<em>$1</em>');
@@ -34,7 +35,7 @@ function go(a: Act): void {
   if (a.t === 'order' || a.t === 'early') today = today.filter((x) => x.t !== a.t);
   if (a.t === 'scrap' || a.t === 'guard') { retiring = null; snub = []; }
   today.push(a); s = next; msg = '';
-  if (a.t === 'submit' || a.t === 'read') { log.push(...today); today = []; begin = s; retiring = null; picks = null; long = false; }
+  if (a.t === 'submit' || a.t === 'read') { log.push(...today); today = []; begin = s; retiring = null; sending = null; picks = null; long = false; }
   if (s.phase === 'end') study();
   render();
   if (a.t === 'submit' || a.t === 'read') scrollTo(0, 0);
@@ -84,7 +85,7 @@ function start(): string {
     <li><b>Support is money.</b> Every point of Congress’s support is worth $3M a year now, and twice that by 1960. Saying no costs support. So does starting again.</li>
     <li><b>A promise isn’t free.</b> “It’ll be in the next version” needs a study, every year, until it is. A yes lasts for one plane. The next one starts with nobody’s ideas on it.</li>
     <li><b>The price can run away.</b> If a plane gets too expensive, Congress orders fewer, and then each costs more.</li>
-    <li><b>You can always start again.</b> A clean sheet uses today’s technology. It takes three years, and the old plane gets no more fixes, but the depot can refit the ones you have. In the last year you can buy the new one unfinished. Breakthroughs come without warning, or with a rumor. Each makes new planes better and dearer, and Congress pays more after it.</li>
+    <li><b>You can always start again.</b> A clean sheet uses today’s technology. It takes three years, and the old plane gets no more fixes, but the depot can refit the ones you have. They’re away for the year, and can’t fight. In the last year you can buy the new one unfinished. Breakthroughs come without warning, or with a rumor. Each makes new planes better and dearer, and Congress pays more after it.</li>
     <li><b>There’ll be three crises, and the third is the war.</b> Nobody knows when. The odds go up every quiet year. Having something there beats having nothing, even if it loses. The longer the war takes to come, the more planes the Rival brings. Its new planes arrive a third at a time.</li></ul>
     <p class="fact">The weights, speeds and prices are based on real American fighters of the 1950s. The light Lancer is very nearly an F-86A.</p>
     <div class="acts"><button class="main big" data-new>Go to work</button></div></section></main>`;
@@ -203,19 +204,22 @@ function fixLabel(g: State, f: Fix): [string, string, string?] {
   return [`Fix “${c.fault.toLowerCase()}”`, `${M.FAULT} in 100 more can fly.`];
 }
 /** One job for the depot: what it does to everything you have, and what it costs. */
-function job(g: State, x: ReturnType<typeof M.refits>[0]): string {
-  const a: Act = { t: 'refit', id: x.id }, no = M.refuse(g, a), sets = M.isWar(g) ? [M.maybe(g)] : M.maybe(g).map((n) => [n]), [, r] = M.guess(g), after = no ? g : M.act(g, a);
+function job(g: State, x: ReturnType<typeof M.refits>[0], v?: string): string {
+  const a: Act = { t: 'refit', id: x.id, ...(v ? { v } : {}) }, no = M.refuse(g, a), sets = M.isWar(g) ? [M.maybe(g)] : M.maybe(g).map((n) => [n]), [, r] = M.guess(g), after = no ? g : M.returned(M.act(g, a));
   const cell = (label: string, b: string, cls = '') => `<span class="cell"><i>${label}</i><b class="${cls}">${b}</b></span>`;
   const nums = sets.map((n) => { const p = M.fight(g, n, r).total, q = M.fight(after, n, r).total; return cell(M.isWar(g) ? 'In the war' : SHORT[n[0]!], p === q ? n0(p) : `${n0(p)} → ${n0(q)}`, q > p ? 'good' : q < p ? 'bad' : ''); });
   const e = x.id === 'engine', it = e ? null : M.item(x.id), owes = g.owed.find((o) => o.id === x.id);
   return btn(a, `<span class="line"><b>${e ? 'A new engine' : it!.name}</b>${owes ? `<span class="to">Promised to ${it!.by} by ${owes.due}</span>` : ''}</span>${no ? '' : `<span class="cells jobs n${sets.length + 1}">${nums.join('')}${cell('Cost', `$${x.cost}M`)}</span>`}<span class="what">${e ? 'More thrust, and more weight.' : `${about(x.id)}.`} <span class="fact">On ${x.n} planes${no ? `. ${no}` : ''}</span></span>`, 'feature');
 }
 function depot(g: State): string {
-  const o = M.outlook(g), helps = (id: string) => { const a: Act = { t: 'refit', id }, q = M.outlook(M.act(g, a)); return !M.refuse(g, a) && (q.lo > o.lo || q.hi > o.hi); };
-  const all = M.refits(g), can = all.filter((x) => helps(x.id) || g.owed.some((y) => y.id === x.id)), rest = all.filter((x) => !can.includes(x));
-  if (!all.length && !g.refit) return '';
-  const list = (xs: typeof all) => `<div class="rowbtns">${xs.map((x) => job(g, x)).join('')}</div>`;
-  return `<h3>Refit the ones you’ve got <span class="fact">${g.refit ? 'Done for this year' : 'One job a year. Numbers are what your whole fleet is worth'}</span></h3>${g.refit ? `<p class="reply">They’re back from the depot, with a plus sign. The plus sign weighs nothing. The rest doesn’t.</p>${undoBtn('refit')}` : `<p class="fact">Bolting something onto a finished plane costs half as much again as building it in.</p>${list(can)}${rest.length ? `<details><summary>Jobs that wouldn’t help, or that you can’t afford</summary>${list(rest)}</details>` : ''}`}`;
+  const o = M.outlook(g), helps = (id: string) => { const a: Act = { t: 'refit', id, ...(v ? { v } : {}) }, q = M.outlook(M.returned(M.act(g, a))); return !M.refuse(g, a) && (q.lo > o.lo || q.hi > o.hi); };
+  const kinds = g.fleet.filter((b) => b.name === g.plane.name && !b.early), v = kinds.length > 1 && kinds.some((b) => M.titled(b) === sending) ? sending! : undefined;
+  const all = M.refits(g, v), can = all.filter((x) => helps(x.id) || g.owed.some((y) => y.id === x.id)), rest = all.filter((x) => !can.includes(x));
+  if (!M.refits(g).length && !g.refit) return '';
+  const now = M.outlook(g), gone = M.outlook({ ...g, fleet: g.fleet.map((b) => (kinds.includes(b) && (!v || M.titled(b) === v) ? { ...b, away: true } : b)) }), n = kinds.filter((b) => !v || M.titled(b) === v).reduce((t, b) => t + b.n, 0);
+  const pick = kinds.length > 1 ? `<div class="acts send" role="group" aria-label="Which ones to send"><button data-send="" class="${v ? '' : 'picked'}">All of them</button>${kinds.map((b) => `<button data-send="${M.titled(b)}" class="${v === M.titled(b) ? 'picked' : ''}">Only the ${M.titled(b)}s</button>`).join('')}</div>` : '';
+  const list = (xs: typeof all) => `<div class="rowbtns">${xs.map((x) => job(g, x, v)).join('')}</div>`;
+  return `<h3>Refit the ones you’ve got <span class="fact">${g.refit ? 'Done for this year' : 'One job a year. Numbers are what your whole fleet would be worth when they’re back'}</span></h3>${g.refit ? `<p class="reply">They’re in pieces at the depot until ${g.year + 1}. Everybody has been asked not to have a crisis.</p>${undoBtn('refit')}` : `${pick}<p class="away">These <b>${n0(n)}</b> would be at the depot until ${g.year + 1}. If it comes this year (<b>${M.odds(g)}%</b>), what’s left would be worth <b class="bad">${span(gone.lo, gone.hi)}</b> of ${gone.sent}, not ${span(now.lo, now.hi)}.</p>${list(can)}${rest.length ? `<details><summary>Jobs that wouldn’t help, or that you can’t afford</summary>${list(rest)}</details>` : ''}`}`;
 }
 function workshop(g: State): string {
   const d = g.plane, closed = d.built >= d.plan;
@@ -291,7 +295,7 @@ function fleet(g: State): string {
   const row = (b: M.Batch) => {
     const name = M.titled(b) + (b.guard ? ' (Guard)' : ''), xs = fights.map((f) => f.rows.find((x) => x.name === name)).filter((x) => !!x), v = xs.map((x) => x.worth / x.n), a = Math.min(...v).toFixed(1), z = Math.max(...v).toFixed(1);
     const front = Math.max(0, ...xs.map((x) => x.front)), trap = xs.some((x) => x.front > 0 && x.duel < M.TRAP);
-    const role = !xs.length ? 'Not in this one' : trap ? `<b class="bad">Death trap: up to ${front} at the front</b>` : front ? `Up to ${front} at the front` : 'Second line, behind better planes';
+    const role = b.away ? `<b>At the depot until ${g.year + 1}</b>` : !xs.length ? 'Not in this one' : trap ? `<b class="bad">Death trap: up to ${front} at the front</b>` : front ? `Up to ${front} at the front` : 'Second line, behind better planes';
     return `<tr><td>${M.titled(b)}<br><span class="fact">${role}</span></td><td>${b.n}</td><td>${xs.length ? (a === z ? a : `${a} to ${z}`) : '–'}</td><td>${b.guard ? '' : `<button data-retire="${M.titled(b)}">Retire</button>`}</td></tr>${retiring && retiring.v === M.titled(b) && !b.guard ? `<tr><td colspan="4">${goodbye(g)}</td></tr>` : ''}`;
   };
   const table = (bs: M.Batch[]) => `<table><tr><th>Version</th><th>Number</th><th>Each worth</th><th></th></tr>${bs.map(row).join('')}</table>`;
@@ -336,10 +340,11 @@ app.addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLElement>('button'); if (!b) return;
   if ('new' in b.dataset) { const q = new URLSearchParams(location.search).get('seed'); s = M.newGame(q ? Number(q) : Math.floor(Math.random() * 1e9)); begin = s; today = []; log = []; lesson = null; game++; msg = ''; copied = false; picks = null; long = false; render(); scrollTo(0, 0); }
   else if (b.dataset.retire !== undefined) { retiring = b.dataset.retire ? { v: b.dataset.retire } : null; snub = []; render(); }
+  else if (b.dataset.send !== undefined) { sending = b.dataset.send || null; render(); }
   else if (b.dataset.snub) { const id = b.dataset.snub; snub = snub.includes(id) ? snub.filter((x) => x !== id) : [...snub, id]; render(); }
   else if (b.dataset.undo) undo(Number(b.dataset.undo));
   else if ('reset' in b.dataset) { s = begin; retiring = null; today = []; msg = ''; picks = null; long = false; render(); scrollTo(0, 0); }
-  else if ('copy' in b.dataset) { const t = JSON.stringify({ prototype: 'spiral', rules: 10, seed: s!.seed, log }); navigator.clipboard.writeText(t).catch(() => prompt('Copy this:', t)); copied = true; render(); }
+  else if ('copy' in b.dataset) { const t = JSON.stringify({ prototype: 'spiral', rules: 11, seed: s!.seed, log }); navigator.clipboard.writeText(t).catch(() => prompt('Copy this:', t)); copied = true; render(); }
   else if (b.dataset.act) go(JSON.parse(b.dataset.act) as Act);
 });
 app.addEventListener('change', (e) => {
