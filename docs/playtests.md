@@ -112,7 +112,7 @@ The browser saves every decision, so a whole campaign can be replayed.
 
 - They started the Halberd in 1950, the year of the first breakthrough, and it arrived in 1953.
 - They answered every visitor and said yes to most, finishing on 8 support.
-- The Rival was unlucky: its Thresher was due in 1956, a year after the war, so 585 Halberds met Scythes. Each was worth more than two.
+- The Rival was unlucky: its Thresher was due in 1956, a year after the war, so 600 Halberds met Scythes. Each was worth more than two.
 
 **What changed**
 
