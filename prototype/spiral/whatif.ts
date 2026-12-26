@@ -3,17 +3,17 @@ import * as M from './model.ts';
 import type { Act, State } from './model.ts';
 
 /** One year of decisions. Orders remember whether you bought all you could. */
-interface Year { acts: Exclude<Act, { t: 'order' | 'submit' | 'read' }>[]; order: number; all: boolean }
+interface Year { acts: Exclude<Act, { t: 'order' | 'early' | 'submit' | 'read' }>[]; order: number; all: boolean; early: number }
 export interface Plan { years: Year[] }
 /** `about` groups changes to the same decision, so that only the best of each group is shown. */
 export interface Change { text: string; about: string; plan: Plan }
 export interface Result { country: string; total: number; sent: number; score: number }
 
 export function planOf(seed: number, log: Act[]): Plan {
-  let s = M.newGame(seed); const years: Year[] = []; let y: Year = { acts: [], order: 0, all: false };
+  let s = M.newGame(seed); const years: Year[] = []; let y: Year = { acts: [], order: 0, all: false, early: 0 };
   for (const a of log) {
-    if (a.t === 'submit') { y.order = s.order; y.all = s.order >= M.most(s) * 0.95; years.push(y); y = { acts: [], order: 0, all: false }; }
-    else if (a.t !== 'order' && a.t !== 'read') y.acts.push(a);
+    if (a.t === 'submit') { y.order = s.order; y.all = s.order >= M.most(s) * 0.95; y.early = s.ahead; years.push(y); y = { acts: [], order: 0, all: false, early: 0 }; }
+    else if (a.t !== 'order' && a.t !== 'early' && a.t !== 'read') y.acts.push(a);
     s = M.act(s, a);
   }
   return { years };
@@ -26,6 +26,7 @@ export function replay(seed: number, plan: Plan, watch?: (s: State) => void): St
     const y = plan.years[s.year - M.FIRST];
     for (const a of y?.acts ?? []) s = M.act(s, a);
     if (s.visitor && !s.answer) s = M.act(s, { t: 'answer', a: 'no' });
+    if (y?.early) s = M.act(s, { t: 'early', n: Math.min(y.early, M.mostEarly(s)) });
     const most = M.most(s);
     s = M.act(s, { t: 'order', n: !y || y.all ? most : Math.min(most, y.order) });
     watch?.(s);
@@ -42,7 +43,7 @@ function changes(seed: number, plan: Plan): Change[] {
   const out: Change[] = [], seen: State[] = [];
   replay(seed, plan, (s) => seen.push(s));
   let about = 'visitors';
-  const alter = (text: string, f: (years: Year[]) => void) => { const p = structuredClone(plan); while (p.years.length < seen.length) p.years.push({ acts: [], order: 0, all: true }); f(p.years); out.push({ text, about, plan: p }); };
+  const alter = (text: string, f: (years: Year[]) => void) => { const p = structuredClone(plan); while (p.years.length < seen.length) p.years.push({ acts: [], order: 0, all: true, early: 0 }); f(p.years); out.push({ text, about, plan: p }); };
   const answer = (a: 'fit' | 'later' | 'no' | 'legs' | 'climb') => (y: Year) => { y.acts = [...y.acts.filter((x) => x.t !== 'answer'), { t: 'answer', a }]; const at = (x: Act) => (x.t === 'choose' ? 0 : x.t === 'answer' ? 1 : 2); y.acts.sort((p, q) => at(p) - at(q)); };
   const heavy = plan.years[0]?.acts.some((a) => a.t === 'choose' && a.heavy);
   about = 'the first choice'; alter(`you’d picked the ${heavy ? 'light' : 'heavy'} Lancer`, (ys) => { ys[0]!.acts = ys[0]!.acts.map((a) => (a.t === 'choose' ? { ...a, heavy: !heavy } : a)); }); about = 'visitors';
@@ -83,6 +84,9 @@ function changes(seed: number, plan: Plan): Change[] {
     about = `buying ${s.year}`;
     if (y && !y.all && M.most(s) > 20) alter(`you’d bought every ${name} you could ${in_}`, (ys) => { ys[i]!.all = true; });
     if (s.order > 20) alter(`you’d bought no ${name}s ${in_}, and saved the money`, (ys) => { ys[i]!.all = false; ys[i]!.order = 0; });
+    if (M.canEarly(s) && !s.ahead) alter(`you’d bought the ${s.next!.name} in ${s.year}, before it was finished`, (ys) => { ys[i]!.early = 9999; ys[i]!.order = 0; ys[i]!.all = false; });
+    about = `depot ${s.year}`;
+    if (!s.refit) for (const r of M.refits(s)) if (r.cost <= M.cash(s)) alter(`you’d refitted the ${name}s with ${r.id === 'engine' ? 'a new engine' : M.low(M.item(r.id).name)} ${in_}`, (ys) => { ys[i]!.acts.push({ t: 'refit', id: r.id }); });
     about = 'rushing';
     if (s.next && !s.rushed && s.ready - s.year >= 2) alter(`you’d finished the ${s.next.name} a year early`, (ys) => { ys[i]!.acts.push({ t: 'rush' }); });
     if (y?.acts.some((a) => a.t === 'rush')) alter(`you hadn’t rushed the ${s.next?.name ?? name}`, (ys) => { ys[i]!.acts = ys[i]!.acts.filter((a) => a.t !== 'rush'); });

@@ -171,6 +171,32 @@ No log.
 
 **To watch:** the best bot now wins 57%, up from 32%. This may have gone too far.
 
+## 11. The owner, ninth spiral prototype
+
+[Log](playtests/11-owner-spiral.json), rules 9. **A defeat** in 1957: 26 against 315, a year before the third plane was ready. Both earlier crises were won.
+
+**What they said**
+
+- "I felt pretty good about this one, until I got jumped at the end with the War before my third plane was ready. Feels unfair that I couldn't do anything about this."
+- "There are dead years when the last version is out of production and I can't yet build the new one."
+
+**What the log showed**
+
+- In 1957 they had $188M and nothing to buy. 1952 and 1953 were empty too.
+- 583 Halberds could fly, but only 77 got there. The war was far away and at night, and the Halberd had no range and no second crewman.
+- The war came at 10% odds, the year after the second crisis.
+- Winning both crises made the Harvester arrive a year sooner. The Rival's whole force changed that year, and a Halberd went from 0.94 of an enemy plane to 0.34.
+- Rushing the Partisan in 1955 was possible, and wouldn't have been enough.
+
+**What changed** ([ADR 0028](adr/0028-no-dead-years.md))
+
+- The depot can refit planes in service when the engineers are busy or the line has closed.
+- The next plane can be bought unfinished, a year early.
+- The Rival's new planes arrive a third at a time.
+- The war is 300 planes in 1953, and 30 more each year after.
+
+**Lesson:** the player can lose to bad luck, but not with a full budget and no buttons.
+
 ## 4. The owner, triangle prototype
 
 No log. Played several times.

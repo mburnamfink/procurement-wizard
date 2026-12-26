@@ -10,7 +10,9 @@ Throwaway. Run `npm run prototype`. Rules are in `model.ts`, the page is in `mai
 
 **Art:** the plane is drawn from above (`art-top.ts`). To go back to the side view, change `ART` in `main.ts` to `'side'`, or add `?art=side` to the address to compare.
 
-**Ninth version (rules 9):** each breakthrough adds 20% to Congress's base budget. The war starts at 215 and grows by 25 a year after 1953, where it was always 320. A clean sheet owes nothing for what was on the last plane. The Guard swaps old types for newer ones. Every feature has the same layout. Over 400 campaigns the best bot wins 57% (was 32 to 36%), and 37% with only two planes (was 23%). Always yes wins 32%, always no 4%. It may now be too easy. Not played yet.
+**Tenth version (rules 10):** no more dead years. When the engineers can't change the plane, the depot can refit the ones in service, one job a year. The next plane can be bought unfinished in its last year of drawing. The Rival's new planes arrive a third at a time, so the war is bigger to make up for it: 300, and 30 more each year after 1953. Over 200 campaigns the best bot wins 68%, about equally in every year after 1954. Always yes wins 43%, always no 10%. Not played yet.
+
+**Ninth version (rules 9):** each breakthrough adds 20% to Congress's base budget. The war starts at 215 and grows by 25 a year after 1953, where it was always 320. A clean sheet owes nothing for what was on the last plane. The Guard swaps old types for newer ones. Every feature has the same layout. Over 400 campaigns the best bot wins 57% (was 32 to 36%), and 37% with only two planes (was 23%). Always yes wins 32%, always no 4%. Played and lost ([playtest 11](../../docs/playtests.md)).
 
 **Eighth version (rules 8):** promises need a yearly study, because near the war they were free. Played: too punishing ([playtest 10](../../docs/playtests.md)).
 

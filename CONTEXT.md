@@ -83,6 +83,14 @@ _Avoid_: Upgrade, Refit (which is for Squadrons in service)
 All the planes built to one state of a design, named by letter: Lancer A, Lancer B. A changed design gets the next letter.
 _Avoid_: Model year, Mark, Batch
 
+**Refit**:
+A change made by the depot to planes already in service, as opposed to a Fix, which changes the ones still to be bought.
+_Avoid_: Upgrade, retrofit
+
+**Unfinished Plane**:
+A plane bought in the last year of drawing, before its design is done. It carries the letter X.
+_Avoid_: Prototype, preproduction
+
 **The Guard**:
 Weekend crews who take old planes off the player's hands, and are called up for the war.
 _Avoid_: Reserve, National Guard
