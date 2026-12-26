@@ -131,14 +131,18 @@ export function income(s: State): [string, number][] {
   if (s.fleet.length) l.push(['Keeping planes flying', -Math.round(keeping(s.fleet))]);
   if (s.guard.length) l.push(['The Guard, at weekends', -Math.round(guarding(s))]);
   if (s.next) l.push(['The clean sheet', -DRAW]);
+  if (s.owed.length) l.push([`Studies into ${s.owed.length} promise${s.owed.length > 1 ? 's' : ''}`, -studies(s)]);
   return l;
 }
 export const DRAW = 8;
 /** What one point of Congress's support is worth, in $M a year. */
 export const worthOf = (s: State) => Math.round(3 * (1 + 0.1 * (s.year - FIRST)) * 10) / 10;
+/** Every open promise is kept alive by a study, paid each year until it's aboard. The people holding them compare notes, so each costs more than the last:
+ *  three quarters of what a point of support is worth, then one and a half times it, and so on. That way only the first is cheaper than saying no. */
+export const studies = (s: State, more = 0) => { const n = s.owed.length + more; return Math.round((worthOf(s) * 0.75 * n * (n + 1)) / 2); };
 export const cash = (s: State) => Math.max(0, income(s).reduce((t, [, n]) => t + n, 0));
 /** The yearly budget to expect later, at today's support and without this year's windfalls. */
-export const steady = (s: State, year: number) => { const t = { ...s, year }; return Math.max(0, grown(t, 40) + worthOf(t) * s.support - s.navy - upkeep(s)); };
+export const steady = (s: State, year: number) => { const t = { ...s, year }; return Math.max(0, grown(t, 40) + worthOf(t) * s.support - s.navy - upkeep(s) - studies(t)); };
 export const left = (s: State) => cash(s) - (s.order * price(s.plane)) / 1e6;
 export const most = (s: State) => Math.max(0, Math.min(s.plane.plan - s.plane.built, Math.floor((cash(s) * 1e6) / price(s.plane) + 1e-9)));
 export const crisis = (s: State) => s.crises[s.past]!;

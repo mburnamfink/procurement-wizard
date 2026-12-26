@@ -10,7 +10,9 @@ Throwaway. Run `npm run prototype`. Rules are in `model.ts`, the page is in `mai
 
 **Art:** the plane is drawn from above (`art-top.ts`). To go back to the side view, change `ART` in `main.ts` to `'side'`, or add `?art=side` to the address to compare.
 
-**Seventh version (rules 7):** versions have letters, and old planes have friends, a Guard and a second line ([ADR 0027](../../docs/adr/0027-old-planes-have-friends.md)). Over 300 campaigns, a bot that keeps old planes wins 29 to 32%, and one that sends them to the Guard wins 29 to 36%. Not played yet.
+**Eighth version (rules 8):** promises need a yearly study, because near the war they were free. Not played yet.
+
+**Seventh version (rules 7):** versions have letters, and old planes have friends, a Guard and a second line ([ADR 0027](../../docs/adr/0027-old-planes-have-friends.md)). Over 300 campaigns, a bot that keeps old planes wins 29 to 32%, and one that sends them to the Guard wins 29 to 36%. Played and won ([playtest 9](../../docs/playtests.md)).
 
 **Fourth version (rules 4):** breakthroughs move, the Lancer is light or heavy, add-ons are rebalanced, options show their effect on worth, and the ending says why.
 

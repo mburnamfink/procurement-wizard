@@ -124,6 +124,28 @@ The browser saves every decision, so a whole campaign can be replayed.
 
 The owner found retiring old planes too easy. In that campaign, 407 Lancers went in three clicks: $10M saved, 7% of the force lost, no support lost, and no crews to feel bad about. They turned down giving old planes to the Army, and asked for promises about the next model, the Guard, and good planes protecting old ones. See [ADR 0027](adr/0027-old-planes-have-friends.md).
 
+## 9. The owner, seventh spiral prototype
+
+[Log](playtests/9-owner-spiral.json), rules 7. **A victory** in 1957: 465 against 320, with three generations. They were beaten in the second crisis on the way (32 of 190).
+
+**What they said**
+
+- "We're getting closer."
+- The box for retiring planes was hard to read, because it was covered up.
+- "I could promise people the MOON by 1958, and it wouldn't matter since I knew war would come by then."
+
+**What the log showed**
+
+- They went into the war holding three promises due in 1959 and 1960. In the last year they scrapped three versions of Lancer on promises alone.
+- A no costs money at once, because support sets this year's budget. A promise cost nothing until it was broken, so near the war it was always right.
+
+**What changed**
+
+- Every open promise needs a study, paid each year from now until it's kept. Each costs more than the last, and only the first is cheaper that year than saying no. In this campaign's last year, promising everything went from the best choice (465, against 441 for refusing) to the worst (402 against 424).
+- The budget panel no longer follows the page down and covers the planes in service.
+
+**Lesson:** a cost that arrives after the game ends isn't a cost.
+
 ## 4. The owner, triangle prototype
 
 No log. Played several times.

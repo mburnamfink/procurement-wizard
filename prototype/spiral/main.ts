@@ -80,6 +80,7 @@ function start(): string {
     <ul><li><b>Every pound costs you.</b> Weight takes away speed, climb and range. A bigger engine helps, and is also heavy.</li>
     <li><b>Only planes you’ve bought can fight.</b> They stay as they were on the day you bought them. Change the design and the next ones get a new letter: Lancer A, Lancer B.</li>
     <li><b>Support is money.</b> Every point of Congress’s support is worth $3M a year now, and twice that by 1960. Saying no costs support. So does starting again.</li>
+    <li><b>A promise isn’t free.</b> “It’ll be in the next version” needs a study, every year, until it is.</li>
     <li><b>The price can run away.</b> If a plane gets too expensive, Congress orders fewer, and then each costs more.</li>
     <li><b>You can always start again.</b> A clean sheet uses today’s technology. It takes three years, and the old plane gets no more fixes. Breakthroughs come without warning, or with a rumor.</li>
     <li><b>There’ll be three crises, and the third is the war.</b> Nobody knows when. The odds go up every quiet year. Having something there beats having nothing, even if it loses.</li></ul>
@@ -166,11 +167,11 @@ function visitor(g: State): string {
   return `<section class="panel"><h2>At the door</h2><div class="visitor ${a ? 'done' : ''}"><div class="face">${portrait(v.who, !!a)}</div><div><h3>${v.by}</h3><p class="say">${md(v.say)}</p>
     ${a ? `<p class="reply">${md(a === 'fit' ? v.card : a === 'later' ? v.later : v.no)}</p>${undoBtn('answer')}` : `<p><b>Wants: ${v.name[0]!.toLowerCase() === '2' ? v.name : v.name.replace(/^[A-Z](?=[a-z ])/, (c) => c.toLowerCase())} on the ${d.name}.</b> ${about(v.id)}.${useful(g, v.id)}</p><div class="rowbtns">
       ${btn({ t: 'answer', a: 'fit' }, `<span>Fit it</span><span class="fact">${no ?? effect(g, { t: 'answer', a: 'fit' })}</span>`)}
-      ${btn({ t: 'answer', a: 'later' }, `<span>“It’ll be in the next version”</span><span class="fact">Costs nothing now. If it isn’t aboard by ${g.year + 3}: support −3, or ${less(g, 3)}</span>`)}
+      ${btn({ t: 'answer', a: 'later' }, `<span>“It’ll be in the next version”</span><span class="fact">A study: <b class="bad">$${M.studies(g, 1) - M.studies(g)}M a year</b>, from now until it’s aboard. If it isn’t by ${g.year + 3}: support −3, or ${less(g, 3)}</span>`)}
       ${btn({ t: 'answer', a: 'no' }, `<span>Say no</span><span class="fact">${costs(g, 1)}</span>`)}</div>`}</div></div>
     ${owed(g)}</section>`;
 }
-const owed = (g: State) => (g.owed.length ? `<div class="owed"><b>Promised for “the next version”:</b> ${g.owed.map((o) => `${M.low(M.item(o.id).name)} to ${M.item(o.id).by}, by ${o.due}`).join('; ')}.</div>` : '');
+const owed = (g: State) => (g.owed.length ? `<div class="owed"><b>Promised for “the next version”:</b> ${g.owed.map((o) => `${M.low(M.item(o.id).name)} to ${M.item(o.id).by}, by ${o.due}`).join('; ')}. Studying ${g.owed.length > 1 ? 'them' : 'it'} costs <b>$${M.studies(g)}M a year</b>, and each new promise costs more than the last.</div>` : '');
 /** Range against climb: each General wants the other's plane to lose. */
 function contest(g: State): string {
   const a = g.answer, d = M.drawing(g), no = M.refuse(g, { t: 'answer', a: 'legs' });
@@ -243,7 +244,7 @@ function goodbye(g: State): string {
   const fs = M.friends(g, b), v = retiring.v, cost = M.scrapCost(g, b, snub), save = (b.n * b.keep) / 1e6, next = M.drawing(g).name, promises = fs.filter((f) => f.wants && !snub.includes(f.id));
   const row = (f: (typeof fs)[0]) => `<li><b>${f.by}</b>, for ${M.low(M.item(f.id).name)}. ${f.why === 'aboard' ? `<span class="good">Doesn’t mind. It’s still being made, for the ${next}.</span>` : f.why === 'promised' ? `<span class="good">Has your promise already.</span>` : `<button data-snub="${f.id}" class="${snub.includes(f.id) ? '' : 'picked'}">Promise it by ${g.year + 3}</button> <button data-snub="${f.id}" class="${snub.includes(f.id) ? 'picked' : ''}">Say no</button>`}</li>`;
   return `<div class="goodbye"><h3>Goodbye to the ${v}?</h3>${fs.length ? `<p>These people got something onto it:</p><ul>${fs.map(row).join('')}</ul>` : '<p>Nobody ever asked for anything on it, so nobody will miss it.</p>'}${b.guard ? '<p><b>The Governor</b> likes having them, and can’t be promised anything.</p>' : ''}
-    <div class="rowbtns">${btn({ t: 'scrap', v, no: snub, ...(b.guard ? { guard: true } : {}) }, `<span>Scrap all ${b.n}</span><span class="fact">${$(b.guard ? save / 2 : save)} a year saved${cost ? ` · ${costs(g, cost)}` : ''}${promises.length ? ` · ${promises.length} promise${promises.length > 1 ? 's' : ''}, each worth 3 support if you break it` : ''}</span>`)}
+    <div class="rowbtns">${btn({ t: 'scrap', v, no: snub, ...(b.guard ? { guard: true } : {}) }, `<span>Scrap all ${b.n}</span><span class="fact">${$(b.guard ? save / 2 : save)} a year saved${cost ? ` · ${costs(g, cost)}` : ''}${promises.length ? ` · ${promises.length} promise${promises.length > 1 ? 's' : ''} to study, <b class="bad">$${M.studies(g, promises.length) - M.studies(g)}M a year</b>, and 3 support for each you break` : ''}</span>`)}
       ${b.guard ? '' : btn({ t: 'guard', v }, `<span>Send them to the Guard</span><span class="fact">${$(save / 2)} a year saved, starting next year. Nobody minds. They stay out of crises, and two in three are called up for the war</span>`)}<button data-retire="">Keep them</button></div></div>`;
 }
 function fleet(g: State): string {
@@ -299,7 +300,7 @@ app.addEventListener('click', (e) => {
   else if (b.dataset.snub) { const id = b.dataset.snub; snub = snub.includes(id) ? snub.filter((x) => x !== id) : [...snub, id]; render(); }
   else if (b.dataset.undo) undo(Number(b.dataset.undo));
   else if ('reset' in b.dataset) { s = begin; retiring = null; today = []; msg = ''; picks = null; long = false; render(); scrollTo(0, 0); }
-  else if ('copy' in b.dataset) { const t = JSON.stringify({ prototype: 'spiral', rules: 7, seed: s!.seed, log }); navigator.clipboard.writeText(t).catch(() => prompt('Copy this:', t)); copied = true; render(); }
+  else if ('copy' in b.dataset) { const t = JSON.stringify({ prototype: 'spiral', rules: 8, seed: s!.seed, log }); navigator.clipboard.writeText(t).catch(() => prompt('Copy this:', t)); copied = true; render(); }
   else if (b.dataset.act) go(JSON.parse(b.dataset.act) as Act);
 });
 app.addEventListener('change', (e) => {
