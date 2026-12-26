@@ -15,6 +15,106 @@ The browser saves every decision, so a whole campaign can be replayed.
 - It replays only on the rules it was played with. Raise `RULES` in `src/core/rules.ts` when a change breaks old logs, and note the commit here.
 - `2-owner-act-one.json` is from rules 1. Replay it from commit `c7268c0`, using the script from the commit after it.
 
+## 5. The owner, first spiral prototype
+
+[Log](playtests/5-owner-spiral.json). A costly peace in 1955: a force worth 37 of their 70, after holding both crises.
+
+**What they said**
+
+- More fun.
+- Some requests were too absurd ("Why would I want a PA system?"), and a lot of add-ons seemed dumb.
+- Performance and weight felt a little arbitrary. Costs should seem reasonable, for add-ons and whole planes.
+- How much were the features "needed for the next war" really needed?
+
+**What the log showed**
+
+- They refused five visitors and ignored two, and never said yes. The spiral never started: the second plane ended lighter than it began.
+- Ignoring a visitor was free, while refusing cost support.
+- Needed features were useful, never essential. Without radar, the second crisis would still have been held (48 against 45). Without mud wheels, the war force falls from 37 to 27.
+- Never starting again would have cost far more: 12, a defeat.
+
+**What changed**
+
+- The reason for a request can be absurd, but the equipment can't. Every request is now something real fighters carried, with a real use.
+- Real units, based on published figures for real aircraft.
+- Crisis reports say what share of each batch reached the fight, and why the rest didn't.
+- Guns improve over time, and the Generals hold a contest for range against climb.
+- A visitor has to be answered.
+
+**Lesson:** if a request has no merit, refusing it isn't a decision.
+
+## 6. The owner, second spiral prototype
+
+[Log](playtests/6-owner-spiral.json), rules 2. A costly peace in 1960: 128 of their 320, with three generations of plane.
+
+**What they said**
+
+- "No idea how I could have won. I just couldn't get enough Partisans out to affect the war."
+- "I didn't get Support was Money."
+- They want an undo button on every decision, and a way to go back to the start of the year.
+
+**What the log showed**
+
+- Two clean sheets cost 6 support and six refusals cost 6 more. They finished on 2 of 10, with $84M to spend in 1960.
+- The same campaign, saying yes to visitors from 1952, had $280M that year and won with 354.
+- Starting the Partisan a year earlier would have helped less (158, against 130 for a replay of their own choices).
+
+**What changed**
+
+- Support is always shown with its worth in money.
+- Yes and no are closer in value. Always saying yes now loses most campaigns.
+- Clean sheets say how many a year's budget would buy, and how many it would take.
+- The ending shows which decisions would have changed it.
+- Undo on every decision, and "Start the year again".
+
+**Lesson:** a cost in points isn't a cost until the player knows what a point buys.
+
+## 4. The owner, triangle prototype
+
+No log. Played several times.
+
+**What they said**
+
+- Compelling enough to repeat, and about the right level of complexity, but not what they wanted.
+- Building for the war and ignoring promises was clearly best. They couldn't tell whether breaking a promise cost anything.
+- No sense of trade-offs: there simply weren't enough points for everything.
+- The triangle was more confusing than expected.
+- The engine surprise was "ah, this bullshit again" after the first time.
+- Two-year turns are confusing for no reason.
+
+**What the rules really did**
+
+- Each promised point paid $18M every budget, kept or not. Only two inspections ever checked, on one quality each.
+- The war added up missing points, so until a quality had enough, it made no difference where a point went.
+- Bots that built only for the war won 73% of campaigns. This was known before the owner played.
+
+**What changed:** the triangle was replaced by weight, price and clean sheets ([ADR 0024](adr/0024-every-fix-adds-weight.md)), and crises stopped being announced ([ADR 0025](adr/0025-crises-are-not-announced.md)).
+
+**Lesson:** if bots find one style that wins most of the time, fix it before asking anyone to play. A surprise that always happens isn't one.
+
+## 3. The owner, second build of Act One
+
+Log: `3-owner-act-one.json`, rules 2, commit `92f7149`. Victory at the Straits, "pretty easily".
+
+**What they said**
+
+- The plan: naval aviation would matter, so let the Rival think ours was poor, then make it strong.
+- It's too easy to ignore the planes that won't be used.
+- Go back to the core: "find the fun" and "a series of interesting decisions".
+
+**What the log shows**
+
+- Naval Aviation was in two of the three possible wars, and all three were named in 1947.
+- The trick cost nothing. No lie was told about Naval Aviation. The Rival's belief moves halfway to the truth each Cycle, so a late build-up is always a surprise. Larger orders in the last two budgets, added in rules 2, made that easier.
+- Air Defense and Bombing ended a full Generation behind. The price was one lost crisis and 1 Trust, and Trust still ended at 10.
+- Changing one decision at a time and replaying the rest: of 53 changes that could be tested, 1 changed the ending (no Drayman order in 1955) and 1 moved the war, which was still won. Another 32 couldn't be replayed, mostly because the budget no longer balanced.
+
+**What the owner said the fun is**
+
+Not the bait itself, but "how much of a janky program can I get in the air and still win with?" The direction that followed is in [plan.md](plan.md) and ADRs 0019 to 0023.
+
+**Lesson:** rules 2 made choices easier to read and added more of them, but few mattered. Count the decisions that change the outcome, not the decisions.
+
 ## 2. The owner, first build of Act One
 
 Log: `2-owner-act-one.json`. Ended in The Line Holds, which felt like a win. Would play again.

@@ -1,0 +1,111 @@
+{
+ "prototype": "spiral",
+ "rules": 1,
+ "note": "Repeated slider moves removed. The rules have changed since, so this can't be replayed.",
+ "seed": 508853793,
+ "log": [
+  {
+   "t": "fix",
+   "f": "engine"
+  },
+  {
+   "t": "answer",
+   "a": "no"
+  },
+  {
+   "t": "order",
+   "n": 68
+  },
+  {
+   "t": "submit"
+  },
+  {
+   "t": "read"
+  },
+  {
+   "t": "fix",
+   "f": "fit:radar"
+  },
+  {
+   "t": "order",
+   "n": 70
+  },
+  {
+   "t": "submit"
+  },
+  {
+   "t": "read"
+  },
+  {
+   "t": "clean",
+   "big": true,
+   "items": [
+    "radar"
+   ]
+  },
+  {
+   "t": "order",
+   "n": 6
+  },
+  {
+   "t": "submit"
+  },
+  {
+   "t": "answer",
+   "a": "no"
+  },
+  {
+   "t": "order",
+   "n": 6
+  },
+  {
+   "t": "submit"
+  },
+  {
+   "t": "read"
+  },
+  {
+   "t": "answer",
+   "a": "no"
+  },
+  {
+   "t": "submit"
+  },
+  {
+   "t": "read"
+  },
+  {
+   "t": "fix",
+   "f": "fit:gear"
+  },
+  {
+   "t": "answer",
+   "a": "no"
+  },
+  {
+   "t": "order",
+   "n": 0
+  },
+  {
+   "t": "submit"
+  },
+  {
+   "t": "read"
+  },
+  {
+   "t": "answer",
+   "a": "no"
+  },
+  {
+   "t": "fix",
+   "f": "corner"
+  },
+  {
+   "t": "order",
+   "n": 70
+  },
+  {
+   "t": "submit"
+  }
+ ]
+}

@@ -60,6 +60,29 @@ _Avoid_: Pre-order, concurrency
 **Reserve**:
 Squadrons the player sends to one Theatre just before the war.
 
+**Vaporware**:
+Something promised for the next version of a plane that nobody has started building.
+
+**Corner**:
+A shortcut that saves weight now and leaves a named fault, which grounds some of the aircraft.
+_Avoid_: Flaw (which is hidden)
+
+**Clean Sheet**:
+A new design begun from nothing with today's technology, to replace the plane the player has.
+_Avoid_: Restart, successor
+
+**Fix**:
+One change to a design, which nearly always adds weight.
+_Avoid_: Upgrade, Refit (which is for Squadrons in service)
+
+**Checkpoint**:
+A test before the war: an Inspection, which tests what was promised, or a Crisis, which tests what was built and comes without warning.
+_Avoid_: Milestone, gate
+
+**Rival Service**:
+The Navy, the Army or Missiles, competing with the player's Air Force for the same money.
+_Avoid_: Rival (on its own, which is the opposing superpower), Enemy
+
 **Theatre**:
 A place the war may come to, which tests two Missions.
 _Avoid_: Map, region
