@@ -9,6 +9,8 @@ const app = document.getElementById('app')!;
 /** `begin` is the desk as it was on 1 January, and `today` is everything decided since. Undoing replays the year without one of them. */
 let s: State | null = null, begin: State | null = null, today: Act[] = [], log: Act[] = [], lesson: Lessons | null = null, game = 0, msg = '', copied = false;
 let picks: string[] | null = null, long = false;
+/** Which version is being retired, and who's going to be told no. */
+let retiring: { v: string; guard: boolean } | null = null, snub: string[] = [];
 
 const md = (t: string) => t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<em>$1</em>');
 const $ = (n: number) => `${n < 0 ? '−' : ''}$${Math.abs(Math.round(n))}M`;
@@ -25,22 +27,22 @@ function go(a: Act): void {
   const next = M.act(s, a);
   if (next === s) return;
   if (a.t === 'order') today = today.filter((x) => x.t !== 'order');
+  if (a.t === 'scrap' || a.t === 'guard') { retiring = null; snub = []; }
   today.push(a); s = next; msg = '';
-  if (a.t === 'submit' || a.t === 'read') { log.push(...today); today = []; begin = s; picks = null; long = false; }
+  if (a.t === 'submit' || a.t === 'read') { log.push(...today); today = []; begin = s; retiring = null; picks = null; long = false; }
   if (s.phase === 'end') study();
   render();
   if (a.t === 'submit' || a.t === 'read') scrollTo(0, 0);
 }
-const TOLD: Record<string, string> = { answer: 'your answer at the door', fix: 'this year’s fix', clean: 'the clean sheet', rush: 'the hurry', order: 'the order', choose: 'the choice of Lancer', scrap: 'the scrapping' };
+const TOLD: Record<string, string> = { answer: 'your answer at the door', fix: 'this year’s fix', clean: 'the clean sheet', rush: 'the hurry', order: 'the order', choose: 'the choice of Lancer', scrap: 'the scrapping', guard: 'the move to the Guard' };
 /** Takes back one decision made this year, and anything that only made sense because of it. */
 function undo(i: number): void {
   if (!begin || !today[i]) return;
   const rest = today.filter((_, j) => j !== i), kept: Act[] = [], lost: string[] = [], gone = today[i]!;
   let g = begin;
   for (const a of rest) {
-    // Scrapping goes by position in the list, which moves when an earlier scrapping is undone.
-    const b = a.t === 'scrap' && gone.t === 'scrap' && rest.indexOf(a) >= i && a.i >= gone.i ? { ...a, i: a.i + 1 } : a, n = M.act(g, a.t === 'order' ? { ...a, n: Math.min(a.n, M.most(g)) } : b);
-    if (n === g) lost.push(TOLD[a.t]!); else { g = n; kept.push(a.t === 'order' ? { ...a, n: g.order } : b); }
+    const n = M.act(g, a.t === 'order' ? { ...a, n: Math.min(a.n, M.most(g)) } : a);
+    if (n === g) lost.push(TOLD[a.t]!); else { g = n; kept.push(a.t === 'order' ? { ...a, n: g.order } : a); }
   }
   if (g.order < (s?.order ?? 0) && gone.t !== 'order') lost.push(`${s!.order - g.order} of the planes you were buying`);
   s = g; today = kept; msg = lost.length ? `Undone. That also undid ${lost.join(' and ')}.` : ''; render();
@@ -129,12 +131,14 @@ function because(g: State): string {
   return `<p>You had <b>${n0(n)}</b> planes. Each one that got there was worth <b>${one.toFixed(2)}</b> of a ${e.name}${worth < r.sent ? `, so you’d have needed about <b>${n0((r.sent * n) / worth)}</b>` : ''}.</p>
     ${lost.length ? `<ul>${lost.map((x) => `<li>${md(x.t)}${x.t.endsWith('away') ? ` ${Math.round(x.by * 100)}% of what each was worth.` : ''}</li>`).join('')}</ul>` : ''}${d && missed.length && worth < r.sent ? `<p>Most of them were ${main}s, drawn in ${d.begun}. After that, ${missed.join(', and ')}. The ${main} never got ${missed.length > 1 ? 'them' : 'it'}.</p>` : ''}`;
 }
+/** Good planes in front keep the old ones alive. */
+const behind = (r: M.Report) => { const back = r.rows.filter((x) => x.there && !x.front), n = back.reduce((t, x) => t + x.there, 0), dead = back.reduce((t, x) => t + x.lost, 0); return n ? ` The ${back.map((x) => x.name).join(' and the ')} stayed in the second line, behind better planes, and ${n - dead} of ${n} came home.` : ''; };
 function fightTable(g: State): string {
   const r = g.report; if (!r) return '';
   const e = M.RIVALS[r.rival]!;
-  return `<table class="fight"><tr><th></th><th>Could fly</th><th>Got there</th><th>Speed, climb, gun</th><th>Each worth</th><th>In all</th><th>Lost</th><th>Shot down</th></tr>${r.rows.map((x) => `<tr><td>${x.name}</td><td>${x.flying} of ${x.n}</td><td>${x.there}</td><td>${x.speed} mph, ${n0(x.climb)} ft/min, ${x.gun}</td><td>${x.duel.toFixed(2)}</td><td><b>${n0(x.worth)}</b></td><td>${x.lost}</td><td>${x.shot}</td></tr>${x.why.length ? `<tr class="why"><td></td><td colspan="7">Only ${x.why.join('. Only ')}.</td></tr>` : ''}`).join('') || '<tr><td colspan="8">Nothing new.</td></tr>'}
+  return `<table class="fight"><tr><th></th><th>Could fly</th><th>Got there</th><th>Speed, climb, gun</th><th>Each worth</th><th>In all</th><th>Lost</th><th>Shot down</th></tr>${r.rows.map((x) => `<tr><td>${x.name}</td><td>${x.flying} of ${x.n}</td><td>${x.there}${x.there ? `<br><span class="fact">${x.front === x.there ? 'all in front' : x.front ? `${x.front} in front` : 'second line'}</span>` : ''}</td><td>${x.speed} mph, ${n0(x.climb)} ft/min, ${x.gun}</td><td>${x.duel.toFixed(2)}</td><td><b>${n0(x.worth)}</b></td><td>${x.lost}</td><td>${x.shot}</td></tr>${x.why.length ? `<tr class="why"><td></td><td colspan="7">Only ${x.why.join('. Only ')}.</td></tr>` : ''}`).join('') || '<tr><td colspan="8">Nothing new.</td></tr>'}
     <tr><td>Their ${e.name}</td><td>${r.sent}</td><td>${r.sent}</td><td>${e.speed} mph, ${n0(e.climb)} ft/min, cannon</td><td>1.00</td><td><b>${r.sent}</b></td><td>${r.shot}</td><td>${r.lost}</td></tr></table>
-    <p class="tally">You shot down <b>${r.shot}</b> of their ${r.sent}. They shot down <b>${r.lost}</b> of yours.</p>
+    <p class="tally">You shot down <b>${r.shot}</b> of their ${r.sent}. They shot down <b>${r.lost}</b> of yours.${behind(r)}</p>
     <p>They sent <b>${r.sent}</b>. Yours were worth <b>${r.total}</b> of them${r.navy ? `, counting ${r.navy} from the Navy, who’ll mention it` : ''}.</p>`;
 }
 function newsPage(g: State): string {
@@ -256,10 +260,26 @@ function ledger(g: State): string {
     <div id="money">${money(g)}</div>
     <button class="main big wide" id="go" data-act='{"t":"submit"}' ${M.refuse(g, { t: 'submit' }) ? 'disabled' : ''}>${goLabel(g)}</button>${M.refuse(g, { t: 'submit' }) ? `<p class="bad">${M.refuse(g, { t: 'submit' })}.</p>` : ''}<p class="fact">${g.plane.items.includes('hook') ? 'The Navy is leaving your money alone, because of the hook.' : 'Buy nothing, and the Navy gets $3M a year more of what was yours.'}</p>${today.length ? `<button class="undo wide" data-reset>Start ${g.year} again</button>` : ''}</aside>`;
 }
+/** Saying goodbye to a version: who minds, and what they'd settle for. */
+function goodbye(g: State): string {
+  const b = retiring && (retiring.guard ? g.guard : g.fleet).find((x) => M.titled(x) === retiring!.v); if (!b || !retiring) return '';
+  const fs = M.friends(g, b), v = retiring.v, cost = M.scrapCost(g, b, snub), save = (b.n * b.keep) / 1e6, next = M.drawing(g).name, promises = fs.filter((f) => f.wants && !snub.includes(f.id));
+  const row = (f: (typeof fs)[0]) => `<li><b>${f.by}</b>, for ${M.low(M.item(f.id).name)}. ${f.why === 'aboard' ? `<span class="good">Doesn’t mind. It’s still being made, for the ${next}.</span>` : f.why === 'promised' ? `<span class="good">Has your promise already.</span>` : `<button data-snub="${f.id}" class="${snub.includes(f.id) ? '' : 'picked'}">Promise it by ${g.year + 3}</button> <button data-snub="${f.id}" class="${snub.includes(f.id) ? 'picked' : ''}">Say no</button>`}</li>`;
+  return `<div class="goodbye"><h3>Goodbye to the ${v}?</h3>${fs.length ? `<p>These people got something onto it:</p><ul>${fs.map(row).join('')}</ul>` : '<p>Nobody ever asked for anything on it, so nobody will miss it.</p>'}${b.guard ? '<p><b>The Governor</b> likes having them, and can’t be promised anything.</p>' : ''}
+    <div class="rowbtns">${btn({ t: 'scrap', v, no: snub, ...(b.guard ? { guard: true } : {}) }, `<span>Scrap all ${b.n}</span><span class="fact">${$(b.guard ? save / 2 : save)} a year saved${cost ? ` · ${costs(g, cost)}` : ''}${promises.length ? ` · ${promises.length} promise${promises.length > 1 ? 's' : ''}, each worth 3 support if you break it` : ''}</span>`)}
+      ${b.guard ? '' : btn({ t: 'guard', v }, `<span>Send them to the Guard</span><span class="fact">${$(save / 2)} a year saved, starting next year. Nobody minds. They stay out of crises, and two in three are called up for the war</span>`)}<button data-retire="">Keep them</button></div></div>`;
+}
 function fleet(g: State): string {
-  const needs = M.maybe(g), [ra, rb] = M.guess(g), sets = M.isWar(g) ? [needs] : needs.map((n) => [n]);
-  const each = (b: M.Batch) => { const v = sets.flatMap((n) => [ra, rb].map((r) => M.there(b, n, g.year).share * M.duel(b, n, r))); const a = Math.min(...v).toFixed(1), z = Math.max(...v).toFixed(1); return a === z ? a : `${a} to ${z}`; };
-  return `<section class="panel fleet"><h2>In service</h2>${g.fleet.length ? `<table><tr><th>Version</th><th>Number</th><th>Each worth</th><th></th></tr>${g.fleet.map((b, i) => `<tr><td>${M.titled(b)}</td><td>${b.n}</td><td>${each(b)}</td><td>${btn({ t: 'scrap', i }, `Scrap <span class="fact">+${$((b.n * b.keep) / 1e6)}</span>`)}</td></tr>`).join('')}</table><p class="fact">Worth is against one of theirs, in the crisis that’s coming. Keeping them costs a tenth of their price every year.</p>` : '<p>Nothing new. The crews are flying planes from the last war, and being polite about it.</p>'}${undoBtn('scrap', 'Undo the scrapping')}</section>`;
+  const needs = M.maybe(g), [ra, rb] = M.guess(g), sets = M.isWar(g) ? [needs] : needs.map((n) => [n]), fights = sets.flatMap((n) => [ra, rb].map((r) => M.fight(g, n, r, true)));
+  const row = (b: M.Batch) => {
+    const name = M.titled(b) + (b.guard ? ' (Guard)' : ''), xs = fights.map((f) => f.rows.find((x) => x.name === name)).filter((x) => !!x), v = xs.map((x) => x.worth / x.n), a = Math.min(...v).toFixed(1), z = Math.max(...v).toFixed(1);
+    const front = Math.max(0, ...xs.map((x) => x.front)), trap = xs.some((x) => x.front > 0 && x.duel < M.TRAP);
+    const role = !xs.length ? 'Not in this one' : trap ? `<b class="bad">Death trap: up to ${front} at the front</b>` : front ? `Up to ${front} at the front` : 'Second line, behind better planes';
+    return `<tr><td>${M.titled(b)}<br><span class="fact">${role}</span></td><td>${b.n}</td><td>${xs.length ? (a === z ? a : `${a} to ${z}`) : '–'}</td><td><button data-retire="${M.titled(b)}" data-from="${b.guard ? 'guard' : ''}">Retire</button></td></tr>${retiring && retiring.v === M.titled(b) && retiring.guard === !!b.guard ? `<tr><td colspan="4">${goodbye(g)}</td></tr>` : ''}`;
+  };
+  const table = (bs: M.Batch[]) => `<table><tr><th>Version</th><th>Number</th><th>Each worth</th><th></th></tr>${bs.map(row).join('')}</table>`;
+  const undos = today.map((a, i) => (a.t === 'scrap' || a.t === 'guard' ? `<button class="undo" data-undo="${i}">Undo: ${a.t === 'scrap' ? 'don’t scrap' : 'keep'} the ${a.v}</button>` : '')).join(' ');
+  return `<section class="panel fleet"><h2>In service</h2>${g.fleet.length ? `${table(g.fleet)}<p class="fact">Your best planes take the front line, one for each of theirs. The others stay behind them, where few are lost.</p>` : '<p>Nothing new. The crews are flying planes from the last war, and being polite about it.</p>'}${g.guard.length ? `<h3>With the Guard</h3>${table(g.guard)}<p class="fact">Half the upkeep. Two in three will be ready when the war comes, whatever they are by then.</p>` : ''}${undos}</section>`;
 }
 function chart(g: State): string {
   const t = g.trail; if (t.length < 2) return '';
@@ -298,9 +318,11 @@ function render(): void {
 app.addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLElement>('button'); if (!b) return;
   if ('new' in b.dataset) { const q = new URLSearchParams(location.search).get('seed'); s = M.newGame(q ? Number(q) : Math.floor(Math.random() * 1e9)); begin = s; today = []; log = []; lesson = null; game++; msg = ''; copied = false; picks = null; long = false; render(); scrollTo(0, 0); }
+  else if (b.dataset.retire !== undefined) { retiring = b.dataset.retire ? { v: b.dataset.retire, guard: b.dataset.from === 'guard' } : null; snub = []; render(); }
+  else if (b.dataset.snub) { const id = b.dataset.snub; snub = snub.includes(id) ? snub.filter((x) => x !== id) : [...snub, id]; render(); }
   else if (b.dataset.undo) undo(Number(b.dataset.undo));
-  else if ('reset' in b.dataset) { s = begin; today = []; msg = ''; picks = null; long = false; render(); scrollTo(0, 0); }
-  else if ('copy' in b.dataset) { const t = JSON.stringify({ prototype: 'spiral', rules: 6, seed: s!.seed, log }); navigator.clipboard.writeText(t).catch(() => prompt('Copy this:', t)); copied = true; render(); }
+  else if ('reset' in b.dataset) { s = begin; retiring = null; today = []; msg = ''; picks = null; long = false; render(); scrollTo(0, 0); }
+  else if ('copy' in b.dataset) { const t = JSON.stringify({ prototype: 'spiral', rules: 7, seed: s!.seed, log }); navigator.clipboard.writeText(t).catch(() => prompt('Copy this:', t)); copied = true; render(); }
   else if (b.dataset.act) go(JSON.parse(b.dataset.act) as Act);
 });
 app.addEventListener('change', (e) => {

@@ -120,6 +120,10 @@ The browser saves every decision, so a whole campaign can be replayed.
 - A pinned strip shows what the next fight needs, how near the plane is, its price against Congress's limit, and the money left.
 - A batch can't lose more than 6 in 10 of the planes that reached the fight, or 1 in 4 in a win. It could lose more than got there before.
 
+### After playtest 8
+
+The owner found retiring old planes too easy. In that campaign, 407 Lancers went in three clicks: $10M saved, 7% of the force lost, no support lost, and no crews to feel bad about. They turned down giving old planes to the Army, and asked for promises about the next model, the Guard, and good planes protecting old ones. See [ADR 0027](adr/0027-old-planes-have-friends.md).
+
 ## 4. The owner, triangle prototype
 
 No log. Played several times.

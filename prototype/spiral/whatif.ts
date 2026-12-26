@@ -2,18 +2,17 @@
 import * as M from './model.ts';
 import type { Act, State } from './model.ts';
 
-/** One year of decisions. Orders remember whether you bought all you could, and scrapping remembers which planes. */
-interface Year { acts: Exclude<Act, { t: 'order' | 'scrap' | 'submit' | 'read' }>[]; order: number; all: boolean; scrap: string[] }
+/** One year of decisions. Orders remember whether you bought all you could. */
+interface Year { acts: Exclude<Act, { t: 'order' | 'submit' | 'read' }>[]; order: number; all: boolean }
 export interface Plan { years: Year[] }
 /** `about` groups changes to the same decision, so that only the best of each group is shown. */
 export interface Change { text: string; about: string; plan: Plan }
 export interface Result { country: string; total: number; sent: number; score: number }
 
 export function planOf(seed: number, log: Act[]): Plan {
-  let s = M.newGame(seed); const years: Year[] = []; let y: Year = { acts: [], order: 0, all: false, scrap: [] };
+  let s = M.newGame(seed); const years: Year[] = []; let y: Year = { acts: [], order: 0, all: false };
   for (const a of log) {
-    if (a.t === 'submit') { y.order = s.order; y.all = s.order >= M.most(s) * 0.95; years.push(y); y = { acts: [], order: 0, all: false, scrap: [] }; }
-    else if (a.t === 'scrap') { const b = s.fleet[a.i]; if (b) y.scrap.push(M.titled(b)); }
+    if (a.t === 'submit') { y.order = s.order; y.all = s.order >= M.most(s) * 0.95; years.push(y); y = { acts: [], order: 0, all: false }; }
     else if (a.t !== 'order' && a.t !== 'read') y.acts.push(a);
     s = M.act(s, a);
   }
@@ -27,7 +26,6 @@ export function replay(seed: number, plan: Plan, watch?: (s: State) => void): St
     const y = plan.years[s.year - M.FIRST];
     for (const a of y?.acts ?? []) s = M.act(s, a);
     if (s.visitor && !s.answer) s = M.act(s, { t: 'answer', a: 'no' });
-    for (const k of y?.scrap ?? []) { const i = s.fleet.findIndex((b) => M.titled(b) === k); if (i >= 0) s = M.act(s, { t: 'scrap', i }); }
     const most = M.most(s);
     s = M.act(s, { t: 'order', n: !y || y.all ? most : Math.min(most, y.order) });
     watch?.(s);
@@ -44,7 +42,7 @@ function changes(seed: number, plan: Plan): Change[] {
   const out: Change[] = [], seen: State[] = [];
   replay(seed, plan, (s) => seen.push(s));
   let about = 'visitors';
-  const alter = (text: string, f: (years: Year[]) => void) => { const p = structuredClone(plan); while (p.years.length < seen.length) p.years.push({ acts: [], order: 0, all: true, scrap: [] }); f(p.years); out.push({ text, about, plan: p }); };
+  const alter = (text: string, f: (years: Year[]) => void) => { const p = structuredClone(plan); while (p.years.length < seen.length) p.years.push({ acts: [], order: 0, all: true }); f(p.years); out.push({ text, about, plan: p }); };
   const answer = (a: 'fit' | 'later' | 'no' | 'legs' | 'climb') => (y: Year) => { y.acts = [...y.acts.filter((x) => x.t !== 'answer'), { t: 'answer', a }]; const at = (x: Act) => (x.t === 'choose' ? 0 : x.t === 'answer' ? 1 : 2); y.acts.sort((p, q) => at(p) - at(q)); };
   const heavy = plan.years[0]?.acts.some((a) => a.t === 'choose' && a.heavy);
   about = 'the first choice'; alter(`you’d picked the ${heavy ? 'light' : 'heavy'} Lancer`, (ys) => { ys[0]!.acts = ys[0]!.acts.map((a) => (a.t === 'choose' ? { ...a, heavy: !heavy } : a)); }); about = 'visitors';
@@ -76,6 +74,11 @@ function changes(seed: number, plan: Plan): Change[] {
       if (s.year > M.FIRST) for (const long of [false, true]) { const b = M.maybe(s), items = [...new Set([...s.plane.items.filter((x) => x !== 'legs' && x !== 'climb'), ...['radar', 'crew', 'tanks', 'wheels'].filter((x) => M.helps(x).some((n) => b.includes(n)))])]; alter(`you’d started a new ${long ? 'long' : 'light'} plane ${in_}`, (ys) => { ys[i]!.acts = [...ys[i]!.acts.filter((a) => a.t !== 'fix'), { t: 'clean', long, items }]; }); }
       const before = structuredClone(s); before.fixed = null;
       for (const f of M.fixes(before)) { about = `${f} ${name}`; if (/^(engine|stretch|fit:(wheels|tanks|radar|cannon|gatling|tail|sight|tooling))$/.test(f) && !(fix?.t === 'fix' && fix.f === f)) alter(`you’d ${f === 'engine' ? `given the ${name} another engine` : f === 'stretch' ? `made the ${name} longer` : `fitted ${M.low(M.item(f.slice(4)).name)} to the ${name}`} ${in_}`, (ys) => { ys[i]!.acts = [...ys[i]!.acts.filter((a) => a.t !== 'fix'), { t: 'fix', f }]; }); }
+    }
+    for (const a of y?.acts ?? []) if ((a.t === 'scrap' && !a.guard) || a.t === 'guard') {
+      about = `retiring ${a.v}`;
+      alter(`you’d kept the ${a.v} in ${s.year}`, (ys) => { ys[i]!.acts = ys[i]!.acts.filter((x) => JSON.stringify(x) !== JSON.stringify(a)); });
+      alter(a.t === 'guard' ? `you’d scrapped the ${a.v} in ${s.year}` : `you’d sent the ${a.v} to the Guard in ${s.year}`, (ys) => { ys[i]!.acts = ys[i]!.acts.map((x) => (JSON.stringify(x) !== JSON.stringify(a) ? x : a.t === 'guard' ? { t: 'scrap', v: a.v, no: [] } : { t: 'guard', v: a.v })); });
     }
     about = `buying ${s.year}`;
     if (y && !y.all && M.most(s) > 20) alter(`you’d bought every ${name} you could ${in_}`, (ys) => { ys[i]!.all = true; });

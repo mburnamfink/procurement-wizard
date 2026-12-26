@@ -8,6 +8,8 @@ Throwaway. Run `npm run prototype`. Rules are in `model.ts`, the page is in `mai
 
 **First version:** played by the owner ([playtest 5](../../docs/playtests.md)). More fun, but silly requests were easy to refuse and the numbers felt arbitrary.
 
+**Seventh version (rules 7):** versions have letters, and old planes have friends, a Guard and a second line ([ADR 0027](../../docs/adr/0027-old-planes-have-friends.md)). Over 300 campaigns, a bot that keeps old planes wins 29 to 32%, and one that sends them to the Guard wins 29 to 36%. Not played yet.
+
 **Fourth version (rules 4):** breakthroughs move, the Lancer is light or heavy, add-ons are rebalanced, options show their effect on worth, and the ending says why.
 
 **Third version (rules 3):** support is shown as money and moves the budget less. Gadgets cost more on later planes. Clean sheets show how many you could afford and how many you’d need. The ending replays the campaign with one decision changed (`whatif.ts`). Every decision this year can be undone.

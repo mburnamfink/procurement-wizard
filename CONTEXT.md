@@ -83,6 +83,13 @@ _Avoid_: Upgrade, Refit (which is for Squadrons in service)
 All the planes built to one state of a design, named by letter: Lancer A, Lancer B. A changed design gets the next letter.
 _Avoid_: Model year, Mark, Batch
 
+**The Guard**:
+Weekend crews who take old planes off the player's hands, and are called up for the war.
+_Avoid_: Reserve, National Guard
+
+**Front Line**:
+The best planes that reach a fight, one for each of the Rival's. The rest are the second line.
+
 **Checkpoint**:
 A test before the war: an Inspection, which tests what was promised, or a Crisis, which tests what was built and comes without warning.
 _Avoid_: Milestone, gate
