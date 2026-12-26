@@ -132,13 +132,27 @@ function because(g: State): string {
 function fightTable(g: State): string {
   const r = g.report; if (!r) return '';
   const e = M.RIVALS[r.rival]!;
-  return `<table class="fight"><tr><th></th><th>Could fly</th><th>Got there</th><th>Speed, climb, gun</th><th>Each worth</th><th>In all</th></tr>${r.rows.map((x) => `<tr><td>${x.name}</td><td>${x.flying} of ${x.n}</td><td>${x.there}</td><td>${x.speed} mph, ${n0(x.climb)} ft/min, ${x.gun}</td><td>${x.duel.toFixed(2)}</td><td><b>${n0(x.worth)}</b></td></tr>${x.why.length ? `<tr class="why"><td></td><td colspan="5">Only ${x.why.join('. Only ')}.</td></tr>` : ''}`).join('') || '<tr><td colspan="6">Nothing new.</td></tr>'}
-    <tr><td>Their ${e.name}</td><td>${r.sent}</td><td>${r.sent}</td><td>${e.speed} mph, ${n0(e.climb)} ft/min, cannon</td><td>1.00</td><td><b>${r.sent}</b></td></tr></table>
+  return `<table class="fight"><tr><th></th><th>Could fly</th><th>Got there</th><th>Speed, climb, gun</th><th>Each worth</th><th>In all</th><th>Lost</th><th>Shot down</th></tr>${r.rows.map((x) => `<tr><td>${x.name}</td><td>${x.flying} of ${x.n}</td><td>${x.there}</td><td>${x.speed} mph, ${n0(x.climb)} ft/min, ${x.gun}</td><td>${x.duel.toFixed(2)}</td><td><b>${n0(x.worth)}</b></td><td>${x.lost}</td><td>${x.shot}</td></tr>${x.why.length ? `<tr class="why"><td></td><td colspan="7">Only ${x.why.join('. Only ')}.</td></tr>` : ''}`).join('') || '<tr><td colspan="8">Nothing new.</td></tr>'}
+    <tr><td>Their ${e.name}</td><td>${r.sent}</td><td>${r.sent}</td><td>${e.speed} mph, ${n0(e.climb)} ft/min, cannon</td><td>1.00</td><td><b>${r.sent}</b></td><td>${r.shot}</td><td>${r.lost}</td></tr></table>
+    <p class="tally">You shot down <b>${r.shot}</b> of their ${r.sent}. They shot down <b>${r.lost}</b> of yours.</p>
     <p>They sent <b>${r.sent}</b>. Yours were worth <b>${r.total}</b> of them${r.navy ? `, counting ${r.navy} from the Navy, who’ll mention it` : ''}.</p>`;
 }
 function newsPage(g: State): string {
   const fought = g.quiet === 0 && g.past > 0 && g.crises[g.past - 1]!.year === g.year - 1;
   return `<section class="sheetbox news"><p class="stamp">${g.year - 1}</p>${g.news.map((n, i) => `<article class="${n.tone ?? ''}"><h${i ? 3 : 1}>${n.head}</h${i ? 3 : 1}><p>${md(n.body)}</p>${i === 0 && fought ? fightTable(g) : ''}</article>`).join('')}<div class="acts">${btn({ t: 'read' }, `On to ${g.year}`, 'main big')}</div></section>`;
+}
+/** What the coming fight asks of a plane, and how near this one is. */
+function asks(g: State, d: Design, year: number): string {
+  const s = M.stats(d), has = (i: string) => d.items.includes(i), tick = (ok: boolean, t: string) => `<span class="pin ${ok ? 'ok' : 'short'}">${ok ? '✓' : '✗'} ${t}</span>`;
+  return M.maybe(g).map((n) => n === 'far' ? tick(s.radius >= M.FAR, `${s.radius} of ${M.FAR} miles`)
+    : n === 'high' ? tick(s.climb >= M.climbNeeded(year), `climb ${n0(s.climb)} of ${n0(M.climbNeeded(year))}`) + tick(s.kills[1] >= 1, 'gun for bombers')
+    : n === 'night' ? tick(has('radar'), 'radar') + tick(has('crew'), 'second crewman') : tick(has('wheels'), 'rough wheels')).join('');
+}
+/** Pinned under the year, so the numbers a decision turns on are always in sight. */
+function pins(g: State): string {
+  const o = M.outlook(g), w = M.maybe(g).map((n) => M.NEED[n].where), closed = g.plane.built >= g.plane.plan;
+  const plane = (d: Design, year: number, tag: string, gone = false) => { const p = M.price(d), lim = M.limit(d); return `<div class="pinrow"><b>${d.name}</b>${tag ? ` <span>${tag}</span>` : ''}${asks(g, d, year)}${gone ? '<span class="pin">line closed</span>' : `<span class="pin ${p > lim ? 'short' : ''}">${usd(p)}${d.plan > M.PLANS.at(-1)! ? `, Congress’s limit ${usd(lim)}` : ''}</span>`}</div>`; };
+  return `<div class="pinrow"><b>${M.isWar(g) ? 'The war' : 'Next crisis'}</b> <span>${w.join(M.isWar(g) ? ' and ' : ' or ')}</span><span class="pin ${o.lo >= o.sent ? 'ok' : o.hi < o.sent ? 'short' : ''}">yours worth ${span(o.lo, o.hi)} of ${o.sent} ${them(g).map((e) => `${e.name}s`).join(' or ')}</span><span class="pin">${$(M.left(g))} left of ${$(M.cash(g))}</span></div>${plane(g.plane, g.year, '', closed)}${g.next ? plane(g.next, g.ready, `ready ${g.ready}`) : ''}`;
 }
 function outlook(g: State): string {
   const o = M.outlook(g), max = Math.max(o.sent * 1.5, o.hi * 1.05), pc = (n: number) => Math.min(100, (n / max) * 100), w = M.maybe(g).map((n) => `<b>${M.NEED[n].where}</b> (${M.NEED[n].ask})`), en = them(g);
@@ -276,16 +290,17 @@ function render(): void {
   if (g.phase === 'choice') { app.innerHTML = choice(g); return; }
   if (g.phase === 'end') { app.innerHTML = ending(g); return; }
   const now = Math.min(g.quiet, 4);
-  const head = `<header><div class="year"><b>${g.year}</b><span>${['Two crises, then the war', 'One more crisis, then the war', 'The next one is the war'][g.past]}</span></div><div>Chance this year <span class="odds">${M.ODDS.map((o, i) => `<i class="${i === now ? 'now' : i < now ? 'past' : ''}">${o}</i>`).join('')}</span>%</div><div>Congress’s support ${pips(g.support, 10)} <span class="worth">${g.support} of 10. Each is worth $${M.worthOf(g)}M a year</span> ${g.support <= 2 ? '<b class="alarm">At 0 you’re out</b>' : ''}</div></header>`;
+  const head = `<header><div class="year"><b>${g.year}</b><span>${['Two crises, then the war', 'One more crisis, then the war', 'The next one is the war'][g.past]}</span></div><div>Chance this year <span class="odds">${M.ODDS.map((o, i) => `<i class="${i === now ? 'now' : i < now ? 'past' : ''}">${o}</i>`).join('')}</span>%</div><div>Congress’s support ${pips(g.support, 10)} <span class="worth">${g.support} of 10. Each is worth $${M.worthOf(g)}M a year</span> ${g.support <= 2 ? '<b class="alarm">At 0 you’re out</b>' : ''}</div>${g.phase === 'desk' ? `<div id="pins">${pins(g)}</div>` : ''}</header>`;
   app.innerHTML = g.phase === 'news' ? `${head}<main class="intro">${newsPage(g)}</main>`
     : `${head}<main class="desk">${g.quiet ? `<p class="quiet">${['', 'A quiet year. Whitlock says he didn’t care for it.', 'Another quiet year. People have started to whistle.', 'A third quiet year. The whistling has stopped.', 'Four quiet years. Whitlock has bought a boat.'][now]}</p>` : ''}<div class="wide2">${outlook(g)}${visitor(g)}</div><div class="side">${workshop(g)}${clean(g)}</div><div class="side">${ledger(g)}${fleet(g)}${g.trail.length > 1 ? `<section class="panel"><h2>So far</h2>${chart(g)}</section>` : ''}</div></main>${msg ? `<p class="toast" role="status">${msg}</p>` : ''}`;
+  document.documentElement.style.setProperty('--head', `${document.querySelector('header')?.offsetHeight ?? 0}px`);
 }
 app.addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLElement>('button'); if (!b) return;
   if ('new' in b.dataset) { const q = new URLSearchParams(location.search).get('seed'); s = M.newGame(q ? Number(q) : Math.floor(Math.random() * 1e9)); begin = s; today = []; log = []; lesson = null; game++; msg = ''; copied = false; picks = null; long = false; render(); scrollTo(0, 0); }
   else if (b.dataset.undo) undo(Number(b.dataset.undo));
   else if ('reset' in b.dataset) { s = begin; today = []; msg = ''; picks = null; long = false; render(); scrollTo(0, 0); }
-  else if ('copy' in b.dataset) { const t = JSON.stringify({ prototype: 'spiral', rules: 4, seed: s!.seed, log }); navigator.clipboard.writeText(t).catch(() => prompt('Copy this:', t)); copied = true; render(); }
+  else if ('copy' in b.dataset) { const t = JSON.stringify({ prototype: 'spiral', rules: 5, seed: s!.seed, log }); navigator.clipboard.writeText(t).catch(() => prompt('Copy this:', t)); copied = true; render(); }
   else if (b.dataset.act) go(JSON.parse(b.dataset.act) as Act);
 });
 app.addEventListener('change', (e) => {
@@ -301,7 +316,7 @@ app.addEventListener('keydown', (e) => { if ((e.target as Element).id === 'order
 app.addEventListener('input', (e) => {
   const t = e.target as HTMLInputElement; if (t.id !== 'order' || !s) return;
   s = { ...s, order: Number(t.value) };
-  document.getElementById('outlook')!.outerHTML = outlook(s); document.getElementById('money')!.innerHTML = money(s);
+  document.getElementById('outlook')!.outerHTML = outlook(s); document.getElementById('money')!.innerHTML = money(s); document.getElementById('pins')!.innerHTML = pins(s);
   document.getElementById('many')!.textContent = `${s.order} of ${M.most(s)} possible`; document.getElementById('go')!.textContent = goLabel(s);
 });
 render();

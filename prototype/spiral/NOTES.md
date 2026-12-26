@@ -24,4 +24,4 @@ Throwaway. Run `npm run prototype`. Rules are in `model.ts`, the page is in `mai
 
 **Bots, fourth version:** starting again at each breakthrough wins 38 to 40%, always in 1953 28 to 31%, always yes 12%, always no 0%. Light and heavy come out even.
 
-**Verdict on the fourth version:** not played yet.
+**Verdict on the fourth version:** "I think that one worked!" ([playtest 8](../../docs/playtests.md)). Won once, against an early war and a late Thresher, so difficulty isn't settled.

@@ -98,6 +98,28 @@ The browser saves every decision, so a whole campaign can be replayed.
 
 **Lesson:** "what would have won" doesn't answer "why did I lose".
 
+## 8. The owner, fourth spiral prototype
+
+[Log](playtests/8-owner-spiral.json), rules 4. **A victory** in 1955: 1,330 against 320, with two generations of plane. The first win on this design.
+
+**What they said**
+
+- "I think that one worked!"
+- Show how many of the enemy were shot down, and what was lost, in each crisis.
+- Keep the key numbers for the next crisis, and Congress's limit, in sight without scrolling.
+
+**What the log showed**
+
+- They started the Halberd in 1950, the year of the first breakthrough, and it arrived in 1953.
+- They answered every visitor and said yes to most, finishing on 8 support.
+- The Rival was unlucky: its Thresher was due in 1956, a year after the war, so 585 Halberds met Scythes. Each was worth more than two.
+
+**What changed**
+
+- Crisis reports and the ending count what each side lost.
+- A pinned strip shows what the next fight needs, how near the plane is, its price against Congress's limit, and the money left.
+- A batch can't lose more than 6 in 10 of the planes that reached the fight, or 1 in 4 in a win. It could lose more than got there before.
+
 ## 4. The owner, triangle prototype
 
 No log. Played several times.

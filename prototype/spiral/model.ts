@@ -75,8 +75,8 @@ export interface Batch extends Stats { name: string; year: number; n: number; it
 export interface Crisis { year: number; need: Need; maybe: Need[]; place: string; sent: number }
 export interface News { head: string; body: string; tone?: 'good' | 'bad' }
 export type Fix = 'engine' | 'stretch' | 'corner' | `fit:${string}` | `drop:${string}` | `mend:${string}`;
-export interface Row { name: string; n: number; flying: number; there: number; why: string[]; speed: number; climb: number; gun: string; duel: number; worth: number }
-export interface Report { need: Need[]; rival: number; sent: number; rows: Row[]; total: number; navy: number }
+export interface Row { name: string; n: number; flying: number; there: number; why: string[]; speed: number; climb: number; gun: string; duel: number; worth: number; lost: number; shot: number }
+export interface Report { need: Need[]; rival: number; sent: number; rows: Row[]; total: number; navy: number; lost: number; shot: number }
 export interface State {
   seed: number; year: number; phase: 'choice' | 'desk' | 'news' | 'end';
   crises: Crisis[]; past: number; quiet: number; arrive: number[]; early: number[]; late: number[]; breaks: number[]; heard: number[];
@@ -294,9 +294,16 @@ export function prospects(s: State, d: Design, year: number): { where: string; w
 }
 export function fight(s: State, needs: Need[], r: number, withOrder = false): Report {
   const all = [...s.fleet]; if (withOrder && s.order) all.push(batch(s));
-  const rows = all.map((b): Row => { const t = there(b, needs, s.year), d = duel(b, needs, r), f = flying(b); return { name: `${b.name}, ${b.year}`, n: b.n, flying: f, there: Math.round(f * t.share), why: t.why, speed: b.speed, climb: b.climb, gun: GUNS[b.gun]!.name, duel: d, worth: f * t.share * d }; });
+  const rows = all.map((b): Row => { const t = there(b, needs, s.year), d = duel(b, needs, r), f = flying(b); return { name: `${b.name}, ${b.year}`, n: b.n, flying: f, there: Math.round(f * t.share), why: t.why, speed: b.speed, climb: b.climb, gun: GUNS[b.gun]!.name, duel: d, worth: f * t.share * d, lost: 0, shot: 0 }; });
   const navy = isWar(s) ? Math.round(s.navy / 2) : 0;
-  return { need: needs, rival: r, sent: crisis(s).sent, rows, total: Math.round(rows.reduce((t, x) => t + x.worth, 0)) + navy, navy };
+  return { need: needs, rival: r, sent: crisis(s).sent, rows, total: Math.round(rows.reduce((t, x) => t + x.worth, 0)) + navy, navy, lost: 0, shot: 0 };
+}
+/** Fills in who shot down whom. Your losses are a share of each batch, but never more than 6 in 10 of those that got there, or 1 in 4 if you won.
+ *  Theirs grow with how well you did, and are only for the record: what they send next time doesn't change. */
+function toll(s: State, r: Report, f: number): void {
+  const down = r.sent * Math.min(0.6, (0.3 * r.total) / r.sent);
+  r.rows.forEach((x, i) => { const b = s.fleet[i]!; x.lost = f === 1 ? b.n : Math.min(Math.round(x.there * (r.total >= r.sent ? 0.25 : 0.6)), Math.round(b.n * f * (b.items.includes('armor') ? 0.5 : 1))); x.shot = r.total ? Math.round((down * x.worth) / r.total) : 0; });
+  r.lost = r.rows.reduce((t, x) => t + x.lost, 0); r.shot = r.rows.reduce((t, x) => t + x.shot, 0) + (r.total ? Math.round((down * r.navy) / r.total) : 0);
 }
 export const batch = (s: State, d = s.plane, n = s.order): Batch => ({ ...stats(d), name: d.name, year: s.year, n, items: [...d.items], faults: [...d.faults], keep: price(d) / 10 });
 /** If it came this year: the worst and best it could go, given what isn't known. */
@@ -318,23 +325,23 @@ function submit(s: State): void {
   if (c.year === s.year) {
     const war = isWar(s), r = rival(s), rep = fight(s, war ? c.maybe : [c.need], r), ratio = rep.total / c.sent, present = s.fleet.reduce((t, b) => t + b.n, 0) >= 20, them = RIVALS[r]!.name;
     s.report = rep;
-    if (war) return ending(s, ratio);
+    if (war) { toll(s, rep, ratio >= 1 ? 0.15 : ratio >= 0.65 ? 0.3 : 0.45); return ending(s, ratio); }
     const last = s.fleet.at(-1)?.name ?? p.name, scene = `The Rival came to ${c.place} with ${c.sent} ${them}s, and it was fought ${NEED[c.need].where}.`;
-    const lose = (f: number) => { let n = 0; for (const b of s.fleet) { const k = Math.round(b.n * f * (b.items.includes('armor') ? 0.5 : 1)); b.n -= k; n += k; } s.fleet = s.fleet.filter((b) => b.n > 0); return n; };
+    const lose = (f: number) => { toll(s, rep, f); s.fleet.forEach((b, i) => { b.n -= rep.rows[i]!.lost; }); s.fleet = s.fleet.filter((b) => b.n > 0); return rep.lost; };
     s.past++; s.quiet = 0;
     if (present) s.arrive.forEach((y, i) => { if (y <= s.year) s.late[i] = Math.min(s.late[i]!, s.year); else s.early[i] = Math.max(s.early[i]!, s.year + 1); });
     if (present && ratio >= 1) {
       const n = lose(0.15); support(s, 3); s.navy = Math.max(0, s.navy - 6);
       let sooner = '';
       s.arrive.forEach((y, i) => { if (!sooner && y > s.year + 1) { s.arrive[i]!--; s.early[i]!--; s.late[i]!--; sooner = RIVALS[i + 1]!.name; } });
-      news.push({ head: `${last.toUpperCase()} HOLDS ${c.place.toUpperCase()}`, tone: 'good', body: `${scene} They went home. ${n} of your planes didn’t.${sooner ? ` The Rival is hurrying: its next plane, the **${sooner}**, will arrive **a year sooner**.` : ''} Congress is pleased, and would like to be photographed.` });
+      news.push({ head: `${last.toUpperCase()} HOLDS ${c.place.toUpperCase()}`, tone: 'good', body: `${scene} You shot down **${rep.shot}** and lost **${n}**. The rest of theirs went home.${sooner ? ` The Rival is hurrying: its next plane, the **${sooner}**, will arrive **a year sooner**.` : ''} Congress is pleased, and would like to be photographed.` });
       note(s, p, `Held ${c.place}. The Rival took notes.`);
     } else if (present) {
       const seat = s.fleet.every((b) => b.items.includes('seat')), n = lose(0.45); support(s, seat ? -1 : -2); s.extra = grown(s, 15);
-      news.push({ head: `BEATEN OVER ${c.place.toUpperCase()}`, tone: 'bad', body: `${scene} You lost ${n} planes${seat ? '. Most of the crews got out, because somebody had asked for a seat that let them' : ' and many of the people in them'}. Congress is frightened, and has found $${s.extra}M. It would like the ${p.name} fixed at once.` });
+      news.push({ head: `BEATEN OVER ${c.place.toUpperCase()}`, tone: 'bad', body: `${scene} You shot down **${rep.shot}** and lost **${n}**${seat ? '. Most of the crews got out, because somebody had asked for a seat that let them' : ', and many of the people in them'}. Congress is frightened, and has found $${s.extra}M. It would like the ${p.name} fixed at once.` });
       note(s, p, `Beaten over ${c.place}. ${seat ? 'Most of the crews got out.' : 'Crews were lost.'}`);
     } else {
-      s.fleet = []; support(s, -4); s.navy += 6;
+      toll(s, rep, 1); s.fleet = []; support(s, -4); s.navy += 6;
       news.push({ head: `LAST WAR’S PLANES SENT TO ${c.place.toUpperCase()}`, tone: 'bad', body: `${scene} You had nothing new to send, so the crews went in planes from the last war. Few came back. Congress has asked what it’s been paying for, and the Navy has brought a slide.` });
       note(s, p, `Wasn’t at ${c.place}. Others went, in older planes.`);
     }

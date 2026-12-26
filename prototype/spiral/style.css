@@ -26,7 +26,7 @@ main.desk { max-width: 1240px; margin: 0 auto; padding: 14px 12px 60px; display:
 .key { font-size: 13px; text-align: center; margin: 4px 0 6px; } .k { display: inline-block; width: 16px; height: 10px; margin: 0 2px 0 10px; border-radius: 1px; font-size: 0; }
 .money li, .left { display: flex; justify-content: space-between; gap: 10px; } .left { border-top: 1.5px solid var(--ink); margin-top: 6px; padding-top: 4px; font-size: 22px; } .toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 9; background: var(--red); color: #fff; padding: 10px 16px; border-radius: 3px; width: max-content; max-width: calc(100vw - 24px); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; } .why li { border-left: 4px solid var(--line); padding-left: 10px; margin: 6px 0; } .card li { margin: 5px 0; }
-@media (min-width: 900px) { .ledger { position: sticky; top: 56px; z-index: 2; } }
+@media (min-width: 900px) { .ledger { position: sticky; top: calc(var(--head, 56px) + 6px); z-index: 2; } }
 @media (max-width: 899px) { main.desk { grid-template-columns: minmax(0, 1fr); } .two { grid-template-columns: 1fr; } .sheetbox { padding: 18px 16px; } .panel { padding: 12px; } }
 .odds { display: inline-flex; gap: 3px; vertical-align: -3px; } .odds i { width: 26px; height: 15px; font: 700 10px/15px ui-monospace, monospace; text-align: center; font-style: normal; border: 1px solid #8d9a9c; color: #b9c0b4; } .odds .past { background: #5a6468; } .odds .now { background: var(--red); color: #fff; border-color: #fff; }
 .coming { border-left: 8px solid var(--gold); } .coming.good { border-color: var(--green); color: inherit; } .coming.bad { border-color: var(--red); color: inherit; }
@@ -48,3 +48,5 @@ table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 8px 0; 
 .choose { max-width: 1100px; } .choose .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; } .worthit { font-weight: 400; } .fact.worthit .good, .worthit .good { color: var(--green); } .rumor { border: 2px solid var(--gold); background: var(--sheet); padding: 6px 12px; margin: 10px 0; } .rumor p { margin: 4px 0; }
 @media (max-width: 899px) { .choose .two { grid-template-columns: minmax(0, 1fr); } }
 label.pick input { flex: none; } .worthit { font-size: 13.5px; color: var(--ink); }
+#pins { flex-basis: 100%; border-top: 1px solid #5b6a70; padding-top: 4px; font-size: 13.5px; } .pinrow { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: baseline; } .pin { font: 12.5px/1.6 ui-monospace, monospace; } .pin.ok { color: #a9d6a4; } .pin.short { color: #ff9b85; } .tally { font-size: 17px; }
+@media (max-width: 899px) { header { padding: 5px 10px; gap: 0 14px; font-size: 12px; } header .year b { font-size: 18px; } header .worth { display: none; } #pins { font-size: 12px; padding-top: 2px; } .pinrow { gap: 0 8px; } .pin { font-size: 11px; line-height: 1.45; } }
