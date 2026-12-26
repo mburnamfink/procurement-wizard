@@ -71,6 +71,10 @@ _Avoid_: Flaw (which is hidden)
 A new design begun from nothing with today's technology, to replace the plane the player has.
 _Avoid_: Restart, successor
 
+**Breakthrough**:
+A jump in technology that only Clean Sheets begun after it can use. A rumor comes first.
+_Avoid_: Upgrade, tech level
+
 **Fix**:
 One change to a design, which nearly always adds weight.
 _Avoid_: Upgrade, Refit (which is for Squadrons in service)

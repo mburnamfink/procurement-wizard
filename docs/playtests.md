@@ -69,6 +69,35 @@ The browser saves every decision, so a whole campaign can be replayed.
 
 **Lesson:** a cost in points isn't a cost until the player knows what a point buys.
 
+## 7. The owner, third spiral prototype
+
+[Log](playtests/7-owner-spiral.json), rules 3. A costly peace in 1957: 145 of their 320.
+
+**What they said**
+
+- "Still lost. I'm not sure why."
+- They like moving the engine improvements from campaign to campaign.
+- The first plane should be a choice between a light and a heavy Lancer.
+- The add-ons don't seem equal.
+
+**What the log showed**
+
+- They had 339 Halberds, each worth about 0.43 of a Thresher. They'd have needed about 750.
+- Climb did most damage (about 11,000 feet a minute against 35,000), then speed (777 mph against 900).
+- The Halberd was over its price limit the day it arrived, and Congress cut it three times, to 250.
+- Starting it a year later, with tooling, would have won with 370. The ending said so, but not why.
+- The add-ons weren't equal. Tooling and the gunsight were always right, the Bomb racks lost a third of a plane's value, and the tail did nothing.
+
+**What changed**
+
+- The ending explains the loss before it suggests changes.
+- Every option shows what it does to a plane's worth in the fights that may be coming, next to what it does to the price.
+- Breakthroughs arrive in different years each campaign, with a rumor beforehand ([ADR 0026](adr/0026-breakthroughs-move.md)).
+- The first decision is a light or a heavy Lancer.
+- Tooling now makes later changes dearer. The tail matters above 800 mph. Armor wins fights and saves more planes. General Oakes pays more and borrows less. Guns, sight and missiles cost more.
+
+**Lesson:** "what would have won" doesn't answer "why did I lose".
+
 ## 4. The owner, triangle prototype
 
 No log. Played several times.
