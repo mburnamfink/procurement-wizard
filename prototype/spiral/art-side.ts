@@ -26,7 +26,7 @@ export function side(d: Design): string {
   else if (!has('rockets')) p.push(`<path d="M ${x1 - 6} ${y + 6} h 18 M ${x1 - 4} ${y + 11} h 18" stroke="${PALE}" stroke-width="2"/>`);
   if (has('bombs')) p.push(`<path d="M ${x1 + 92} ${bot + 16} q 10 -13 38 -12 l 14 -8 l 0 40 l -14 -8 q -28 1 -38 -12" fill="${MID}" stroke="${INK}" stroke-width="2.5"/>`);
   if (has('hook')) p.push(`<path d="M ${x2 - 42} ${bot - 4} L ${x2 - 4} ${bot + 20} q 9 3 8 -7" stroke="${RED}" stroke-width="5" fill="none" stroke-linecap="round"/>`);
-  if (has('wheels')) p.push([x1 + 26, x2 - 92].map((x) => `<path d="M ${x} ${bot - 4} v 22" stroke="${INK}" stroke-width="5"/><circle cx="${x}" cy="${bot + 24}" r="13" fill="${INK}"/><circle cx="${x}" cy="${bot + 24}" r="5" fill="${PALE}"/>`).join(''));
+  if (has('hardy')) p.push([x1 + 26, x2 - 92].map((x) => `<path d="M ${x} ${bot - 4} v 22" stroke="${INK}" stroke-width="5"/><circle cx="${x}" cy="${bot + 24}" r="13" fill="${INK}"/><circle cx="${x}" cy="${bot + 24}" r="5" fill="${PALE}"/>`).join(''));
   d.faults.forEach((_, i) => { const px = x1 + 86 + i * 44; p.push(`<g transform="rotate(${i % 2 ? 9 : -8} ${px} ${y - 10})"><rect x="${px}" y="${y - 17}" width="24" height="16" fill="${PALE}"/><path d="M ${px + 4} ${y - 13} h 16 M ${px + 4} ${y - 5} h 16" stroke="${INK}" stroke-width="1.5" stroke-dasharray="2 3"/></g>`); });
   return `<svg viewBox="20 ${Math.min(30, top - 48)} 440 ${Math.max(178, bot + 42) - Math.min(30, top - 48)}" role="img" aria-label="Side view of the ${d.name}, weight ${d.weight.toLocaleString('en-US')} pounds">${p.join('')}</svg>`;
 }

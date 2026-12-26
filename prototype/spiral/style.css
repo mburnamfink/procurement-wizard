@@ -75,3 +75,5 @@ html { scroll-padding-top: calc(var(--head, 56px) + 12px); }
 .weigh { white-space: nowrap; }
 @media (max-width: 899px) { .visitor .cells, .cells.jobs { grid-template-columns: minmax(0, 1fr); } }
 .send button { min-height: 34px; padding: 3px 10px; } .send .picked { background: var(--ink); color: var(--paper); } .away { border-left: 4px solid var(--red); padding-left: 10px; margin: 8px 0; }
+.stats { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 899px) { .stats { grid-template-columns: 1fr 1fr; } }

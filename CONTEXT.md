@@ -20,8 +20,8 @@ _Avoid_: Class, role, sector
 The three stages of a Program, in order. Each costs more and reveals more.
 
 **Refit**:
-Improving the Squadrons already in service, for as long as the airframe has room to grow.
-_Avoid_: Upgrade
+Improving the planes already in service, for as long as the airframe has room to grow. They're away while it's done. A Fix changes the ones still to be bought.
+_Avoid_: Upgrade, retrofit
 
 **Operations**:
 The money that keeps Squadrons flying. Paying it thinly saves money now and grounds aircraft later.
@@ -83,9 +83,16 @@ _Avoid_: Upgrade, Refit (which is for Squadrons in service)
 All the planes built to one state of a design, named by letter: Lancer A, Lancer B. A changed design gets the next letter.
 _Avoid_: Model year, Mark, Batch
 
-**Refit**:
-A change made by the depot to planes already in service, as opposed to a Fix, which changes the ones still to be bought.
-_Avoid_: Upgrade, retrofit
+**Ready**:
+How many of every 100 planes can fly on a given day. Gadgets, bigger engines, faults and overloading lower it.
+_Avoid_: Reliability, availability, serviceability
+
+**Hangar Queen**:
+A plane with so much fitted that it's hardly ever Ready.
+
+**Kind of War**:
+What a Crisis or the war demands: the Pole, a Dogfight, the Long Way, a Crowded Front or a Small War. The last war is two at once.
+_Avoid_: Need, scenario, theater
 
 **Unfinished Plane**:
 A plane bought in the last year of drawing, before its design is done. It carries the letter X.

@@ -84,6 +84,8 @@ function start(): string {
     <li><b>Only planes you’ve bought can fight.</b> They stay as they were on the day you bought them. Change the design and the next ones get a new letter: Lancer A, Lancer B.</li>
     <li><b>Support is money.</b> Every point of Congress’s support is worth $3M a year now, and twice that by 1960. Saying no costs support. So does starting again.</li>
     <li><b>A promise isn’t free.</b> “It’ll be in the next version” needs a study, every year, until it is. A yes lasts for one plane. The next one starts with nobody’s ideas on it.</li>
+    <li><b>Every gadget keeps a few more in the hangar.</b> “Ready” is how many of every 100 can fly on a given day. The best plane in the world can’t fight from a hangar.</li>
+    <li><b>There are five kinds of war.</b> Bombers over the Pole need climb and radar. A dogfight needs turning and speed. A war a long way from home needs range and a load. A crowded front needs numbers. A small war doesn’t care what you fly, as long as it flies every day. The last war is two of them at once.</li>
     <li><b>The price can run away.</b> If a plane gets too expensive, Congress orders fewer, and then each costs more.</li>
     <li><b>You can always start again.</b> A clean sheet uses today’s technology. It takes three years, and the old plane gets no more fixes, but the depot can refit the ones you have. They’re away for the year, and can’t fight. In the last year you can buy the new one unfinished. Breakthroughs come without warning, or with a rumor. Each makes new planes better and dearer, and Congress pays more after it.</li>
     <li><b>There’ll be three crises, and the third is the war.</b> Nobody knows when. The odds go up every quiet year. Having something there beats having nothing, even if it loses. The longer the war takes to come, the more planes the Rival brings. Its new planes arrive a third at a time.</li>
@@ -101,13 +103,14 @@ function choice(g: State): string {
 }
 /** Why each of yours was worth so little, in one paragraph. */
 function because(g: State): string {
-  const r = g.report!, e = M.foe(r.rival), sum = (f: (x: M.Row) => number) => r.rows.reduce((t, x) => t + f(x), 0), n = sum((x) => x.n), got = sum((x) => x.there), worth = sum((x) => x.worth);
+  const r = g.report!, e = M.foe(r.rival), sum = (f: (x: M.Row) => number) => r.rows.reduce((t, x) => t + f(x), 0), n = sum((x) => x.n), got = sum((x) => x.there), up = sum((x) => x.flying), worth = sum((x) => x.worth), air = r.need.some((n) => n !== 'small');
   if (!n || !got) return '<p>You had nothing there to fight with.</p>';
   const mean = (f: (x: M.Row) => number) => sum((x) => f(x) * x.there) / got, speed = mean((x) => x.speed), climb = mean((x) => x.climb), one = worth / got;
   const lost = [
-    { by: 1 - got / n, t: `**Getting there.** Only ${n0(got)} of your ${n0(n)} reached the fight.` },
-    { by: 1 - (speed / e.speed) ** 2.5, t: `**Speed.** Yours averaged ${n0(speed)} mph against ${n0(e.speed)}. That took away` },
-    { by: 1 - (climb / e.climb) ** 0.5, t: `**Climb.** Yours averaged ${n0(climb)} feet a minute against ${n0(e.climb)}. That took away` },
+    { by: 1 - up / n, t: `**Staying ready.** Only ${n0(up)} of your ${n0(n)} could fly. The rest were in the hangar.` },
+    { by: up ? 1 - got / up : 0, t: `**Getting there.** Only ${n0(got)} of the ${n0(up)} that could fly reached the fight.` },
+    { by: air ? 1 - (speed / e.speed) ** 2 : 0, t: `**Speed.** Yours averaged ${n0(speed)} mph against ${n0(e.speed)}. That took away` },
+    { by: air ? 1 - (climb / e.climb) ** 0.4 : 0, t: `**Climb.** Yours averaged ${n0(climb)} feet a minute against ${n0(e.climb)}. That took away` },
   ].filter((x) => x.by > 0.1).sort((a, b) => b.by - a.by).slice(0, 2);
   const main = [...r.rows].sort((a, b) => b.n - a.n)[0]!.name.split(' ')[0]!, d = [...g.old, g.plane].find((x) => x.name === main), missed = d ? g.breaks.flatMap((y, i) => (y > d.begun && y <= g.year ? [`${M.BREAKS[i]!.name} arrived in ${y}`] : [])) : [];
   return `<p>You had <b>${n0(n)}</b> planes. Each one that got there was worth <b>${one.toFixed(2)}</b> of one of theirs${worth < r.sent ? `, so you’d have needed about <b>${n0((r.sent * n) / worth)}</b>` : ''}.</p>
@@ -129,9 +132,14 @@ function newsPage(g: State): string {
 /** What the coming fight asks of a plane, and how near this one is. */
 function asks(g: State, d: Design, year: number): string {
   const s = M.stats(d), has = (i: string) => d.items.includes(i), tick = (ok: boolean, t: string) => `<span class="pin ${ok ? 'ok' : 'short'}">${ok ? '✓' : '✗'} ${t}</span>`;
-  return M.maybe(g).map((n) => n === 'far' ? tick(s.radius >= M.FAR, `${s.radius} of ${M.FAR} miles`)
-    : n === 'high' ? tick(s.climb >= M.climbNeeded(year), `climb ${n0(s.climb)} of ${n0(M.climbNeeded(year))}`) + tick(s.kills[1] >= 1, 'gun for bombers')
-    : n === 'night' ? tick(has('radar'), 'radar') + tick(has('crew'), 'second crewman') : tick(has('wheels'), 'rough wheels')).join('');
+  const e = M.foe(M.guessAt(g, year)[1]), ready = Math.round(s.ready * 100), asked: Record<Need, () => string> = {
+    pole: () => tick(s.climb >= M.climbNeeded(year), `climb ${n0(s.climb)} of ${n0(M.climbNeeded(year))}`) + tick(has('radar'), 'radar') + tick(has('crew'), 'second crewman') + tick(s.kills[1] >= 1, 'gun for bombers'),
+    dogfight: () => tick(s.turn >= e.turn, `turn ${s.turn} against ${e.turn.toFixed(1)}`) + tick(s.speed >= e.speed, `speed ${s.speed} against ${n0(e.speed)}`),
+    long: () => tick(s.radius >= M.FAR, `${s.radius} of ${M.FAR} miles`) + tick(s.load >= M.loadNeeded(year), `load ${n0(s.load)} of ${n0(M.loadNeeded(year))} lb`),
+    front: () => tick(M.price(d) <= M.price(M.blank(d.begun, false, d.tech)) * 1.15, 'cheap enough to buy plenty'),
+    small: () => tick(ready >= 80, `ready ${ready} of 80`),
+  };
+  return M.maybe(g).map((n) => asked[n]()).join('');
 }
 /** Pinned under the year, so the numbers a decision turns on are always in sight. */
 function pins(g: State): string {
@@ -149,7 +157,7 @@ function outlook(g: State): string {
     <div class="outbar" role="img" aria-label="Your planes would be worth ${o.lo} to ${o.hi}, and they would send ${o.sent}"><i class="sure" style="width:${pc(o.lo)}%"></i><i class="maybe" style="left:${pc(o.lo)}%;width:${pc(o.hi) - pc(o.lo)}%"></i><i class="need" style="left:${pc(o.sent)}%"></i></div><p class="fact">Dark: yours, for certain. Striped: maybe. Red line: what they’d send.${g.order || g.ahead ? ` Counts the ${g.order + g.ahead} you’re about to buy.` : ''}</p></section>`;
 }
 const useful = (g: State, id: string) => { const h = M.helps(id).filter((n: Need) => M.maybe(g).includes(n)); return h.length ? ` <b class="good">${M.isWar(g) ? 'The war' : 'The next one'} ${M.isWar(g) ? 'will be' : 'may be'} fought ${M.NEED[h[0]!].where}</b>` : ''; };
-const SHORT: Record<Need, string> = { far: 'Far away', night: 'At night', high: 'Bombers', mud: 'Dirt strips' };
+const SHORT: Record<Need, string> = { pole: 'The Pole', dogfight: 'Dogfight', long: 'Long way', front: 'Crowded', small: 'Small war' };
 /** What a change is worth in each fight that may be coming, and what it does to the price. Always the same cells in the same order, so that they line up. */
 function cells(g: State, was: Design, now: Design, year: number): string {
   const a = M.prospects(g, was, year), b = M.prospects(g, now, year), names = M.isWar(g) ? ['In the war'] : M.maybe(g).map((n) => SHORT[n]);
@@ -160,7 +168,7 @@ function cells(g: State, was: Design, now: Design, year: number): string {
 function detail(g: State, a: Act): string {
   const was = M.drawing(g), x = M.act(g, a), now = M.drawing(x), p = M.stats(was), q = M.stats(now), sup = x.support - g.support, over = M.price(now) > M.limit(now) && now.plan > M.PLANS.at(-1)!;
   const d = (v0: number, v1: number, unit: string) => (Math.round(v0) === Math.round(v1) ? '' : `${v1 > v0 ? '+' : '−'}${n0(Math.abs(v1 - v0))} ${unit}`);
-  return [`${usd(M.price(now))} each${over ? ' <b class="bad">over Congress’s limit</b>' : ''}`, d(was.weight, now.weight, 'lb'), d(p.speed, q.speed, 'mph'), d(p.climb, q.climb, 'ft/min'), d(p.radius, q.radius, 'miles'),
+  return [`${usd(M.price(now))} each${over ? ' <b class="bad">over Congress’s limit</b>' : ''}`, d(was.weight, now.weight, 'lb'), d(p.speed, q.speed, 'mph'), d(p.climb, q.climb, 'ft/min'), d(p.radius, q.radius, 'miles'), Math.abs(q.turn - p.turn) >= 0.1 ? `${q.turn > p.turn ? '+' : '−'}${Math.abs(q.turn - p.turn).toFixed(1)} turn` : '', d(p.load, q.load, 'lb load'), d(p.ready * 100, q.ready * 100, 'ready'),
     sup ? `support ${sup > 0 ? '+' : '−'}${Math.abs(sup)}, <b class="${sup > 0 ? 'good' : 'bad'}">$${Math.round(Math.abs(sup) * M.worthOf(g))}M a year ${sup > 0 ? 'more' : 'less'}</b>` : g.support >= 10 && a.t === 'answer' ? 'support already full' : ''].filter(Boolean).join(' · ');
 }
 /** Name, then what it does in a fight and to the price, then what it is. */
@@ -191,8 +199,10 @@ function contest(g: State): string {
 function stats(d: Design): string {
   const s = M.stats(d), over = d.weight - d.frame, p = M.price(d), lim = M.limit(d);
   return `<div class="stats"><div><span>Speed</span><b>${s.speed}</b><span>mph</span></div><div><span>Climb</span><b>${n0(s.climb)}</b><span>feet a minute</span></div><div><span>Range, there and back</span><b>${s.radius}</b><span>miles out</span></div>
-    <div><span>Weight, empty</span><b class="${over > 0 ? 'bad' : ''}">${n0(d.weight)}</b><span>${over > 0 ? 'lb. The frame is overloaded, so each pound added needs another to hold it up' : `lb. The frame takes ${n0(d.frame)}`}</span></div><div><span>Thrust</span><b>${n0(d.thrust)}</b><span>lb</span></div>
+    <div><span>Weight, empty</span><b class="${over > 0 ? 'bad' : ''}">${n0(d.weight)}</b><span>${over > 0 ? 'lb. The frame is overloaded, so each pound added needs another to hold it up' : `lb. The frame takes ${n0(d.frame)}`}</span></div><div><span>Turn</span><b>${s.turn}</b><span>degrees a second</span></div>
+    <div><span>Load</span><b>${n0(s.load)}</b><span>lb of bombs</span></div><div><span>Ready</span><b class="${s.ready < 0.6 ? 'bad' : ''}">${Math.round(s.ready * 100)}</b><span>of every 100 can fly today</span></div>
     <div><span>Price each</span><b class="${p > lim ? 'bad' : ''}">${usd(p)}</b><span>${d.plan > M.PLANS.at(-1)! ? `Congress cuts the order above ${usd(lim)}` : 'Congress can’t cut it any further'}</span></div></div>
+    <p class="fact">In the hangar because of: ${M.downtime(d).slice(0, 5).map(([w, n]) => `${w} (${n})`).join(', ')}.${d.items.includes('hardy') ? ' Easy maintenance wins back 4 in 10.' : ''}</p>
     <p class="fact">Armed with ${M.GUNS[s.gun]!.name}.${d.items.length ? ` Aboard: ${d.items.filter((i) => !M.item(i).gun).map((i) => M.item(i).name.toLowerCase()).join(', ') || 'nothing else'}.` : ''}</p>`;
 }
 function fixLabel(g: State, f: Fix): [string, string, string?] {
@@ -253,7 +263,7 @@ function clean(g: State): string {
     ${M.rumors(g).map((r) => `<div class="rumor"><p><b>${r.rumor}</b></p><p>A breakthrough is coming ${r.sure ? `in <b>${g.year + 1}</b>` : `in <b>${g.year + 1} or ${g.year + 2}</b>`}. A plain light plane begun now would do ${r.now.speed} mph. Begun after it, <b>about ${r.then.speed} mph</b>, and it would cost more.</p></div>`).join('')}
     <div class="acts"><label class="pick"><input type="radio" name="size" data-long="0" ${long ? '' : 'checked'}> Light, for speed and climb</label><label class="pick"><input type="radio" name="size" data-long="1" ${long ? 'checked' : ''}> Long, for range and room to grow</label></div>
     <h3>Design in from the start</h3><p class="fact">Cheaper and lighter than adding it later. What people got onto the last plane doesn’t bind this one, unless you’ve promised it.</p><div class="picks">${all.map(row).join('')}</div>
-    ${t && q ? `<table><tr><th></th><th>Speed</th><th>Climb</th><th>Range</th><th>Price</th></tr>${[[t.name, q, M.price(t)] as const, [g.plane.name, M.stats(g.plane), M.price(g.plane)] as const].map(([n1, x, p], i) => `<tr><td>${i ? `${n1}, now` : `<b>${n1}</b>, if nobody has any more ideas`}</td><td>${x.speed} mph</td><td>${n0(x.climb)}</td><td>${x.radius} miles</td><td>${usd(p)}</td></tr>`).join('')}</table>${afford(M.act(g, a))}` : ''}
+    ${t && q ? `<table><tr><th></th><th>Speed</th><th>Climb</th><th>Turn</th><th>Range</th><th>Load</th><th>Ready</th><th>Price</th></tr>${[[t.name, q, M.price(t)] as const, [g.plane.name, M.stats(g.plane), M.price(g.plane)] as const].map(([n1, x, p], i) => `<tr><td>${i ? `${n1}, now` : `<b>${n1}</b>, if nobody has any more ideas`}</td><td>${x.speed} mph</td><td>${n0(x.climb)}</td><td>${x.turn}</td><td>${x.radius} miles</td><td>${n0(x.load)} lb</td><td>${Math.round(x.ready * 100)}</td><td>${usd(p)}</td></tr>`).join('')}</table>${afford(M.act(g, a))}` : ''}
     ${btn(a, `Start the ${t?.name ?? 'next one'}<br><span class="fact">${costs(g, M.CLEAN)}</span>`, 'wide')}${no ? `<p class="fact">${no}.</p>` : ''}</section>`;
 }
 function money(g: State): string {
@@ -345,7 +355,7 @@ app.addEventListener('click', (e) => {
   else if (b.dataset.snub) { const id = b.dataset.snub; snub = snub.includes(id) ? snub.filter((x) => x !== id) : [...snub, id]; render(); }
   else if (b.dataset.undo) undo(Number(b.dataset.undo));
   else if ('reset' in b.dataset) { s = begin; retiring = null; today = []; msg = ''; picks = null; long = false; render(); scrollTo(0, 0); }
-  else if ('copy' in b.dataset) { const t = JSON.stringify({ prototype: 'spiral', rules: 14, seed: s!.seed, log }); navigator.clipboard.writeText(t).catch(() => prompt('Copy this:', t)); copied = true; render(); }
+  else if ('copy' in b.dataset) { const t = JSON.stringify({ prototype: 'spiral', rules: 15, seed: s!.seed, log }); navigator.clipboard.writeText(t).catch(() => prompt('Copy this:', t)); copied = true; render(); }
   else if (b.dataset.act) go(JSON.parse(b.dataset.act) as Act);
 });
 app.addEventListener('change', (e) => {

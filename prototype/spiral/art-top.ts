@@ -28,7 +28,7 @@ export function above(d: Design): string {
   both((k) => `<path d="${wing(k)}" fill="${INK}"/>`);
   if (has('earl')) both((k) => `<path d="${wing(k, 0.55, 0.96)}" fill="${WOOD}"/>${[0.65, 0.75, 0.85].map((s) => `<path d="M ${lead(span * s) + 3} ${at(span * s, k)} L ${trail(span * s) - 3} ${at(span * s, k)}" stroke="#8a6a26" stroke-width="1.5"/>`).join('')}`);
   if (has('climb')) both((k) => [0.24, 0.38, 0.52].map((s) => `<circle cx="${(lead(span * s) + trail(span * s)) / 2 + 12}" cy="${at(span * s, k)}" r="4.5" fill="${PAPER}"/>`).join(''));
-  if (has('wheels')) both((k) => `<rect x="${(lead(span * 0.33) + trail(span * 0.33)) / 2 - 17}" y="${at(span * 0.33, k) - 8}" width="34" height="16" rx="7" fill="${MID}" stroke="${PAPER}" stroke-width="2"/><path d="M ${(lead(span * 0.33) + trail(span * 0.33)) / 2 - 9} ${at(span * 0.33, k) - 7} v 14 m 9 -14 v 14 m 9 -14 v 14" stroke="${INK}" stroke-width="2"/>`);
+  if (has('hardy')) both((k) => `<rect x="${(lead(span * 0.33) + trail(span * 0.33)) / 2 - 17}" y="${at(span * 0.33, k) - 8}" width="34" height="16" rx="7" fill="${MID}" stroke="${PAPER}" stroke-width="2"/><path d="M ${(lead(span * 0.33) + trail(span * 0.33)) / 2 - 9} ${at(span * 0.33, k) - 7} v 14 m 9 -14 v 14 m 9 -14 v 14" stroke="${INK}" stroke-width="2"/>`);
   both((k) => { const x = (lead(span * 0.72) + trail(span * 0.72)) / 2, y = at(span * 0.72, k); return has('earl') ? '' : `<circle cx="${x}" cy="${y}" r="8.5" fill="${PAPER}"/><circle cx="${x}" cy="${y}" r="4" fill="${RED}"/>`; });
   const ts = span * 0.42, tx = x2 - 44 - tech; both((k) => `<path d="M ${tx} ${Y} L ${tx + ts * sweep} ${at(ts, k)} h 17 L ${tx + 38} ${Y} Z" fill="${has('tail') ? RED : INK}" ${EDGE}/>`);
   // Body
