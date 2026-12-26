@@ -52,3 +52,4 @@ label.pick input { flex: none; } .worthit { font-size: 13.5px; color: var(--ink)
 @media (max-width: 899px) { header { padding: 5px 10px; gap: 0 14px; font-size: 12px; } header .year b { font-size: 18px; } header .worth { display: none; } #pins { font-size: 12px; padding-top: 2px; } .pinrow { gap: 0 8px; } .pin { font-size: 11px; line-height: 1.45; } }
 .goodbye { border: 2px solid var(--red); background: var(--sheet); padding: 8px 12px; } .goodbye ul { padding-left: 0; list-style: none; } .goodbye li { margin: 8px 0; } .goodbye li button { min-height: 32px; padding: 2px 8px; } .goodbye .picked { background: var(--ink); color: var(--paper); } .goodbye .rowbtns .fact { max-width: 62%; }
 .goodbye .rowbtns button { flex-wrap: wrap; } .goodbye .rowbtns .fact { max-width: none; flex: 1 1 100%; text-align: left; }
+html { scroll-padding-top: calc(var(--head, 56px) + 12px); }
