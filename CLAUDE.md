@@ -10,6 +10,7 @@ Browser game about writing aircraft requirements and picking bids. `docs/plan.md
 
 - `npm run check` before committing, then `npm run e2e` for any UI change, and look at `captures/`.
 - `npm run sim` before and after changing any number in `src/core/` or `src/content/`.
+- Commit after every change, with a message that says what changed and why. Don't push unless asked.
 
 ## Architecture rules
 
