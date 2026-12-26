@@ -345,7 +345,7 @@ app.addEventListener('click', (e) => {
   else if (b.dataset.snub) { const id = b.dataset.snub; snub = snub.includes(id) ? snub.filter((x) => x !== id) : [...snub, id]; render(); }
   else if (b.dataset.undo) undo(Number(b.dataset.undo));
   else if ('reset' in b.dataset) { s = begin; retiring = null; today = []; msg = ''; picks = null; long = false; render(); scrollTo(0, 0); }
-  else if ('copy' in b.dataset) { const t = JSON.stringify({ prototype: 'spiral', rules: 13, seed: s!.seed, log }); navigator.clipboard.writeText(t).catch(() => prompt('Copy this:', t)); copied = true; render(); }
+  else if ('copy' in b.dataset) { const t = JSON.stringify({ prototype: 'spiral', rules: 14, seed: s!.seed, log }); navigator.clipboard.writeText(t).catch(() => prompt('Copy this:', t)); copied = true; render(); }
   else if (b.dataset.act) go(JSON.parse(b.dataset.act) as Act);
 });
 app.addEventListener('change', (e) => {

@@ -521,7 +521,7 @@ export const mood = (support: number): 0 | 1 | 2 => (support >= 7 ? 2 : support 
 /** What becomes of you: the war first, then Congress's mood. */
 export const FATES: [string, string][][] = [
   [['CALLED TO TESTIFY', 'It’s on television. The Admiral has brought a slide for every question.'], ['VICE PRESIDENT, SALES', 'The company that built it was impressed by how many you bought.'], ['RETIRED, WITH A MEDAL', 'Nobody could agree whose fault it was, so everyone got one.']],
-  [['EARLY RETIREMENT', 'There was a cake. It said “Good luck, Admiral”.'], ['THE SAME DESK', 'It’s in Alaska now. They sent it ahead.'], ['SECRETARY OF THE NAVY', 'Congress agrees that it was the Navy’s fault. You’ve been sent over there to make sure it stays that way.']],
+  [['THE SAME DESK', 'It’s in Alaska now. They sent it ahead.'], ['EARLY RETIREMENT', 'Your golf swing is coming along. Every evening at the club, you win the war again, with the salt and pepper.'], ['SECRETARY OF THE NAVY', 'Congress agrees that it was the Navy’s fault. You’ve been sent over there to fix the nuclear submarine program. So far, it floats.']],
   [['CONSULTANT', 'You won the war, and nobody in Congress returns your calls. You’re paid three times as much to say it was somebody else’s idea.'], ['A CORNER OFFICE', 'It has a window. The window faces the Navy.'], ['SECRETARY OF DEFENSE', 'You now decide which planes are sensible. The Admiral has to stand up when you come in, so he now holds all his meetings standing.']],
 ];
 function ending(s: State, ratio: number): void {
