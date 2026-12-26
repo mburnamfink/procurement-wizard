@@ -69,9 +69,9 @@ export const ENGINES = [
   { name: 'A bigger engine', by: 1.23, lb: 1300, dev: 8, card: 'Given a bigger engine, to carry the afterburner.' }, { name: 'The engine from a bomber', by: 1.2, lb: 1900, dev: 12, card: 'Given the engine from a bomber. The bomber has asked after it.' },
 ];
 
-export interface Design { name: string; begun: number; tech: number; long: boolean; retool: number; thrust: number; weight: number; frame: number; fuel: number; engines: number; items: string[]; faults: string[]; gear: number; bill: number; plan: number; built: number; asked: string[] }
+export interface Design { name: string; begun: number; tech: number; long: boolean; retool: number; marks: number; sold: string; thrust: number; weight: number; frame: number; fuel: number; engines: number; items: string[]; faults: string[]; gear: number; bill: number; plan: number; built: number; asked: string[] }
 export interface Stats { speed: number; climb: number; radius: number; kills: [number, number]; gun: string }
-export interface Batch extends Stats { name: string; year: number; n: number; items: string[]; faults: string[]; keep: number }
+export interface Batch extends Stats { name: string; mark: string; year: number; n: number; items: string[]; faults: string[]; keep: number }
 export interface Crisis { year: number; need: Need; maybe: Need[]; place: string; sent: number }
 export interface News { head: string; body: string; tone?: 'good' | 'bad' }
 export type Fix = 'engine' | 'stretch' | 'corner' | `fit:${string}` | `drop:${string}` | `mend:${string}`;
@@ -111,7 +111,7 @@ export function stats(d: Design): Stats {
 }
 const unit = (d: Design) => (d.weight * at(POUND, d.tech) + d.thrust * 11 + 24000 + d.gear) * (has(d, 'tooling') ? 0.84 + 0.05 * d.retool : 1);
 export const price = (d: Design) => Math.round((unit(d) + (d.bill * 1e6) / d.plan) / 1000) * 1000;
-export const blank = (begun: number, long: boolean, tech = 0): Design => { const T = Math.round((at(THRUST, tech) * (long ? 1.1 : 1)) / 50) * 50, w = Math.round((6700 + 0.62 * T) * (long ? 1.15 : 1) / 10) * 10; return { name: '', begun, tech, long, retool: 0, thrust: T, weight: w, frame: w + (long ? 5000 : 2500), fuel: Math.round(w * (long ? 0.42 : 0.28)), engines: 0, items: [], faults: [], gear: 0, bill: 8, plan: 800, built: 0, asked: [] }; };
+export const blank = (begun: number, long: boolean, tech = 0): Design => { const T = Math.round((at(THRUST, tech) * (long ? 1.1 : 1)) / 50) * 50, w = Math.round((6700 + 0.62 * T) * (long ? 1.15 : 1) / 10) * 10; return { name: '', begun, tech, long, retool: 0, marks: 0, sold: '', thrust: T, weight: w, frame: w + (long ? 5000 : 2500), fuel: Math.round(w * (long ? 0.42 : 0.28)), engines: 0, items: [], faults: [], gear: 0, bill: 8, plan: 800, built: 0, asked: [] }; };
 /** The price at which Congress cuts the order: so many times what a plain plane of that year costs. */
 export const limit = (d: Design) => Math.round((price(blank(d.begun, false, d.tech)) * OVER[PLANS.indexOf(d.plan)]!) / 1000) * 1000;
 export const drawing = (s: State) => s.next ?? s.plane;
@@ -293,8 +293,8 @@ export function prospects(s: State, d: Design, year: number): { where: string; w
   return sets.map((n) => ({ where: isWar(s) ? 'in the war' : NEED[n[0]!].where, worth: there(b, n, year).share * duel(b, n, r) * (1 - (FAULT / 100) * d.faults.length) }));
 }
 export function fight(s: State, needs: Need[], r: number, withOrder = false): Report {
-  const all = [...s.fleet]; if (withOrder && s.order) all.push(batch(s));
-  const rows = all.map((b): Row => { const t = there(b, needs, s.year), d = duel(b, needs, r), f = flying(b); return { name: `${b.name}, ${b.year}`, n: b.n, flying: f, there: Math.round(f * t.share), why: t.why, speed: b.speed, climb: b.climb, gun: GUNS[b.gun]!.name, duel: d, worth: f * t.share * d, lost: 0, shot: 0 }; });
+  const all = withOrder ? mustered(s) : s.fleet;
+  const rows = all.map((b): Row => { const t = there(b, needs, s.year), d = duel(b, needs, r), f = flying(b); return { name: titled(b), n: b.n, flying: f, there: Math.round(f * t.share), why: t.why, speed: b.speed, climb: b.climb, gun: GUNS[b.gun]!.name, duel: d, worth: f * t.share * d, lost: 0, shot: 0 }; });
   const navy = isWar(s) ? Math.round(s.navy / 2) : 0;
   return { need: needs, rival: r, sent: crisis(s).sent, rows, total: Math.round(rows.reduce((t, x) => t + x.worth, 0)) + navy, navy, lost: 0, shot: 0 };
 }
@@ -305,7 +305,19 @@ function toll(s: State, r: Report, f: number): void {
   r.rows.forEach((x, i) => { const b = s.fleet[i]!; x.lost = f === 1 ? b.n : Math.min(Math.round(x.there * (r.total >= r.sent ? 0.25 : 0.6)), Math.round(b.n * f * (b.items.includes('armor') ? 0.5 : 1))); x.shot = r.total ? Math.round((down * x.worth) / r.total) : 0; });
   r.lost = r.rows.reduce((t, x) => t + x.lost, 0); r.shot = r.rows.reduce((t, x) => t + x.shot, 0) + (r.total ? Math.round((down * r.navy) / r.total) : 0);
 }
-export const batch = (s: State, d = s.plane, n = s.order): Batch => ({ ...stats(d), name: d.name, year: s.year, n, items: [...d.items], faults: [...d.faults], keep: price(d) / 10 });
+/** Everything about a design that makes it a different plane to fly. */
+const shape = (d: Design) => JSON.stringify([d.weight, d.thrust, d.fuel, [...d.items].sort(), [...d.faults].sort()]);
+/** The letter the next ones bought will carry. It moves on when the design has changed since the last ones. The Air Force skips I and O. */
+export const mark = (d: Design) => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.max(0, d.sold === shape(d) ? d.marks - 1 : d.marks)]!;
+export const titled = (b: { name: string; mark: string }) => `${b.name} ${b.mark}`;
+/** The fleet with this year's order in it. More of the same version join the ones already in service. */
+function mustered(s: State): Batch[] {
+  const all = s.fleet.map((b) => ({ ...b })); if (!s.order) return all;
+  const b = batch(s), same = all.find((x) => x.name === b.name && x.mark === b.mark);
+  if (same) { same.keep = (same.keep * same.n + b.keep * b.n) / (same.n + b.n); same.n += b.n; } else all.push(b);
+  return all;
+}
+export const batch = (s: State, d = s.plane, n = s.order): Batch => ({ ...stats(d), name: d.name, mark: mark(d), year: s.year, n, items: [...d.items], faults: [...d.faults], keep: price(d) / 10 });
 /** If it came this year: the worst and best it could go, given what isn't known. */
 export function outlook(s: State): { lo: number; hi: number; sent: number } {
   const sets = isWar(s) ? [maybe(s)] : maybe(s).map((n) => [n]), [a, b] = guess(s);
@@ -316,7 +328,8 @@ function submit(s: State): void {
   const p = s.plane, news: News[] = [];
   s.carry = Math.floor(left(s) / 2); s.extra = 0;
   if (s.order) {
-    s.fleet.push(batch(s));
+    s.fleet = mustered(s);
+    if (p.sold !== shape(p)) { p.marks++; p.sold = shape(p); }
     if (!p.built) note(s, p, `Entered service${p.faults.length ? `, with ${p.faults.length} known fault${p.faults.length > 1 ? 's' : ''}` : ''}.`);
     p.built += s.order;
   }
@@ -326,7 +339,7 @@ function submit(s: State): void {
     const war = isWar(s), r = rival(s), rep = fight(s, war ? c.maybe : [c.need], r), ratio = rep.total / c.sent, present = s.fleet.reduce((t, b) => t + b.n, 0) >= 20, them = RIVALS[r]!.name;
     s.report = rep;
     if (war) { toll(s, rep, ratio >= 1 ? 0.15 : ratio >= 0.65 ? 0.3 : 0.45); return ending(s, ratio); }
-    const last = s.fleet.at(-1)?.name ?? p.name, scene = `The Rival came to ${c.place} with ${c.sent} ${them}s, and it was fought ${NEED[c.need].where}.`;
+    const last = s.fleet.length ? titled(s.fleet.at(-1)!) : p.name, scene = `The Rival came to ${c.place} with ${c.sent} ${them}s, and it was fought ${NEED[c.need].where}.`;
     const lose = (f: number) => { toll(s, rep, f); s.fleet.forEach((b, i) => { b.n -= rep.rows[i]!.lost; }); s.fleet = s.fleet.filter((b) => b.n > 0); return rep.lost; };
     s.past++; s.quiet = 0;
     if (present) s.arrive.forEach((y, i) => { if (y <= s.year) s.late[i] = Math.min(s.late[i]!, s.year); else s.early[i] = Math.max(s.early[i]!, s.year + 1); });

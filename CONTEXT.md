@@ -79,6 +79,10 @@ _Avoid_: Upgrade, tech level
 One change to a design, which nearly always adds weight.
 _Avoid_: Upgrade, Refit (which is for Squadrons in service)
 
+**Version**:
+All the planes built to one state of a design, named by letter: Lancer A, Lancer B. A changed design gets the next letter.
+_Avoid_: Model year, Mark, Batch
+
 **Checkpoint**:
 A test before the war: an Inspection, which tests what was promised, or a Crisis, which tests what was built and comes without warning.
 _Avoid_: Milestone, gate

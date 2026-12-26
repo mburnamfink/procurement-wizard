@@ -13,7 +13,7 @@ export function planOf(seed: number, log: Act[]): Plan {
   let s = M.newGame(seed); const years: Year[] = []; let y: Year = { acts: [], order: 0, all: false, scrap: [] };
   for (const a of log) {
     if (a.t === 'submit') { y.order = s.order; y.all = s.order >= M.most(s) * 0.95; years.push(y); y = { acts: [], order: 0, all: false, scrap: [] }; }
-    else if (a.t === 'scrap') { const b = s.fleet[a.i]; if (b) y.scrap.push(`${b.name}, ${b.year}`); }
+    else if (a.t === 'scrap') { const b = s.fleet[a.i]; if (b) y.scrap.push(M.titled(b)); }
     else if (a.t !== 'order' && a.t !== 'read') y.acts.push(a);
     s = M.act(s, a);
   }
@@ -27,7 +27,7 @@ export function replay(seed: number, plan: Plan, watch?: (s: State) => void): St
     const y = plan.years[s.year - M.FIRST];
     for (const a of y?.acts ?? []) s = M.act(s, a);
     if (s.visitor && !s.answer) s = M.act(s, { t: 'answer', a: 'no' });
-    for (const k of y?.scrap ?? []) { const i = s.fleet.findIndex((b) => `${b.name}, ${b.year}` === k); if (i >= 0) s = M.act(s, { t: 'scrap', i }); }
+    for (const k of y?.scrap ?? []) { const i = s.fleet.findIndex((b) => M.titled(b) === k); if (i >= 0) s = M.act(s, { t: 'scrap', i }); }
     const most = M.most(s);
     s = M.act(s, { t: 'order', n: !y || y.all ? most : Math.min(most, y.order) });
     watch?.(s);
