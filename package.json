@@ -17,6 +17,7 @@
     "check": "npm test && npm run build",
     "sim": "node tools/sim.ts",
     "sim:spiral": "node tools/sim-spiral.ts",
+    "same": "node tools/same.ts",
     "economy": "node tools/economy.ts",
     "replay": "node tools/replay.ts",
     "e2e": "node e2e/smoke.mjs",
