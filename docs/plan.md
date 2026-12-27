@@ -52,7 +52,7 @@ Bot results and their limits are in [rules.md](rules.md#10-how-well-its-balanced
 
 - **Two losses:** your own economy breaks, and nobody is left to build.
 - **Act Two and Act Three,** to complete the 22 Cycles in [campaign.md](campaign.md).
-- Sound, a tutorial, and choosing between several saved games.
+- Sound, and choosing between several saved games.
 
 ## Next
 

@@ -99,6 +99,10 @@ _Avoid_: Aged, fatigued
 The Depot making worn planes new again. It doesn't make them faster.
 _Avoid_: Refit, which adds something
 
+**Lesson**:
+One idea that Mr. Lyle explains, the first time it matters.
+_Avoid_: Tutorial step
+
 **Precision**:
 How many of every 100 bombs hit. Fast planes have less of it.
 _Avoid_: Accuracy, CEP

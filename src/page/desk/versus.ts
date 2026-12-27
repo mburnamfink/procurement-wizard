@@ -301,7 +301,7 @@ export function parts(g: State, all: string[], start: string): string {
   const helps = (id: string) => M.helps(id).some((k) => M.kinds(g).includes(k)),
     owed = (id: string) => g.owed.find((o) => o.id === id),
     order = (id: string) => (owed(id) ? 0 : M.item(id).gun ? 1 : helps(id) ? 2 : 3);
-  return `<div class="under"><div class="partlist">${switches(g)}${[...all]
+  return `<div class="under"><div class="partlist" data-see="gear">${switches(g)}${[...all]
     .sort((x, y) => order(x) - order(y))
     .map((id) => {
       const on = !!ui.picks?.includes(id),

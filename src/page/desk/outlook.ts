@@ -80,7 +80,7 @@ export function outlook(g: State): string {
     : extra
       ? `${one} And ${bs.filter((b) => b.join === 'and').length > 1 ? 'the ones' : 'the one'} you claimed, which you have to win too.`
       : one;
-  return `<div class="coming ${cls}" id="outlook"><h3>If ${war ? 'the war' : 'a crisis'} comes this year ${chance(g)}</h3><p class="verdict ${cls}">${verdict}</p>
+  return `<div class="coming ${cls}" id="outlook" data-see="forecast"><h3>If ${war ? 'the war' : 'a crisis'} comes this year ${chance(g)}</h3><p class="verdict ${cls}">${verdict}</p>
     <p class="how">${how}</p>${bs.map((b, i) => `${i ? `<p class="join">${b.join}${!war && b.join === 'and' ? ' always' : ''}</p>` : ''}${bar(b)}`).join('')}
     <p class="fact key"><i class="k sure"></i>have <i class="k add"></i>${buying ? `buying ${n0(buying)}` : 'buying'} <i class="k maybe"></i>maybe <i class="k need"></i>needed</p>
     ${fold('them', `They’d send ${o.sent}`, `<p class="fact">${theirs(g, o.sent)}. ${en.map((e) => `${e.name}: ${e.speed} mph, climbs ${n0(e.climb)}`).join('. ')}.</p>`)}${war ? `<p class="hint">${M.hint(M.kinds(g))}</p>` : ''}</div>`;

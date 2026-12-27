@@ -57,7 +57,7 @@ export function visitor(g: State): string {
 export function owed(g: State): string {
   const last = (o: { due: number }) => o.due <= g.year + 1,
     xs = [...g.owed].sort((a, b) => a.due - b.due);
-  return `<div class="owed ${xs.some(last) ? 'late' : ''}"><h3>Promised <span class="fact">${xs.length ? `studies cost $${M.studies(g)}M a year` : ''}</span></h3>${
+  return `<div class="owed ${xs.some(last) ? 'late' : ''}" data-see="promises"><h3>Promised <span class="fact">${xs.length ? `studies cost $${M.studies(g)}M a year` : ''}</span></h3>${
     xs.length
       ? `<ul>${xs
           .map((o) => {

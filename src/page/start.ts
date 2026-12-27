@@ -1,5 +1,6 @@
 /** Before the first year: the rules, and which Lancer. */
 import { btn, draw, n0, span, stats } from './parts.ts';
+import { stranger } from './guide.ts';
 import type { State } from '../rules/types.ts';
 import * as M from '../rules/model.ts';
 
@@ -27,7 +28,7 @@ export function start(): string {
     <li>Each plane has a maximum price. Stay over it for two years and Congress will cut the number you can buy.</li>
     <li>You can save money for a plane on the drawing board.</li></ul></div></div>
     <p class="fact">The weights, speeds and prices are based on real American fighters of the 1950s. The light Lancer is very nearly an F-86A.</p>
-    <div class="acts"><button class="main big" data-new>Go to work</button></div></section></main>`;
+    <div class="acts"><button class="${stranger() ? 'main ' : ''}big" data-new="lyle">Let Mr. Lyle show you around</button><button class="${stranger() ? '' : 'main '}big" data-new="alone">Go to work</button></div></section></main>`;
 }
 /** The first decision: which Lancer. */
 export function choice(g: State): string {

@@ -70,7 +70,7 @@ export function ledger(g: State): string {
 function status(g: State): string {
   const o = M.outlook(g),
     gone = 10 - M.top(g);
-  return `<div class="status"><p><b class="yr">${g.year}</b> ${['Two crises, then the war', 'One more crisis, then the war', 'The next one is the war'][g.past]}</p><p title="Each slice is worth $${M.worthOf(g)}M a year">${pips(g.slices, 10, gone)} ${g.slices} slices of 10${gone ? `<span class="wide-only">, and ${gone} gone for good</span>` : ''}<span class="wide-only">, worth $${M.worthOf(g)}M a year each</span>${g.slices <= 2 ? ' <b class="alarm">At 0 you’re out</b>' : ''}</p><p class="phone-only">${M.odds(g)}% this year. Yours: <b class="${o.lo >= o.sent ? 'fine' : o.hi < o.sent ? 'alarm' : ''}">${span(o.lo, o.hi)} of ${o.sent}</b></p></div>`;
+  return `<div class="status"><p><b class="yr">${g.year}</b> ${['Two crises, then the war', 'One more crisis, then the war', 'The next one is the war'][g.past]}</p><p data-see="slices" title="Each slice is worth $${M.worthOf(g)}M a year">${pips(g.slices, 10, gone)} ${g.slices} slices of 10${gone ? `<span class="wide-only">, and ${gone} gone for good</span>` : ''}<span class="wide-only">, worth $${M.worthOf(g)}M a year each</span>${g.slices <= 2 ? ' <b class="alarm">At 0 you’re out</b>' : ''}</p><p class="phone-only">${M.odds(g)}% this year. Yours: <b class="${o.lo >= o.sent ? 'fine' : o.hi < o.sent ? 'alarm' : ''}">${span(o.lo, o.hi)} of ${o.sent}</b></p></div>`;
 }
 /** Always at the bottom of the screen: where things stand, and on to next year or whatever has to be decided first. */
 export function goBar(g: State): string {

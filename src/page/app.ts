@@ -17,6 +17,7 @@ import { goBar, injar, ledger, money } from './desk/buying.ts';
 import type { Act, State } from '../rules/types.ts';
 import * as M from '../rules/model.ts';
 import { lessons } from '../inquiry.ts';
+import { guide, invite } from './guide.ts';
 
 const app = document.getElementById('app')!;
 function go(a: Act): void {
@@ -171,7 +172,12 @@ function measure(): void {
   ] as const)
     document.documentElement.style.setProperty(name, `${document.querySelector<HTMLElement>(el)?.offsetHeight ?? 0}px`);
 }
+/** Draws the page, and then Mr. Lyle on top of it. */
 function render(): void {
+  paint();
+  guide();
+}
+function paint(): void {
   const g = ui.state;
   if (!g) {
     app.innerHTML = start();
@@ -204,6 +210,7 @@ app.addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLElement>('button');
   if (!b) return;
   if ('new' in b.dataset) {
+    if (b.dataset.new) invite(b.dataset.new === 'lyle');
     const q = new URLSearchParams(location.search).get('seed');
     ui.state = M.newGame(q ? Number(q) : Math.floor(Math.random() * 1e9));
     ui.begin = ui.state;
@@ -300,6 +307,7 @@ const point = (e: Event) => {
   peek(ui.state, key);
 };
 addEventListener('resize', measure);
+addEventListener('redraw', render);
 app.addEventListener('pointerover', point);
 app.addEventListener('focusin', point);
 const grab = (e: Event) => {

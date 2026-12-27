@@ -40,7 +40,7 @@ async function play(name, viewport, seed, stance) {
   };
   await page.goto(`${file}?seed=${seed}`);
   await look('start');
-  await page.click('[data-new]');
+  await page.click('[data-new=alone]');
   await look('choice');
   await page.click('[data-act*=choose]');
   for (let i = 0; i < 40 && !(await has('[data-copy]')); i++) {

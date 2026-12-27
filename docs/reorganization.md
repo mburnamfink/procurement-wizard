@@ -12,6 +12,7 @@
 | Budgets, slices, price limits, the cost of a clean sheet | `src/content/economy.ts` |
 | News stories, endings and fates | `src/content/words.ts` |
 | How a plane or a person is drawn | `src/page/art.ts` |
+| What the tutorial says | `src/page/lessons.ts` |
 | A tab on the desk | its file in `src/page/desk/` |
 
 ## The files
@@ -34,6 +35,8 @@ src/
     app.ts        puts the pages together, and listens for clicks
     parts.ts      buttons, percentages and numbers that several pages use
     start.ts, news.ts, ending.ts
+    lessons.ts    what Mr. Lyle teaches, when, and what he points at
+    guide.ts      how he's shown, and how he finds a button
     desk/         one file for each tab, plus buying, the forecast and the comparison of two planes
     art.ts, style.css
   inquiry.ts   replays the campaign to see what would have changed it

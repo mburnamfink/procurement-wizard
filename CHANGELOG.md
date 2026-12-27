@@ -8,6 +8,7 @@ Each version is a git tag, so an old one can always be played: `git checkout v0.
 
 Rules 32. Logs from v0.2 only replay on v0.2.
 
+- **Mr. Lyle will show you around.** He’s the contractor’s salesman, and he’s free. He explains each part of the game the first time it matters, in a real campaign, and points at the button. He’s always right about what to press. You can send him away, or ask him back from the visitors’ page.
 - **You're building an empire.** Congress's support is now slices of the defense budget. You start with six of the ten. They pay for everything, and how many you hold at the end is your score.
 - **Other services want your job.** Each wants one of the five kinds of war: the Navy’s supercarrier, Special Forces, the Army’s missiles, the Army’s helicopters and the ICBM. One turns up in the 1950s, and a different one in the 1960s if the war hasn’t come. Help one, and you lose a slice but never have to win that kind of fight again. Leave it alone, and nothing changes. Undercut it, and you get a slice and its money, but that fight comes with every crisis and with the war, and you have to win it too.
 - **A History tab.** The crises so far and what they’ve made of the war, how far engines, wings and gadgets have come since 1949, and everything that’s been invented.
