@@ -12,6 +12,7 @@
 | Budgets, slices, price limits, the cost of a clean sheet | `src/content/economy.ts` |
 | News stories, endings and fates | `src/content/words.ts` |
 | How a plane or a person is drawn | `src/page/art.ts` |
+| A line in a plane's history | `npm run jokes`, then edit `jokes.xlsx`, then `npm run jokes -- save`. Or edit `src/content/jokes.ts` |
 | What the tutorial says | `src/page/lessons.ts` |
 | A tab on the desk | its file in `src/page/desk/` |
 

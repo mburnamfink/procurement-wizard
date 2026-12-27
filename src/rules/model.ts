@@ -83,10 +83,11 @@ export {
 } from './war.ts';
 export { outrun, flying, there, duel, spread, fight, force } from './fight.ts';
 export { enough, rumors, prospects, hint, bars, wanted, outlook } from './forecast.ts';
-export { cleanCost, possible, fixes, depot, overhaul, refits, returned, waiting, refuse, act, friends, scrapCost } from './moves.ts';
+export { note, cleanCost, possible, fixes, depot, overhaul, refits, returned, waiting, refuse, act, friends, scrapCost } from './moves.ts';
 export { newGame, warEnds, mood } from './year.ts';
 export * from '../content/developments.ts';
 export * from '../content/economy.ts';
+export * from '../content/jokes.ts';
 export * from '../content/services.ts';
 export * from '../content/wars.ts';
 export * from '../content/words.ts';

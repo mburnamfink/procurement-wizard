@@ -169,11 +169,7 @@ export function submit(s: State): void {
   if (s.order || s.ahead) s.fleet = mustered(s);
   if (s.ahead) {
     s.next!.built += s.ahead;
-    note(
-      s,
-      s.next!,
-      `${s.ahead} were bought before the drawings were finished. The test pilots and the squadrons are now the same people.`,
-    );
+    note(s, s.next!, 'early', { n: s.ahead });
   }
   if (s.order) {
     if (p.sold !== shape(p)) {
@@ -181,7 +177,9 @@ export function submit(s: State): void {
       p.sold = shape(p);
     }
     if (!p.built)
-      note(s, p, `Entered service${p.faults.length ? `, with ${p.faults.length} known fault${p.faults.length > 1 ? 's' : ''}` : ''}.`);
+      note(s, p, p.faults.length ? 'entered:faults' : 'entered', {
+        faults: `${p.faults.length} known fault${p.faults.length > 1 ? 's' : ''}`,
+      });
     p.built += s.order;
   }
   s.trail.push({ year: s.year, name: p.name, weight: p.weight, price: price(p) });
@@ -251,21 +249,21 @@ export function submit(s: State): void {
         }
       });
       news.push(STORIES.held(last, c.place, scene, rep.shot, n, sooner));
-      note(s, p, `Held ${c.place}. The Rival took notes.`);
+      note(s, p, 'held', { place: c.place });
     } else if (present) {
       const seat = s.fleet.every((b) => some(b, (i) => i.crewsLive)),
         n = lose(0.45);
       slice(s, seat ? -1 : -2);
       s.extra = grown(s, 15);
       news.push(STORIES.beaten(c.place, scene, rep.shot, n, seat, s.extra, p.name));
-      note(s, p, `Beaten over ${c.place}. ${seat ? 'Most of the crews got out.' : 'Crews were lost.'}`);
+      note(s, p, seat ? 'beaten:seat' : 'beaten', { place: c.place });
     } else {
       toll(s, rep, 1);
       s.fleet = s.fleet.filter((b) => b.away);
       slice(s, -4);
       s.navy += 6;
       news.push(STORIES.absent(c.place, scene, s.fleet.length > 0));
-      note(s, p, `Wasn’t at ${c.place}. Others went, in older planes.`);
+      note(s, p, 'absent', { place: c.place });
     }
     Object.assign(s.fought.at(-1)!, { lost: rep.lost, shot: rep.shot });
     news.push(STORIES.vote(c.need, half, held, gone(s).includes(half)));
@@ -279,11 +277,7 @@ export function submit(s: State): void {
     if (trap) {
       slice(s, -1);
       news.push(STORIES.trap(trap.x.name, trap.x.duel, them, trap.x.lost, trap.b.year, worthOf(s)));
-      note(
-        s,
-        s.old.find((d) => d.name === trap.b.name) ?? s.plane,
-        `Sent to the front at ${c.place}, because there was nothing better to send.`,
-      );
+      note(s, s.old.find((d) => d.name === trap.b.name) ?? s.plane, 'trap', { place: c.place });
     }
     const sent = sentIn(s, s.year + 1),
       more = isWar(s) ? WAR[1] : CRISES[s.past]![1];
@@ -325,7 +319,7 @@ export function submit(s: State): void {
     slice(s, -3);
     s.owed = s.owed.filter((x) => x !== o);
     news.push(STORIES.letter(item(o.id).by, low(item(o.id).name), o.due - 3, worthOf(s)));
-    note(s, drawing(s), `Was still without ${low(item(o.id).name)}. The promise was found in writing, and was genuine.`);
+    note(s, drawing(s), 'broken', { thing: low(item(o.id).name) });
   }
   if (s.next && s.ready <= s.year) {
     const old = s.plane;
@@ -358,7 +352,7 @@ export function submit(s: State): void {
       cost = price(q);
     q.plan = PLANS[PLANS.indexOf(q.plan) + 1]!;
     news.push(STORIES.cut(q.name, cost, was, q.plan, q.built, price(q)));
-    note(s, q, `Congress cut the order from ${was} to ${q.plan}, because of the price. This raised the price.`);
+    note(s, q, 'cut', { was, now: q.plan });
   }
   if (s.slices <= 0) {
     s.news = news;
@@ -381,6 +375,6 @@ function ending(s: State, ratio: number): void {
   const w = warEnds(ratio),
     o = OUTCOMES[w]!,
     [you, youLine] = FATES[w]![mood(s.slices)]!;
-  note(s, s.plane, o.card);
+  note(s, s.plane, `end:${w}`);
   finish(s, o.name, o.line, you, youLine);
 }

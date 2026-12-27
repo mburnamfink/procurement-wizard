@@ -2,6 +2,7 @@
 import { ENGINES, type Gun, type Item, ITEMS, PEOPLE } from '../content/developments.ts';
 import { AGAIN, BUDGET, CLEAN, DEPOT, FIRST, NAMES, WEAR, YEARS } from '../content/economy.ts';
 import { POACHERS } from '../content/services.ts';
+import { JOKES } from '../content/jokes.ts';
 import { FIGHT } from '../content/wars.ts';
 import { canEarly, certain, labCost, left, most, mostEarly, mostSave, nextBreak, slice } from './money.ts';
 import {
@@ -46,7 +47,15 @@ export function possible(s: State, d: Design): Item[] {
       works(d, i),
   );
 }
-export const note = (s: State, d: Design, text: string) => s.card.push({ year: s.year, name: d.name, text });
+/** Writes a line in a plane's history. The seed picks which one comes first, and none comes twice until they've all been used. */
+export function note(s: State, d: { name: string }, key: string, words: Record<string, string | number> = {}): void {
+  const { lines } = JOKES[key]!,
+    told = s.card.filter((c) => c.key === key).length;
+  let h = s.seed;
+  for (const c of key) h = (h * 31 + c.charCodeAt(0)) % 1000003;
+  const text = lines[(h + told) % lines.length]!.replace(/\{(\w+)\}/g, (all, w: string) => String(words[w] ?? all));
+  s.card.push({ year: s.year, name: d.name, key, text });
+}
 export function fixes(s: State): Fix[] {
   const d = s.plane;
   return [
@@ -73,7 +82,7 @@ function fit(s: State, d: Design, id: string): void {
   d.gear += each(d, id);
   d.items.push(id);
   d.bill += (clean ? i.dev / 2 : i.dev) * dearer(d, id);
-  note(s, d, i.card);
+  note(s, d, `fit:${id}`);
   s.owed = s.owed.filter((o) => o.id !== id);
 }
 const closed = (s: State) => !s.next && s.plane.built >= s.plane.plan;
@@ -216,13 +225,7 @@ export function act(prev: State, a: Act): State {
     case 'choose':
       s.plane = lancer(a.heavy);
       s.phase = 'desk';
-      note(
-        s,
-        s.plane,
-        a.heavy
-          ? 'Designed as a large, sensible fighter, with room to grow. This was heard as an invitation.'
-          : 'Designed as a small, sensible fighter. It was finished on time, and nobody could account for it.',
-      );
+      note(s, s.plane, a.heavy ? 'choose:heavy' : 'choose:light');
       break;
     case 'answer': {
       const v = s.visitor!;
@@ -238,7 +241,7 @@ export function act(prev: State, a: Act): State {
         slice(s, 1);
       } else if (a.a === 'later') {
         s.owed.push({ id: v, due: s.year + 3 });
-        note(s, d, `${item(v).by} was promised ${low(item(v).name)}, in the next version. There’s always a next version.`);
+        note(s, d, 'promised', { by: item(v).by, thing: low(item(v).name) });
       } else slice(s, -1);
       break;
     }
@@ -249,11 +252,10 @@ export function act(prev: State, a: Act): State {
       if (a.a === 'assist') slice(s, -1);
       else if (a.a === 'sabotage') slice(s, 1);
       if (a.a !== 'let')
-        note(
-          s,
-          s.plane,
-          a.a === 'assist' ? `Excused from ${FIGHT[k]}, which went to ${p.name}.` : `Volunteered for ${FIGHT[k]}. It hadn’t been asked.`,
-        );
+        note(s, s.plane, a.a === 'assist' ? 'excused' : 'volunteered', {
+          fight: FIGHT[k],
+          who: p.name[0]!.toUpperCase() + p.name.slice(1),
+        });
       break;
     }
     case 'fix': {
@@ -265,19 +267,19 @@ export function act(prev: State, a: Act): State {
         d.thrust = Math.round((d.thrust * e.by) / 50) * 50;
         d.engines++;
         d.bill += e.dev;
-        note(s, d, e.card);
+        note(s, d, `engine:${d.engines - 1}`);
       } else if (k === 'stretch') {
         d.weight += 500;
         d.frame += 3000;
         d.fuel += 400;
         d.bill += 5;
-        note(s, d, 'Made longer, so that more could be put in it. More was put in it.');
+        note(s, d, 'stretch');
       } else if (k === 'corner') {
         const c = corner(s.corner);
         d.weight -= c.lb;
         d.gear -= c.each;
         d.faults.push(c.id);
-        note(s, d, c.card);
+        note(s, d, `corner:${c.id}`);
       } else if (k === 'fit') {
         fit(s, d, id);
       } else if (k === 'drop') {
@@ -286,20 +288,18 @@ export function act(prev: State, a: Act): State {
         d.gear -= each(d, id);
         d.bill += 1;
         slice(s, -1);
-        note(
-          s,
-          d,
-          `${item(id)
+        note(s, d, 'drop', {
+          Thing: item(id)
             .name.replace(/^An? /, 'The ')
-            .replace(/^The (.)/, (_, c: string) => `The ${c}`)} came out again. The brackets stayed in.`,
-        );
+            .replace(/^The (.)/, (_, c: string) => `The ${c}`),
+        });
       } else if (k === 'mend') {
         const c = corner(id);
         d.faults = d.faults.filter((x) => x !== id);
         d.weight += Math.round(c.lb * 1.3);
         d.gear += c.each;
         d.bill += 3;
-        note(s, d, `Fixed: “${c.fault}.” It cost more than doing it properly would have.`);
+        note(s, d, 'mend', { fault: c.fault });
       }
       break;
     }
@@ -313,21 +313,12 @@ export function act(prev: State, a: Act): State {
       // The Governor only has so many hangars. A newer plane sends the last kind away, and he helps push.
       const gone = s.guard.filter((x) => x.name !== b.name);
       s.guard = s.guard.filter((x) => x.name === b.name);
-      for (const x of gone)
-        s.card.push({
-          year: s.year,
-          name: x.name,
-          text: `The Guard gave up its last ${x.n} of the ${x.mark} model. The Governor had been offered something newer.`,
-        });
+      for (const x of gone) note(s, x, 'guard:out', { n: x.n, model: x.mark });
       if (g) {
         join(g, b);
         g.since = s.year;
       } else s.guard.push({ ...b, guard: true, since: s.year });
-      s.card.push({
-        year: s.year,
-        name: b.name,
-        text: `The ${b.mark} model went to the Guard. The Governor has had his picture taken with all ${b.n} of them.`,
-      });
+      note(s, b, 'guard', { n: b.n, model: b.mark });
       break;
     }
     case 'scrap': {
@@ -339,10 +330,9 @@ export function act(prev: State, a: Act): State {
       // Somebody who's been told no stops asking after the other versions too.
       for (const x of [...s.fleet, ...s.guard]) x.friends = x.friends.filter((id) => !cross.some((f) => f.id === id));
       s.fleet = s.fleet.filter((x) => titled(x) !== a.v);
-      s.card.push({
-        year: s.year,
-        name: b.name,
-        text: `The ${b.mark} model was scrapped. ${them.length ? `${them.length === 1 ? 'Somebody' : `${them.length} people`} came to the gate, ${them.length === 1 ? 'to ask about one part of it' : 'each about a different part'}.` : 'Nobody came.'}`,
+      note(s, b, them.length ? 'scrap:missed' : 'scrap', {
+        model: b.mark,
+        people: them.length === 1 ? 'Somebody' : `${them.length} people`,
       });
       break;
     }
@@ -356,8 +346,8 @@ export function act(prev: State, a: Act): State {
         name: NAMES[NAMES.indexOf(was.name) + 1] ?? 'Last',
       };
       s.ready = s.year + YEARS;
-      note(s, was, `Its engineers were moved to a new drawing, the ${s.next.name}. They took the kettle.`);
-      note(s, s.next, `Begun as a sensible replacement for the ${was.name}, which had also been sensible.`);
+      note(s, was, 'moved', { next: s.next.name });
+      note(s, s.next, 'begun', { last: was.name });
       for (const id of a.items) fit(s, s.next, id);
       s.next.asked = [...a.items];
       s.next.friends.push(...a.items.filter((id) => item(id).gift));
@@ -372,11 +362,7 @@ export function act(prev: State, a: Act): State {
         b.used = 0;
         b.away = true;
         s.told = s.told.filter((x) => x !== `worn ${b.name}`);
-        s.card.push({
-          year: s.year,
-          name: b.name,
-          text: `${r.n} of the ${b.mark} model were taken apart, cleaned and put back. There was a box of parts left over. Nobody has asked about the box.`,
-        });
+        note(s, b, 'overhaul', { n: r.n, model: b.mark });
         break;
       }
       const name = a.id === 'engine' ? 'a new engine' : low(item(a.id).name);
@@ -386,7 +372,7 @@ export function act(prev: State, a: Act): State {
       for (let i = s.fleet.length - 1; i >= 0; i--)
         if ((!a.v || titled(s.fleet[i]!) === a.v) && suits(s, s.fleet[i]!, a.id)) s.fleet[i] = refitted(s, s.fleet[i]!, a.id);
       s.owed = s.owed.filter((o) => o.id !== a.id);
-      note(s, s.plane, `${r.n} went back to the depot for ${name}. They came out heavier, with a plus sign.`);
+      note(s, s.plane, 'refit', { n: r.n, thing: name });
       break;
     }
     case 'early':

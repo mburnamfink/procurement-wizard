@@ -117,21 +117,18 @@ export const STORIES = {
 };
 
 /** How the war went, worst first. */
-export const OUTCOMES: { name: string; line: string; card: string }[] = [
+export const OUTCOMES: { name: string; line: string }[] = [
   {
     name: 'HUMILIATING DEFEAT',
     line: 'The brochures were found in excellent condition.',
-    card: 'Was there for the war, and so were the people in it.',
   },
   {
     name: 'COSTLY STALEMATE',
     line: 'The line on the map is where it was. It has been a very expensive line.',
-    card: 'Was there for the war. Nobody won it.',
   },
   {
     name: 'VICTORY',
     line: 'It was the right force at the right time. The time was picked by somebody else.',
-    card: 'Was there for the war, and won it.',
   },
 ];
 /** What becomes of you: the war first, then the size of your empire. */

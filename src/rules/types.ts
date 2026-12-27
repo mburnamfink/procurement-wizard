@@ -183,7 +183,7 @@ export interface State {
   jar: number;
   saved: number;
   news: News[];
-  card: { year: number; name: string; text: string }[];
+  card: { year: number; name: string; key: string; text: string }[];
   trail: { year: number; name: string; weight: number; price: number }[];
   report: Report | null;
   end: { country: string; line: string; you: string; youLine: string } | null;

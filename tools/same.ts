@@ -49,6 +49,9 @@ const shown = (M: Rules, s: State) => {
   };
 };
 
+/** The words in the history are free to change. When there's a line, and for which plane, isn't. */
+const wordless = (s: State) => ({ ...s, card: s.card.map((c) => [c.year, c.name]) });
+
 async function compare(before: string, first: number, count: number): Promise<number> {
   const old = await load(before),
     now = await load(process.cwd()),
@@ -80,7 +83,7 @@ async function compare(before: string, first: number, count: number): Promise<nu
       b = B.act(b, m);
       log.push(m);
       moves++;
-      same(`the state after ${JSON.stringify(m)}`, a, b);
+      same(`the state after ${JSON.stringify(m)}`, wordless(a), wordless(b));
     };
     while (a.phase !== 'end') {
       if (a.phase === 'choice') {

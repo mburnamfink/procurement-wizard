@@ -16,6 +16,7 @@
     "sim": "node tools/sim.ts",
     "same": "node tools/same.ts",
     "economy": "node tools/economy.ts",
+    "jokes": "node tools/jokes.ts",
     "e2e": "npm run build && node e2e/play.mjs && node e2e/lyle.mjs",
     "format": "prettier --write src tools tests e2e"
   },

@@ -21,6 +21,7 @@ Browser game about buying fighters for the Air Force from 1949, while everybody 
 - `src/rules/` is the rules, `src/page/` is the page with one file for each tab, and `src/inquiry.ts` is the report at the end. `docs/reorganization.md` says what's in each file.
 - Import the rules from `src/rules/model.ts` outside `src/rules/`. Raise `RULES` in `src/rules/types.ts` when a change breaks old logs.
 - `npm run format` before committing.
+- The lines in the planes' histories are in `src/content/jokes.ts`. `npm run jokes` puts them in `jokes.xlsx`, and `npm run jokes -- save` brings changes back. If `jokes.xlsx` has changes that haven't been saved, ask before replacing it.
 
 ## Architecture rules
 

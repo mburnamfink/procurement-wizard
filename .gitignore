@@ -7,3 +7,7 @@ captures/
 
 # Third-party books, kept locally
 docs/research/*.pdf
+
+# Made by npm run jokes
+jokes.xlsx
+.~lock.*

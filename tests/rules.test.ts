@@ -122,7 +122,7 @@ it('describes every development completely', () => {
   expect(new Set(ids).size).toBe(ids.length);
   for (const i of M.ITEMS) {
     if (i.needs) expect(ids).toContain(i.needs);
-    expect(i.good && i.card && i.by, i.id).toBeTruthy();
+    expect(i.good && i.by, i.id).toBeTruthy();
     if (!i.contest) expect(i.say && i.no && i.later, i.id).toBeTruthy();
     // The page adds the full stop.
     expect(`${i.good}${i.bad ?? ''}`, i.id).not.toMatch(/\.$/);

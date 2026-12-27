@@ -46,7 +46,7 @@ export function visitor(g: State): string {
   return `<section class="panel"><h2>A visitor</h2><div class="visitor ${a ? 'done' : ''}"><div class="face">${pixelPortrait(v.who, !!a)}</div><div><h3>${v.by}</h3><p class="say">${md(v.say)}</p>
     ${
       a
-        ? `<p class="reply">${md(a === 'fit' ? v.card : a === 'later' ? v.later : v.no)}</p>${undoBtn('answer')}`
+        ? `<p class="reply">${md(a === 'fit' ? (g.card.filter((c) => c.key === `fit:${v.id}`).at(-1)?.text ?? 'It’s there already. They go to look at it anyway.') : a === 'later' ? v.later : v.no)}</p>${undoBtn('answer')}`
         : `<p><b>Wants: ${v.name[0]!.toLowerCase() === '2' ? v.name : v.name.replace(/^[A-Z](?=[a-z ])/, (c) => c.toLowerCase())} on the ${d.name}.</b> ${about(v.id)}.${useful(g, v.id)}</p><div class="rowbtns">
       ${M.aboard(d, v.id) ? btn({ t: 'answer', a: 'fit' }, `<span>Tell them ${d.items.includes(v.id) ? 'it’s already aboard' : 'it already has something better'}</span><span class="fact good">Costs nothing. +${slices(v.likes ?? 1)}</span>`) : feature(g, { t: 'answer', a: 'fit' }, 'Fit it', '')}
       ${M.aboard(d, v.id) ? '' : btn({ t: 'answer', a: 'later' }, `<span>“It’ll be in the next version”</span><span class="fact">A study: <b class="bad">$${M.studies(g, 1) - M.studies(g)}M a year</b>, from now until it’s aboard. If it isn’t by ${g.year + 3}: −3 slices, or ${less(g, 3)}</span>`)}
