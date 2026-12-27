@@ -10,8 +10,12 @@ function poacher(g: State): string {
     p = M.POACHERS[k]!,
     a = g.stance[k],
     war = M.isWar(g),
-    due = M.crisis(a ? { ...g, stance: { ...g.stance, [k]: undefined } } : g).maybe.includes(k),
-    fight = M.FIGHT[k];
+    open = a ? { ...g, stance: { ...g.stance, [k]: undefined } } : g,
+    coming = M.maybe(open),
+    due = coming.includes(k),
+    // What would come if they took it, when it was the only thing coming.
+    swap = M.maybe({ ...open, stance: { ...open.stance, [k]: 'assist' } })[0]!,
+    fight = `a ${M.NOUN[k]}`;
   const row = (how: M.Stance, name: string, what: string) => {
     const x = M.act(g, { t: 'poach', a: how }),
       o = M.outlook(x),
@@ -27,10 +31,10 @@ function poacher(g: State): string {
       'feature',
     );
   };
-  const never = `<b>You’ll never have to win ${fight} again</b>, and that slice is gone for good.${due ? (war ? ` Half of the war disappears, and half of the planes in it go to the other half.` : ' So the next one will be the other kind.') : ' It isn’t what’s coming next.'}`;
-  const always = `You get a slice and their money. In return, <b>${fight} ${due ? (war ? 'gets a quarter bigger' : 'is a quarter bigger if it comes, and comes anyway if it doesn’t') : 'comes with every crisis, and with the war'}</b>. Lose it, and you’ve lost.`;
+  const never = `<b>You’ll never have to win ${fight} again</b>, and that slice is gone for good.${!due ? ' It isn’t what’s coming next.' : coming.length === 1 ? ` It was all that was coming, so ${war ? 'the war' : 'the next one'} will be fought ${M.NEED[swap].where} instead.` : war ? ' Half of the war disappears, and half of the planes in it go to the other half.' : ' So the next one will be the other kind.'}`;
+  const always = `You get a slice and their money. In return, <b>${fight} ${due ? (war ? 'is still coming, and gets bigger' : coming.length === 1 ? 'is still coming, and gets a quarter bigger. After that, one comes with everything' : 'is a quarter bigger if it comes, and comes anyway if it doesn’t') : 'comes with every crisis, and with the war'}</b>. Lose it, and you’ve lost.`;
   return `<section class="panel"><h2>${p.offer}</h2><div class="visitor ${a ? 'done' : ''}"><div class="face">${pixelPortrait(p.who, !!a)}</div><div><h3>${p.by}</h3><p class="say">${md(p.say)}</p>
-    ${a ? `<p class="reply">${p[a]}</p>${undoBtn('poach')}` : `<div class="rowbtns">${row('assist', `Help them: the small wars are theirs`, never)}${row('let', 'Leave them alone', 'Nothing changes. They do what they do, and so do you.')}${row('sabotage', `Undercut them: “${p.boast}”`, always)}</div>`}</div></div></section>`;
+    ${a ? `<p class="reply">${p[a]}</p>${undoBtn('poach')}` : `<div class="rowbtns">${row('assist', `Help them: ${p.gives}`, never)}${row('let', 'Leave them alone', 'Nothing changes. They do what they do, and so do you.')}${row('sabotage', `Undercut them: “${p.boast}”`, always)}</div>`}</div></div></section>`;
 }
 export function visitor(g: State): string {
   if (g.poacher) return poacher(g);

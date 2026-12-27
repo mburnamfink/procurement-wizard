@@ -16,7 +16,9 @@ A **Poacher** is another service's program that wants one of the player's five k
 
 There are no dice after the answer, and the page shows what each one does first. Losing the extra fight loses the crisis or the war. There's no other penalty.
 
-Special Forces, who want the small wars, are built. The other four proposed are a Navy carrier (the Long Way), Army city missiles (Bomber Interception), Army helicopters (the Crowded Front) and the ICBM (the Dogfight).
+All five are built: Special Forces (Small Wars), a Navy supercarrier (the Long Way), Army city missiles (Bomber Interception), Army helicopters (the Crowded Front) and the ICBM (the Dogfight). Three turn up in each campaign, never two in one year.
+
+If everything that might have come next has been given away, the Rival brings a kind the player still has. The page says which before the player answers.
 
 ## Two numbers that differ from the first proposal
 
@@ -36,4 +38,4 @@ With simple bots over 240 campaigns:
 
 - Sabotage asks for a more varied fleet, but the player always knows what's coming.
 - Assisting is strongest when that fight is half of the war, which the player can only partly know.
-- Five Poachers could leave little of the war to fight, or five fights at once. There should be two or three in a campaign.
+- Five Poachers could leave little of the war to fight, or five fights at once. So only three turn up in a campaign. The numbers above were measured with Special Forces alone, and three haven't been simulated.

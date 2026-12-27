@@ -43,7 +43,8 @@ export function hint(needs: Need[]): string {
     fine = needs.filter((n) => n !== 'front' && n !== 'small');
   if (!fine.length) return 'It’s all about numbers, so it wants a lot of cheap planes. Nobody will ask how fast they were.';
   if (!crowd.length) return 'None of it is about numbers. A few good planes will do more than a crowd of old ones.';
-  return `You’ll want a lot of cheap planes for ${FIGHT[crowd[0]!]}, and good ones for ${FIGHT[fine[0]!]}.`;
+  const all = (ks: Need[]) => ks.map((k) => FIGHT[k]).join(' and ');
+  return `You’ll want a lot of cheap planes for ${all(crowd)}, and good ones for ${all(fine)}.`;
 }
 /** How each kind of fight would go this year: what's there already, the least and most with this year's order, and what's needed. `join` is how it goes with the one before: or else, or as well. */
 export function bars(s: State): { kind: Need; have: number; lo: number; hi: number; need: number; join: 'or' | 'and' }[] {

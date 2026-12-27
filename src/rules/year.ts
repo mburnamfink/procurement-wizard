@@ -1,7 +1,7 @@
 /** The start of a campaign, the end of each year, and how it all ends. */
 import { BREAKS, CORNERS, SPREAD } from '../content/developments.ts';
 import { FIRST, PLANS, SLICES } from '../content/economy.ts';
-import { POACHERS } from '../content/services.ts';
+import { CALLERS, POACHERS } from '../content/services.ts';
 import { CRISES, HALF, ODDS, PLACES, RIVALS, TRAP, WAR } from '../content/wars.ts';
 import { FATES, OUTCOMES, REMOVED, STORIES } from '../content/words.ts';
 import { fight, mustered, toll } from './fight.ts';
@@ -22,10 +22,17 @@ function rng(seed: number) {
   };
 }
 const take = <T>(r: () => number, xs: T[]) => xs.splice(Math.floor(r() * xs.length), 1)[0]!;
-/** When each Poacher turns up. It has its own dice, so that adding one doesn't change the rest of the campaign. */
+/** Which Poachers turn up, and when, earliest first. They have their own dice, so that they don't change the rest of the campaign. */
 function poachers(seed: number): State['offers'] {
   const r = rng(seed * 97 + 13);
-  return (Object.keys(POACHERS) as Need[]).map((kind) => ({ kind, year: POACHERS[kind]!.from + Math.floor(r() * SPREAD) }));
+  const pool = Object.keys(POACHERS) as Need[],
+    picked = Array.from({ length: CALLERS }, () => take(r, pool));
+  const offers = picked.map((kind) => ({ kind, year: POACHERS[kind].from + Math.floor(r() * SPREAD) })).sort((a, b) => a.year - b.year);
+  // Never two in one year: the second waits.
+  offers.forEach((o, i) => {
+    if (i) o.year = Math.max(o.year, offers[i - 1]!.year + 1);
+  });
+  return offers;
 }
 export function newGame(seed: number): State {
   const r = rng(seed),

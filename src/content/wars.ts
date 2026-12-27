@@ -18,6 +18,14 @@ export const FIGHT: Record<Need, string> = {
   front: 'the crowded front',
   small: 'the small war',
 };
+/** Each one as a thing, after "a" or "the". */
+export const NOUN: Record<Need, string> = {
+  pole: 'bomber interception',
+  dogfight: 'dogfight',
+  long: 'long-distance fight',
+  front: 'crowded front',
+  small: 'small war',
+};
 
 /** The chance of a crisis in each quiet year, in 100. It starts again after each one. */
 export const ODDS = [10, 25, 45, 70, 100];

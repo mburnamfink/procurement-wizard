@@ -315,6 +315,35 @@ const LOOK: Record<Who, Look> = {
     mustache: true,
     medals: true,
   },
+  stroud: {
+    skin: ['#f3c7a0', '#dfa27c'],
+    hair: '#8a5a3a',
+    coat: '#6f7a45',
+    trim: GOLD,
+    wall: '#f3d9a4',
+    style: 'cap',
+    cap: '#5c6638',
+    medals: true,
+  },
+  moody: {
+    skin: ['#a06a4a', '#824f36'],
+    hair: '#6e6470',
+    coat: '#7d8a4e',
+    trim: GOLD,
+    wall: '#d9c7b0',
+    style: 'crop',
+    mustache: true,
+    medals: true,
+  },
+  lindqvist: {
+    skin: ['#f7d3b2', '#e0ab88'],
+    hair: '#d8b45a',
+    coat: '#f4f1ea',
+    trim: '#4b6fb3',
+    wall: '#c9cdf2',
+    style: 'bun',
+    glasses: true,
+  },
 };
 /** A visitor: a very large head on a small, important body. They close their eyes once they've had their answer. */
 export function pixelPortrait(who: Who, answered: boolean): string {

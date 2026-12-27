@@ -146,17 +146,17 @@ for (const size of ['light', 'heavy', 'suits', 'yes'] as Size[]) {
   );
 }
 
-// The same player in the same campaigns, treating the Poacher three ways. A fourth helps if that fight has come or may be next, and undercuts it if not. Only campaigns where it turned up count.
+// The same player in the same campaigns, treating every Poacher the same of three ways. A fourth helps if that fight has come or may be next, and undercuts it if not. Only campaigns where one turned up count.
 const STANCES = ['assist', 'let', 'sabotage', 'judge'] as const,
   trio = Array.from({ length: N }, (_, i) => STANCES.map((a) => play(i + 1, 'suits', a).end)).filter(
     (x) => Object.keys(x[1]!.stance).length,
   );
 const won = (s: State) => s.end!.country === 'VICTORY',
-  half = (s: State) => s.crises[2]!.maybe.includes('small'),
+  half = (s: State) => s.crises[2]!.maybe.some((k) => s.stance[k]),
   some = (f: (x: State[]) => boolean) => trio.filter(f),
   mean = (xs: number[]) => (xs.reduce((t, x) => t + x, 0) / Math.max(1, xs.length)).toFixed(1);
 console.log(
-  `\nSpecial Forces turned up in ${trio.length} of ${N}, before the first crisis in ${some((x) => x[1]!.crises[0]!.year >= x[1]!.offers[0]!.year).length}. A small war was half of the war in ${some((x) => half(x[1]!)).length}.\n${''.padEnd(10)}wins   if half the war is small   if not   slices at the end   won with 7 or more   only this one won`,
+  `\nAnother service turned up in ${trio.length} of ${N}, before the first crisis in ${some((x) => x[1]!.crises[0]!.year >= x[1]!.offers[0]!.year).length}. One of them wanted half of the war in ${some((x) => half(x[1]!)).length}.\n${''.padEnd(10)}wins   if one wanted half of it   if not   slices at the end   won with 7 or more   only this one won`,
 );
 STANCES.forEach((a, k) => {
   const w = (xs: State[][]) => pc(xs.filter((x) => won(x[k]!)).length, xs.length);

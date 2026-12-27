@@ -10,6 +10,18 @@ The balance numbers behind each change, newest first. The game began as a protot
 
 **Art:** two older drawings of the plane were deleted after v0.2, and are in git.
 
+**Twenty-seventh version (rules 27):** the other four Poachers. Three of the five turn up in each campaign, so Special Forces no longer always do. **Not simulated or tested yet**, at the owner's request. The size of a claimed fight (a quarter) and the grant (20% of Congress's budget) were set with Special Forces alone, and add up when more than one is undercut.
+
+| Fight | Poacher | Turns up from |
+|---|---|---|
+| The Long Way | The Navy's supercarrier | 1950 |
+| Small War | Special Forces | 1952 |
+| Bomber Interception | The Army's missiles | 1953 |
+| Crowded Front | The Army's helicopters | 1954 |
+| Dogfight | The ICBM | 1955 |
+
+Each comes in that year or one of the next two, or later if another service is already visiting.
+
 **Twenty-sixth version (rules 26):** four pieces of equipment for the late 1950s. What each does to a plane begun in 1957, against a Gatling gun for the weapons:
 
 | Equipment | Year | Good for | Cost |

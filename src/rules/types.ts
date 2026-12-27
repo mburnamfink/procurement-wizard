@@ -1,10 +1,22 @@
 /** What a campaign is made of, and everything a player can do to it. */
 
 /** Raise this when a change breaks old logs. */
-export const RULES = 26;
+export const RULES = 27;
 /** The kinds of war. Each is a real one: NORAD, Korea, Vietnam, the German war that never came, and Malaya or Algeria. */
 export type Need = 'pole' | 'dogfight' | 'long' | 'front' | 'small';
-export type Who = 'crandall' | 'thackeray' | 'oakes' | 'pruitt' | 'whitehouse' | 'okafor' | 'lyle' | 'admiral' | 'colonel';
+export type Who =
+  | 'crandall'
+  | 'thackeray'
+  | 'oakes'
+  | 'pruitt'
+  | 'whitehouse'
+  | 'okafor'
+  | 'lyle'
+  | 'admiral'
+  | 'colonel'
+  | 'stroud'
+  | 'moody'
+  | 'lindqvist';
 export interface Design {
   name: string;
   begun: number;

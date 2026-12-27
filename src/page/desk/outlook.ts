@@ -40,7 +40,7 @@ export function pins(g: State): string {
       lim = M.limit(d);
     return `<div class="pinrow ${d === g.next ? 'nxt' : 'now'}"><b>${d.name}${gone ? '' : ` ${M.mark(d)}`}</b>${tag ? ` <span>${tag}</span>` : ''}${asks(g, d, year)}${gone ? '<span class="pin">line closed</span>' : `<span class="pin ${p > lim ? 'short' : ''}">${usd(p)}${d.plan > M.PLANS.at(-1)! ? `, Congress’s limit ${usd(lim)}` : ''}</span>`}</div>`;
   };
-  return `<div class="pinrow"><b>${M.isWar(g) ? 'The war' : 'Next crisis'}</b> <span>${w.join(M.isWar(g) ? ' and ' : ' or ')}${extra.map((k) => `, and ${M.FIGHT[k]}`).join('')}</span><span class="pin ${o.lo >= o.sent ? 'ok' : o.hi < o.sent ? 'short' : ''}">yours worth ${span(o.lo, o.hi)} of ${o.sent} ${them(
+  return `<div class="pinrow"><b>${M.isWar(g) ? 'The war' : 'Next crisis'}</b> <span>${w.join(M.isWar(g) ? ' and ' : ' or ')}${extra.map((k) => `, and a ${M.NOUN[k]}`).join('')}</span><span class="pin ${o.lo >= o.sent ? 'ok' : o.hi < o.sent ? 'short' : ''}">yours worth ${span(o.lo, o.hi)} of ${o.sent} ${them(
     g,
   )
     .map((e) => `${e.name}s`)
@@ -93,7 +93,7 @@ export function outlook(g: State): string {
         ? 'Both at once, and you have to win both.'
         : 'Just the one fight, and a bigger one.'
     : extra
-      ? `${one} And the one you claimed, which you have to win too.`
+      ? `${one} And ${bs.filter((b) => b.join === 'and').length > 1 ? 'the ones' : 'the one'} you claimed, which you have to win too.`
       : one;
   return `<div class="coming ${cls}" id="outlook"><h3>If ${war ? 'the war' : 'a crisis'} comes this year <span class="fact">${M.odds(g)}% chance</span></h3><p class="verdict ${cls}">${verdict}</p>
     <p class="how">${how}</p>${bs.map((b, i) => `${i ? `<p class="join">${b.join}${!war && b.join === 'and' ? ' always' : ''}</p>` : ''}${bar(b)}`).join('')}

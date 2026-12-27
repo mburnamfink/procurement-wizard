@@ -1,6 +1,6 @@
 /** What the papers say each year, and how it ends. Every bad outcome has to name the decision that caused it. */
 import type { Need, News } from '../rules/types.ts';
-import { FIGHT, NEED } from './wars.ts';
+import { NEED, NOUN } from './wars.ts';
 
 const usd = (n: number) => `$${n.toLocaleString('en-US')}`,
   wheres = (ks: Need[]) => ks.map((k) => NEED[k].where);
@@ -14,7 +14,7 @@ export const STORIES = {
   /** How every crisis story starts. `lost` is the fights that went badly, if there was more than one. */
   scene: (place: string, theirs: string, fought: Need[], lost: Need[], claimed: Need[]): string => {
     const why = lost.length
-      ? ` You had to win ${fought.length > 2 ? 'all of it' : 'both'}, and lost ${lost.map((k) => FIGHT[k]).join(' and ')}.${lost.some((k) => claimed.includes(k)) ? ' You’d told Congress that the Air Force could handle that.' : ''}`
+      ? ` You had to win ${fought.length > 2 ? 'all of it' : 'both'}, and lost ${lost.map((k) => `the ${NOUN[k]}`).join(' and ')}.${lost.some((k) => claimed.includes(k)) ? ' You’d told Congress that the Air Force could handle that.' : ''}`
       : '';
     return `The Rival came to ${place} with ${theirs}, and it was fought ${wheres(fought).join(', and ')}.${why}`;
   },
@@ -44,7 +44,7 @@ export const STORIES = {
   }),
   crisisNext: (either: Need[], sent: number, more: number, claimed: Need[]): News => ({
     head: 'WHITLOCK HAS BEEN LISTENING',
-    body: `The next one will be fought **${wheres(either).join(' or ')}**, against **${sent}** of theirs if it comes this year, and ${more} or more for every year it doesn’t.${either.length > 1 ? ' Whitlock couldn’t hear which kind. Somebody was running a bath.' : ''}${claimed.map((k) => ` There’ll be ${FIGHT[k]} as well, because you said you’d handle it.`).join('')}`,
+    body: `The next one will be fought **${wheres(either).join(' or ')}**, against **${sent}** of theirs if it comes this year, and ${more} or more for every year it doesn’t.${either.length > 1 ? ' Whitlock couldn’t hear which kind. Somebody was running a bath.' : ''}${claimed.map((k) => ` There’ll be a ${NOUN[k]} as well, because you said you’d handle it.`).join('')}`,
   }),
   letter: (by: string, thing: string, promised: number, slice: number): News => ({
     head: `${by.toUpperCase()} HAS KEPT THE LETTER`,

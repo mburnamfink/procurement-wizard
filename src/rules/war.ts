@@ -4,6 +4,8 @@ import { CRISES, EXTRA, MOVE, ODDS, RIVALS, WAR } from '../content/wars.ts';
 import { some } from './plane.ts';
 import type { Need, Stance, State } from './types.ts';
 
+const ALL: Need[] = ['pole', 'dogfight', 'long', 'front', 'small'];
+
 // ---- Numbers
 
 export const odds = (s: State) => ODDS[Math.min(s.quiet, 4)]!;
@@ -16,9 +18,15 @@ export const gone = (s: State) => stood(s, 'assist'),
 const spared = (s: State) => isWar(s) && s.crises[2]!.maybe.some((n) => gone(s).includes(n));
 export const sentIn = (s: State, year: number) =>
   Math.round(basic(s, year) * ((spared(s) ? (1 + MOVE) / 2 : 1) + sworn(s).length * EXTRA * (isWar(s) ? 0.5 : 1)));
+/** If everything that might have come next has been given away, the Rival brings a kind that's still the player's. The seed decides which. */
+const instead = (s: State): Need => {
+  const i = (s.seed + s.past) % ALL.length;
+  return [...ALL.slice(i), ...ALL.slice(0, i)].find((n) => !gone(s).includes(n))!;
+};
 export const crisis = (s: State) => {
   const c = s.crises[s.past]!,
-    left = c.maybe.filter((n) => !gone(s).includes(n));
+    mine = c.maybe.filter((n) => !gone(s).includes(n)),
+    left = mine.length ? mine : [instead(s)];
   return { ...c, maybe: left, need: gone(s).includes(c.need) ? left[0]! : c.need, sent: sentIn(s, s.year) };
 };
 /** Everything that would have to be won at once, and how many the Rival sends to each. A crisis is one usual fight, and the war is two. */
