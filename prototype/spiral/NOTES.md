@@ -10,7 +10,17 @@ Throwaway. Run `npm run prototype`. Rules are in `model.ts`, the page is in `mai
 
 **Art:** the plane is drawn from above (`art-top.ts`). To go back to the side view, change `ART` in `main.ts` to `'side'`, or add `?art=side` to the address to compare.
 
-**Twenty-first version (rules 21):** radar and the range contest were poor choices, and the owner noticed. Averaged over planes of several years and kits:
+**Twenty-second version (rules 22):** heavy planes have a purpose. In rules 21 a plain heavy clean sheet was worth 12 to 56% less per dollar in four of the five wars, and a light one with tanks and racks matched it in the Long Way. Heavy planes now get 20% more thrust than light ones (was 10%), radar worth 1.6 times as much against bombers, 5,000 lb of racks (light ones get 2,500), and half the downtime from gadgets. Load now counts up to twice what's needed (was 1.3 times), so the Long Way is harder to make up for it. Wins over 240 campaigns (`npm run sim:spiral`):
+
+| Bot | Rules 21 | Rules 22 | Heavy planes drawn |
+|---|---|---|---|
+| Always light | 83% | 79% | 0% |
+| Always heavy | 52% | 63% | 100% |
+| Whichever suits | 84% | 80% | 14%, now 39% |
+
+In wars that include the Long Way, always heavy now beats always light, 87% to 77%. With bombers it's 79% to 83%, and with a dogfight 27% to 70%. These bots are new, so don't compare them with the figures below. The desk was also split into tabs. Not played yet.
+
+**Twenty-first version (rules 21, published as v0.1):** radar and the range contest were poor choices, and the owner noticed. Averaged over planes of several years and kits:
 
 | Option | Before | Now |
 |---|---|---|
