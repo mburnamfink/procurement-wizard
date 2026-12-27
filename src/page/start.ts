@@ -14,9 +14,9 @@ export function start(): string {
     <li>Only planes in the air can fight. Planes on the drawing board or in the depot don’t count.</li></ul></div>
     <div><h3>Plane Design</h3>
     <ul><li>Every pound costs you speed, climb and range.</li>
-    <li>Gadgets reduce reliability.</li>
+    <li>Gadgets reduce reliability. They get lighter, cheaper and more reliable every year, but a plane keeps the kind it was designed with.</li>
     <li>You get one engineering choice a year.</li>
-    <li>There will be breakthroughs in engines and aerodynamics. You can fund research to bring them sooner. You need a clean sheet design to use them.</li>
+    <li>There will be breakthroughs in engines and aerodynamics. You can fund research to bring them sooner, or to improve gadgets. You need a clean sheet design to use them.</li>
     <li>You can retire old planes, or send them to the National Guard. The Guard costs half as much to run, and only fights in the war.</li></ul></div>
     <div><h3>Politics</h3>
     <ul><li>You start with six of the ten slices of the defense budget. Lose them all and you’re out. How many you have at the end is your score.</li>

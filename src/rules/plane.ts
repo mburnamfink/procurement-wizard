@@ -1,5 +1,5 @@
 /** One design: what it weighs, how it flies, what it costs, and what's fitted to it. */
-import { CORNERS, CREEP, ENGINES, type Gun, type Item, ITEMS, JUMP, LEVELS, PLAIN_GUN } from '../content/developments.ts';
+import { CORNERS, CREEP, ENGINES, GADGETS, type Gun, type Item, ITEMS, JUMP, LEVELS, PLAIN_GUN } from '../content/developments.ts';
 import { FAULT, FIRST, HEAVY, OVER, PLANS } from '../content/economy.ts';
 import type { Batch, Design, Need, State, Stats } from './types.ts';
 
@@ -21,7 +21,15 @@ export const at = (xs: number[], tech: number) => {
 export const techAt = (breaks: number[], year: number) => CREEP * (year - FIRST) + JUMP * breaks.filter((y) => y <= year).length;
 /** What a gadget adds to the price. The same gadget costs far more on a later, faster plane. */
 export const dearer = (d: Design, id: string) => Math.max(1, at(LEVELS.pound, d.tech) / at(LEVELS.pound, item(id).from - FIRST)) ** 0.75;
-export const each = (d: Design, id: string) => Math.round((item(id).each * dearer(d, id)) / 1000) * 1000;
+/** What's left of a gadget's weight, price and time in the hangar, on this design. What wins a contest is part of the airframe, so it stays the same. */
+export const shrunk = (d: { gadgetry: number }, id: string) => (item(id).contest ? 1 : (1 - GADGETS.step) ** d.gadgetry);
+export const each = (d: Design, id: string) => Math.round((item(id).each * dearer(d, id) * shrunk(d, id)) / 1000) * 1000;
+/** What a gadget weighs on this design. */
+export const pounds = (d: Design, id: string) => (item(id).lb > 0 ? Math.round((item(id).lb * shrunk(d, id)) / 10) * 10 : item(id).lb);
+/** How far gadgets have come: a year for every year, and more for research. */
+export const gadgetryAt = (s: State) => s.year - FIRST + GADGETS.push * s.funded.gadgets;
+/** The year a gadget is invented in this campaign. */
+export const since = (s: State, id: string) => s.moved[id] ?? item(id).from;
 /** Only one main weapon fits. */
 const gunItem = (d: Fitted) => {
   const id = d.items.find((i) => item(i).gun);
@@ -60,7 +68,7 @@ export function downtime(d: Design): [string, number][] {
     ['being overloaded', Math.round(Math.max(0, d.weight / d.frame - 1) * 40)],
     ...d.items.map((i): [string, number] => [
       item(i).name.toLowerCase().replace(/^an? /, ''),
-      Math.round(item(i).hangar * (d.long ? HEAVY.hangar : 1) * times(d, (x) => x.gadgets)),
+      Math.round(item(i).hangar * shrunk(d, i) * (d.long ? HEAVY.hangar : 1) * times(d, (x) => x.gadgets)),
     ]),
     ...d.faults.map((f): [string, number] => [`“${corner(f).fault.toLowerCase()}”`, FAULT]),
   ];
@@ -119,6 +127,7 @@ export const blank = (begun: number, long: boolean, tech = 0): Design => {
     name: '',
     begun,
     tech,
+    gadgetry: 0,
     long,
     retool: 0,
     marks: 0,
@@ -140,11 +149,11 @@ export const blank = (begun: number, long: boolean, tech = 0): Design => {
 };
 /** What Congress thinks a plane of that year and size should cost: a plain one with that year's best gun and a gunsight, once there are any. */
 export function expected(d: Design): number {
-  const e = blank(d.begun, d.long, d.tech);
+  const e = { ...blank(d.begun, d.long, d.tech), gadgetry: d.gadgetry };
   for (const id of [bestGun(d.begun) ?? '', ...ITEMS.filter((i) => i.expected && i.from <= d.begun).map((i) => i.id)])
     if (id) {
       e.items.push(id);
-      e.weight += item(id).lb;
+      e.weight += pounds(e, id);
       e.gear += each(e, id);
     }
   return price(e);

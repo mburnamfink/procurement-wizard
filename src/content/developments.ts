@@ -11,6 +11,11 @@ export const LEVELS = {
 };
 /** Technology creeps up this much every year, and jumps this much with each breakthrough. */
 export const CREEP = 0.35, JUMP = 1.73;
+/** Gadgets get better every year, with no breakthroughs. Each year since 1949 takes `step` off their weight, price and time in the hangar, and a year of research counts as `push` more years.
+ *  A design keeps the gadgets of the year it was begun. A year of research also brings the next gadget `sooner` years closer. */
+export const GADGETS = { step: 0.04, push: 2, sooner: 1 };
+/** Who does each kind of research. */
+export const PEOPLE: Record<Lab, string> = { engines: 'engine', wings: 'wing', gadgets: 'gadget' };
 /** How many different years each breakthrough, and each other service, might turn up in. */
 export const SPREAD = 3;
 
@@ -47,9 +52,9 @@ export const ENGINES = [
 export interface Gun { name: string; /** Against fighters, then against bombers, where 1 is the Rival's own cannon. */ kills: [number, number]; /** A higher one is a better gun. */ rank: number; /** For bombers. No ordinary gun replaces it, and aiming doesn't help. */ special?: boolean }
 export interface Item {
   id: string; name: string;
-  /** The year it's invented. */
+  /** The year it's invented, unless research hurries it. */
   from: number;
-  /** Weight in pounds, price on each plane in dollars, and design bill in $M. */
+  /** Weight in pounds, price on each plane in dollars, and design bill in $M. These and `hangar` are for 1949: see GADGETS. */
   lb: number; each: number; dev: number;
   /** How many planes in 100 it keeps on the ground. */
   hangar: number;

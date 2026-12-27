@@ -10,6 +10,8 @@ The balance numbers behind each change, newest first. The game began as a protot
 
 **Art:** two older drawings of the plane were deleted after v0.2, and are in git.
 
+**Twenty-eighth version (rules 28):** gadgets are a third kind of technology, beside engines and wings. Each year since 1949 takes 4% off a gadget's weight, price and time in the hangar, and a year of gadget research counts as two more. A design keeps the gadgets of the year it was begun. Research also brings the next gadget a year closer. **Not simulated or tested yet**, at the owner's request. These are first guesses, and they make equipped planes from the late 1950s about a quarter to a third better off for weight, price and repairs of equipment.
+
 **Twenty-seventh version (rules 27):** the other four Poachers. One turns up in each decade, and never the same one twice, so Special Forces no longer always do. **Not simulated or tested yet**, at the owner's request. The size of a claimed fight (a quarter) and the grant (20% of Congress's budget) were set with Special Forces alone.
 
 | Fight | Poacher | Turns up from |

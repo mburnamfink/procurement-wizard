@@ -146,7 +146,7 @@ function nextLine(g: State): string {
   const say = g.next
     ? `The <b>${g.next.name}</b> is being drawn, and will be ready in <b>${g.ready}</b>.`
     : `${closed ? `<b class="bad">The ${g.plane.name} line has closed, and nothing is being drawn.</b>` : 'Nothing is being drawn.'} Started now, a new plane would be ready in <b>${g.year + M.YEARS}</b>.`;
-  return `<section class="panel nextline ${closed && !g.next ? 'alarmed' : ''}"><p>${say}${g.lab ? ` The ${g.lab === 'engines' ? 'engine' : 'wing'} people have been paid.` : ''}${r.map((x) => ` <em>${x.rumor}</em> Something’s coming in <b>${x.sure ? g.year + 1 : `${g.year + 1} or ${g.year + 2}`}</b>.`).join('')}</p><button data-tab="next" data-top>${g.next ? `See the ${g.next.name}` : 'The next plane'}</button></section>`;
+  return `<section class="panel nextline ${closed && !g.next ? 'alarmed' : ''}"><p>${say}${g.lab ? ` The ${M.PEOPLE[g.lab]} people have been paid.` : ''}${r.map((x) => ` <em>${x.rumor}</em> Something’s coming in <b>${x.sure ? g.year + 1 : `${g.year + 1} or ${g.year + 2}`}</b>.`).join('')}</p><button data-tab="next" data-top>${g.next ? `See the ${g.next.name}` : 'The next plane'}</button></section>`;
 }
 /** What's in the chosen tab. A phone hides this while the buying tab is open. */
 function body(g: State, now: number): string {

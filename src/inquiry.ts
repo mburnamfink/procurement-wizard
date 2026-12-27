@@ -111,6 +111,11 @@ function changes(seed: number, plan: Plan): Change[] {
   };
   /** What a year of research brought. */
   const found = (s: State, after: State): string => {
+    if (s.lab === 'gadgets') {
+      const id = Object.keys(after.moved).find((x) => after.moved[x] !== s.moved[x]),
+        user = designs.find((d) => d.begun > s.year);
+      return `It cost ${usd(s.labBill)}. ${id ? `It brought ${M.low(M.item(id).name)} forward to ${after.moved[id]}. ` : ''}${user ? `The first plane to get the better gadgets was the ${user.name}, started in ${user.begun}.` : 'No plane was started after it, so nothing got the better gadgets.'}`;
+    }
     const k = s.breaks.findIndex((y, j) => after.breaks[j]! < y),
       bill = `It cost ${usd(s.labBill)}.`;
     if (k < 0) return `${bill} It did nothing, because the breakthrough was coming the next year anyway.`;
@@ -234,7 +239,7 @@ function changes(seed: number, plan: Plan): Change[] {
           ys[i]!.acts = ys[i]!.acts.map((a) => (a.t === 'clean' ? { ...a, long: !a.long } : a));
         });
         for (const { id } of M.ITEMS.filter((x) => x.inquiry))
-          if (!begun.items.includes(id) && M.item(id).from <= s.year)
+          if (!begun.items.includes(id) && M.since(s, id) <= s.year)
             alter(`you’d designed ${M.low(M.item(id).name)} into the ${nm}`, (ys) => {
               ys[i]!.acts = ys[i]!.acts.map((a) => (a.t === 'clean' ? { ...a, items: [...a.items, id] } : a));
             });
@@ -371,7 +376,7 @@ function changes(seed: number, plan: Plan): Change[] {
         found(s, seen[i + 1] ?? end),
       );
     else
-      for (const lab of ['engines', 'wings'] as const)
+      for (const lab of ['engines', 'wings', 'gadgets'] as const)
         if (!M.refuse({ ...s, order: 0, ahead: 0 }, { t: 'research', lab }))
           alter(`you’d paid for research into ${lab} ${in_}`, (ys) => {
             ys[i]!.acts.push({ t: 'research', lab });

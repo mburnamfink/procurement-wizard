@@ -1,8 +1,8 @@
 /** Each year's budget: where it comes from, what's already spent, and what's left to spend. */
-import { BREAKS } from '../content/developments.ts';
+import { BREAKS, ITEMS } from '../content/developments.ts';
 import { BOOM, BUDGET, DRAW, EARLY, FIRST, JAR, LAB, STUDY } from '../content/economy.ts';
 import { GRANT, POACHERS } from '../content/services.ts';
-import { item, price } from './plane.ts';
+import { item, price, since } from './plane.ts';
 import type { Batch, Design, Lab, State } from './types.ts';
 import { gone, sworn } from './war.ts';
 
@@ -54,6 +54,9 @@ export const steady = (s: State, year: number) => {
 export const labs = (lab: Lab) => BREAKS.flatMap((b, i) => (b.lab === lab ? [i] : []));
 export const labCost = (s: State) => Math.round(congress(s) * LAB);
 export const nextBreak = (s: State, lab: Lab) => labs(lab).find((i) => s.breaks[i]! > s.year);
+/** The gadget that research would hurry. One that's coming next year anyway is left alone, so this money is never wasted. */
+export const nextGadget = (s: State): string | undefined =>
+  ITEMS.filter((i) => !i.contest && since(s, i.id) > s.year + 1).sort((a, b) => since(s, a.id) - since(s, b.id))[0]?.id;
 /** Whether people already know it's coming next year, so that money can't hurry it. */
 export const certain = (s: State, i: number) => s.year < s.breaks[i]! && s.year > Math.max(FIRST, s.heard[i]!);
 export const earlyPrice = (d: Design) => Math.round((price(d) * EARLY.cost) / 1000) * 1000;

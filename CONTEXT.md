@@ -102,8 +102,12 @@ _Avoid_: Support, budget share, approval
 Another service's program that wants to take over one of the kinds of war. There are five, one for each kind, and a different one turns up in each decade. The player can assist it, let it be or sabotage it. Only for code and docs: players see the program's own name.
 _Avoid_: Rival (that's the enemy), competitor
 
+**Gadget**:
+Anything fitted to a plane besides its engine and airframe. Gadgets get lighter, cheaper and more reliable every year, and a design keeps the kind it was begun with.
+_Avoid_: Electronics, avionics, subsystem
+
 **Research**:
-Money paid for one year to the engine or wing people, to bring their next Breakthrough a year closer.
+Money paid for one year to the engine, wing or gadget people. The first two bring their next Breakthrough a year closer. The third improves every Gadget, and brings the next new one a year closer.
 _Avoid_: Studies (which keep a promise alive), R&D
 
 **Jar**:

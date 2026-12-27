@@ -31,6 +31,7 @@ This page has spoilers.
 | Buying unfinished | 1.25 times the price |
 | Clean sheet | $8M a year for two years, and 2 slices |
 | Research | a third of Congress's budget for one year |
+| Gadgets' weight, price and time in the hangar | `× 0.96^(t + 2 × years of gadget research)`, for the year the plane was begun |
 | First crisis | `150 + 40 t` planes |
 | Second crisis | `260 + 60 (t − 1)` planes |
 | War | `820 + 50 (year − 1953)` planes, and never fewer than 820. Half go to each kind of war |
@@ -48,7 +49,7 @@ Engine thrust `E`, dollars a pound `P` and wing speed in mph, at each whole leve
 
 ## The average campaign
 
-Breakthroughs in 1951, 1954 and 1957, and 6 slices unless it says otherwise. Each breakthrough can be up to a year earlier or later. "Equipped" means the year's best gun, a gunsight, tooling, easy maintenance and the all-moving tail, designed in from the start.
+**From before rules 28**, when gadgets began to improve: run `npm run economy` for current numbers. Breakthroughs in 1951, 1954 and 1957, and 6 slices unless it says otherwise. Each breakthrough can be up to a year earlier or later. "Equipped" means the year's best gun, a gunsight, tooling, easy maintenance and the all-moving tail, designed in from the start.
 
 ### Prices of a plane begun that year
 

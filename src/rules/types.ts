@@ -1,7 +1,7 @@
 /** What a campaign is made of, and everything a player can do to it. */
 
 /** Raise this when a change breaks old logs. */
-export const RULES = 27;
+export const RULES = 28;
 /** The kinds of war. Each is a real one: NORAD, Korea, Vietnam, the German war that never came, and Malaya or Algeria. */
 export type Need = 'pole' | 'dogfight' | 'long' | 'front' | 'small';
 export type Who =
@@ -21,6 +21,8 @@ export interface Design {
   name: string;
   begun: number;
   tech: number;
+  /** How far gadgets had come when it was begun, in years since 1949. Research adds to it. */
+  gadgetry: number;
   long: boolean;
   retool: number;
   marks: number;
@@ -107,7 +109,7 @@ export interface Report {
   lost: number;
   shot: number;
 }
-export type Lab = 'engines' | 'wings';
+export type Lab = 'engines' | 'wings' | 'gadgets';
 /** Assisted, the fight is gone for good. Sabotaged, it comes every time. */
 export type Stance = 'assist' | 'let' | 'sabotage';
 export interface State {
@@ -126,6 +128,8 @@ export interface State {
   due: number[];
   funded: Record<Lab, number>;
   lab: Lab | null;
+  /** Gadgets that research has hurried, and the year each comes now. */
+  moved: Record<string, number>;
   labBill: number;
   /** Tenths of the defense budget the player holds: their income, and their score. */
   slices: number;

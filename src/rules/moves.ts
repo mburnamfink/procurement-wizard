@@ -1,5 +1,5 @@
 /** Everything a player can do. `refuse` says why not, and `act` does it to a copy. */
-import { ENGINES, type Gun, type Item, ITEMS } from '../content/developments.ts';
+import { ENGINES, type Gun, type Item, ITEMS, PEOPLE } from '../content/developments.ts';
 import { CLEAN, DEPOT, NAMES, YEARS } from '../content/economy.ts';
 import { POACHERS } from '../content/services.ts';
 import { FIGHT } from '../content/wars.ts';
@@ -20,6 +20,9 @@ import {
   some,
   stats,
   techAt,
+  gadgetryAt,
+  pounds,
+  since,
   titled,
   works,
 } from './plane.ts';
@@ -34,7 +37,7 @@ export function possible(s: State, d: Design): Item[] {
   return ITEMS.filter(
     (i) =>
       (!i.contest || s.owed.some((o) => o.id === i.id)) &&
-      i.from <= s.year &&
+      since(s, i.id) <= s.year &&
       !d.items.includes(i.id) &&
       (!i.gun || wanted(i.gun)) &&
       works(d, i),
@@ -59,11 +62,11 @@ function fit(s: State, d: Design, id: string): void {
   if (i.gun)
     for (const g of d.items.filter((x) => item(x).gun)) {
       d.items = d.items.filter((x) => x !== g);
-      d.weight -= item(g).lb;
+      d.weight -= pounds(d, g);
       d.gear -= each(d, g);
     }
   d.frame += i.room ?? 0;
-  d.weight += growth(d, i.lb, clean);
+  d.weight += growth(d, pounds(d, id), clean);
   d.gear += each(d, id);
   d.items.push(id);
   d.bill += (clean ? i.dev / 2 : i.dev) * dearer(d, id);
@@ -103,10 +106,10 @@ function refitted(s: State, b: Batch, id: string): Batch {
     if (i.gun)
       for (const g of d.items.filter((x) => item(x).gun)) {
         d.items = d.items.filter((x) => x !== g);
-        d.weight -= item(g).lb;
+        d.weight -= pounds(d, g);
         d.gear -= each(d, g);
       }
-    d.weight += growth(d, i.lb);
+    d.weight += growth(d, pounds(d, id));
     d.gear += each(d, id);
     d.items.push(id);
   }
@@ -167,9 +170,9 @@ export function refuse(s: State, a: Act): string | null {
         c = labCost(s);
       return s.lab
         ? 'Congress will only pay for one mystery a year'
-        : i === undefined
-          ? `The ${a.lab === 'engines' ? 'engine' : 'wing'} people have found everything they were looking for`
-          : certain(s, i)
+        : i === undefined && a.lab !== 'gadgets'
+          ? `The ${PEOPLE[a.lab]} people have found everything they were looking for`
+          : i !== undefined && certain(s, i)
             ? 'It’s coming next year, whatever you pay'
             : c > left(s)
               ? `It would cost $${c}M, and you have $${Math.floor(left(s))}M left`
@@ -266,7 +269,7 @@ export function act(prev: State, a: Act): State {
         fit(s, d, id);
       } else if (k === 'drop') {
         d.items = d.items.filter((x) => x !== id);
-        d.weight -= item(id).lb;
+        d.weight -= pounds(d, id);
         d.gear -= each(d, id);
         d.bill += 1;
         slice(s, -1);
@@ -334,7 +337,11 @@ export function act(prev: State, a: Act): State {
     case 'clean': {
       const was = s.plane;
       slice(s, -CLEAN);
-      s.next = { ...blank(s.year, a.long, techAt(s.breaks, s.year)), name: NAMES[NAMES.indexOf(was.name) + 1] ?? 'Last' };
+      s.next = {
+        ...blank(s.year, a.long, techAt(s.breaks, s.year)),
+        gadgetry: gadgetryAt(s),
+        name: NAMES[NAMES.indexOf(was.name) + 1] ?? 'Last',
+      };
       s.ready = s.year + YEARS;
       note(s, was, `Its engineers were moved to a new drawing, the ${s.next.name}. They took the kettle.`);
       note(s, s.next, `Begun as a sensible replacement for the ${was.name}, which had also been sensible.`);

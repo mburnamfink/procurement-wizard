@@ -68,6 +68,11 @@ export const STORIES = {
     head: b.head,
     body: `${b.body} ${planned ? `Your research brought it forward. Congress hadn’t planned to pay for planes this good until **${planned}**, and still doesn’t.` : `Congress has seen what the Rival might do with it, and found **$${more}M a year** more.`} A plain clean sheet begun now would do **${now.toLocaleString('en-US')} mph**. Last year’s would have done ${was.toLocaleString('en-US')}.${drawing ? ` The ${drawing} was drawn before this, and will be the last to know.` : ''}`,
   }),
+  hurried: (gadget: string, now: number, was: number): News => ({
+    head: 'THE GADGET PEOPLE ARE AHEAD OF THEMSELVES',
+    tone: 'good',
+    body: `**${gadget}** will be here in **${now}**, not ${was}. Everything else on the bench has got a little smaller too. Two things have been swept up by accident. A plane begun now would get the benefit. The ones you’ve got won’t.`,
+  }),
   heard: (what: string, since: number, more: number): News => ({
     head: `CONGRESS HAS HEARD ABOUT ${what.toUpperCase()}`,
     tone: 'good',

@@ -10,13 +10,13 @@ const BREAKS = [1951, 1954, 1957],
   YEARS = Array.from({ length: 13 }, (_, i) => M.FIRST + i);
 const at = (year: number, slices = 6): State => ({ ...M.newGame(1), year, breaks: BREAKS, due: BREAKS, arrive: ARRIVE, slices });
 function drawn(year: number, long: boolean, items: string[]): Design {
-  const d = year === M.FIRST ? M.lancer(long) : M.blank(year, long, M.techAt(BREAKS, year));
+  const d = { ...(year === M.FIRST ? M.lancer(long) : M.blank(year, long, M.techAt(BREAKS, year))), gadgetry: year - M.FIRST };
   for (const id of items.filter((i) => M.item(i).from <= year)) {
     const i = M.item(id);
-    d.weight += i.lb;
+    d.weight += M.pounds(d, id);
     d.gear += M.each(d, id);
     d.items.push(id);
-    d.bill += (i.dev / 2) * (i.each ? M.each(d, id) / i.each : 1);
+    d.bill += (i.dev / 2) * M.dearer(d, id);
   }
   return d;
 }

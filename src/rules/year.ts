@@ -1,14 +1,14 @@
 /** The start of a campaign, the end of each year, and how it all ends. */
-import { BREAKS, CORNERS, SPREAD } from '../content/developments.ts';
+import { BREAKS, CORNERS, GADGETS, SPREAD } from '../content/developments.ts';
 import { FIRST, PLANS, SLICES } from '../content/economy.ts';
 import { DECADES, POACHERS } from '../content/services.ts';
 import { CRISES, HALF, ODDS, PLACES, RIVALS, TRAP, WAR } from '../content/wars.ts';
 import { FATES, OUTCOMES, REMOVED, STORIES } from '../content/words.ts';
 import { fight, mustered, toll } from './fight.ts';
 import { hint } from './forecast.ts';
-import { congress, grown, jarred, left, nextBreak, slice, worthOf } from './money.ts';
+import { congress, grown, jarred, left, nextBreak, nextGadget, slice, worthOf } from './money.ts';
 import { note, possible } from './moves.ts';
-import { blank, CONTEST, drawing, item, lancer, limit, low, price, shape, some, stats, techAt, titled } from './plane.ts';
+import { blank, CONTEST, drawing, item, lancer, limit, low, price, shape, since, some, stats, techAt, titled } from './plane.ts';
 import type { Need, News, State } from './types.ts';
 import { crisis, isWar, kinds, listed, maybe, rival, sends, sentIn, sworn } from './war.ts';
 
@@ -69,7 +69,8 @@ export function newGame(seed: number): State {
     breaks,
     heard,
     due: [...breaks],
-    funded: { engines: 0, wings: 0 },
+    funded: { engines: 0, wings: 0, gadgets: 0 },
+    moved: {},
     lab: null,
     labBill: 0,
     save: 0,
@@ -113,7 +114,7 @@ function open(s: State): void {
   const contest =
     !CONTEST.some((c) => d.items.includes(c) || d.asked.includes(c)) &&
     r() < (kinds(s).some((n) => n === 'long' || n === 'pole') ? 0.35 : 0.15);
-  const guns = pool.filter((i) => i.gun && i.from >= s.year - 1);
+  const guns = pool.filter((i) => i.gun && since(s, i.id) >= s.year - 1);
   s.visitor = contest ? 'contest' : guns.length && r() < 0.5 ? take(r, guns).id : pool.length ? take(r, pool).id : null;
   // A Poacher takes that year's visit.
   s.poacher = s.offers.find((o) => o.year === s.year && !s.stance[o.kind])?.kind ?? null;
@@ -256,7 +257,15 @@ export function submit(s: State): void {
   } else s.quiet++;
   for (const b of [...s.fleet, ...s.guard]) delete b.away;
   if (!some(p, (i) => i.navyLeaves)) s.navy = Math.max(0, s.navy + (s.order || s.ahead || s.spent || s.lab ? -3 : 3));
-  if (s.lab) {
+  if (s.lab === 'gadgets') {
+    const id = nextGadget(s);
+    s.funded.gadgets++;
+    if (id) {
+      const was = since(s, id);
+      s.moved = { ...s.moved, [id]: Math.max(s.year + 1, was - GADGETS.sooner) };
+      news.push(STORIES.hurried(item(id).name, since(s, id), was));
+    }
+  } else if (s.lab) {
     // Both move together, so a rumor stays true. Nothing can come in a year that's already over.
     const i = nextBreak(s, s.lab)!;
     s.funded[s.lab]++;
