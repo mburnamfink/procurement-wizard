@@ -321,12 +321,6 @@ main.desk {
 .rowbtns .picked .bad {
   color: var(--paper);
 }
-label.pick {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  min-height: 34px;
-}
 input[type='checkbox'],
 input[type='radio'] {
   width: 20px;
@@ -412,9 +406,6 @@ summary {
     grid-template-columns: 64px minmax(0, 1fr);
   }
 }
-.picks {
-  display: grid;
-}
 .face svg + svg {
   margin-top: 6px;
 }
@@ -494,9 +485,6 @@ tr.why td {
   .choose .two {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-label.pick input {
-  flex: none;
 }
 #pins {
   flex-basis: 100%;
@@ -629,28 +617,7 @@ html {
   max-width: none;
   text-align: left;
 }
-.picks {
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 12px 26px;
-  align-items: start;
-}
-.pickrow {
-  display: grid;
-  grid-template-columns: 22px minmax(0, 1fr);
-  gap: 10px;
-  cursor: pointer;
-}
-.pickrow input {
-  margin: 2px 0 0;
-}
-.pickrow .cells {
-  max-width: none;
-  gap: 0 12px;
-}
 @media (max-width: 899px) {
-  .picks {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .cells {
     gap: 0 10px;
   }
@@ -658,9 +625,6 @@ html {
   .cell b {
     font-size: 12.5px;
   }
-}
-.weigh {
-  white-space: nowrap;
 }
 @media (max-width: 899px) {
   .visitor .cells,
@@ -1475,14 +1439,8 @@ header .year b {
   }
 }
 @media (min-width: 900px) {
-  .picks {
-    gap: 6px 22px;
-  }
   .clean .rumor {
     margin: 6px 0;
-  }
-  .clean .feature .what {
-    font-size: 14px;
   }
 }
 .pips .lost {
@@ -1601,4 +1559,253 @@ header .year b {
   .road {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+/* Two planes, nose to nose. Orange is on the left, and blue on the right. */
+:root {
+  --one: #6b6088;
+  --a: #e0561a;
+  --b: #257de0;
+}
+.seg {
+  display: inline-flex;
+}
+.seg button {
+  margin: 0 3px 0 0;
+  min-height: 34px;
+  padding: 3px 11px;
+}
+.seg button.on,
+.partlist button.on {
+  background: var(--night);
+  color: #fff;
+}
+.lineup {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(104px, 132px);
+  gap: 9px;
+  overflow-x: auto;
+  padding: 5px;
+}
+.thumb {
+  margin: 0;
+  padding: 3px 4px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.thumb b,
+.thumb .fact {
+  display: block;
+  white-space: nowrap;
+}
+.thumb .fact {
+  font-size: 12.5px;
+}
+.thumb .spider {
+  width: 60px;
+}
+.thumb.a {
+  background: #ffd9c4;
+}
+.thumb.b {
+  background: #b5d6fb;
+}
+/* The color it will turn: pressing one puts it on the blue side, and the blue one moves to the orange side. */
+@media (hover: hover) {
+  .thumb:hover:not(:disabled):not(.main) {
+    background: #d6e9ff;
+  }
+  .thumb.b:hover:not(:disabled):not(.main) {
+    background: #ffb68f;
+  }
+  .seg button.on:hover:not(:disabled):not(.main),
+  .partlist button.on:hover:not(:disabled):not(.main) {
+    background: #4356b8;
+  }
+}
+.spider {
+  display: block;
+  margin: 0 auto;
+  overflow: visible;
+}
+.spider.big {
+  width: 100%;
+  max-width: 350px;
+}
+.web {
+  fill: none;
+  stroke: #c3d3e0;
+}
+line.web.hot {
+  stroke: #d9a514;
+  stroke-width: 3;
+}
+.ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.shape {
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  fill-opacity: 0.18;
+}
+.shape.one {
+  stroke: var(--one);
+  fill: var(--one);
+}
+.shape.a {
+  stroke: var(--a);
+  fill: var(--a);
+}
+.shape.b {
+  stroke: var(--b);
+  fill: var(--b);
+}
+.shape.ghost {
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+  fill: none;
+}
+.dot {
+  stroke: #fff;
+  stroke-width: 2;
+}
+.dot.a {
+  fill: var(--a);
+}
+.dot.b {
+  fill: var(--b);
+}
+.spider text {
+  font: inherit;
+  font-size: 14px;
+  fill: var(--ink);
+}
+.spider text.hot {
+  font-weight: 700;
+}
+.mark {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 6px;
+  background: var(--b);
+}
+.mark.a {
+  background: var(--a);
+  border-radius: 50%;
+}
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+.corner h3 {
+  margin: 0 0 3px;
+  text-align: center;
+}
+.corner .bloat {
+  padding: 3px;
+}
+.corner .bloat svg {
+  display: block;
+  width: auto;
+  height: 92px;
+  margin: 0 auto;
+}
+/* Planes are drawn nose left, so the one on the left turns round. */
+.corner.a .bloat svg {
+  transform: scaleX(-1);
+}
+.corner dl {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.corner dl > div {
+  display: grid;
+  grid-template-columns: 5.3em minmax(0, 1fr) 3em;
+  padding: 0 5px;
+}
+.corner dd {
+  margin: 0;
+  white-space: nowrap;
+}
+.corner .by {
+  text-align: right;
+}
+.corner .ahead dd:not(.by) {
+  font-weight: 700;
+}
+.corner .moved {
+  background: #fff3b8;
+}
+.corner dt.hot {
+  background: var(--gold);
+  justify-self: start;
+  padding: 0 3px;
+}
+.partlist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 8px 4px 4px;
+}
+.partlist button {
+  margin: 0;
+  min-height: 32px;
+  padding: 3px 9px;
+  font-size: 14.5px;
+}
+.partlist .helps {
+  border-left: 6px solid var(--gold);
+}
+.whatif {
+  /* It stays in sight, just above the bar, while the list scrolls. */
+  position: sticky;
+  bottom: 82px;
+  z-index: 2;
+  min-height: 3.6em;
+  margin: 8px 0;
+  padding: 5px 10px;
+  font-size: 14.5px;
+  line-height: 1.35;
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--ink);
+}
+@media (max-width: 899px) {
+  .stage {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 8px;
+    align-items: start;
+  }
+  .stage .mid {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .corner .bloat svg {
+    height: 60px;
+  }
+  .corner dl {
+    font-size: 12px;
+  }
+  .corner dl > div {
+    grid-template-columns: 4.9em minmax(0, 1fr) auto;
+    padding: 0 2px;
+  }
+  .spider.big {
+    max-width: 280px;
+  }
+  .whatif {
+    bottom: 66px;
+    font-size: 13.5px;
+    min-height: 5.4em;
+  }
+}
+.ringsays {
+  margin: 2px 0;
 }

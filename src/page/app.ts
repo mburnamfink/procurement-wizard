@@ -10,6 +10,7 @@ import { research } from './desk/research.ts';
 import { workshop } from './desk/plane.ts';
 import { outlook, pins, wanted } from './desk/outlook.ts';
 import { clean } from './desk/next.ts';
+import { choose, face, peek } from './desk/versus.ts';
 import { history } from './desk/history.ts';
 import { fleet } from './desk/fleet.ts';
 import { goBar, injar, ledger, money } from './desk/buying.ts';
@@ -43,6 +44,8 @@ function go(a: Act): void {
     ui.retiring = null;
     ui.sending = null;
     ui.picks = null;
+    ui.done = null;
+    ui.pair = null;
     ui.long = false;
     ui.tab = 'door';
   }
@@ -173,12 +176,19 @@ function render(): void {
     app.innerHTML = ending(g);
     return;
   }
+  const was = document.activeElement,
+    kept = was && ['part', 'face', 'jobs', 'money'].find((k) => (was as HTMLElement).dataset?.[k]),
+    focus = kept && `[data-${kept}="${(was as HTMLElement).dataset[kept]}"]`,
+    along = app.querySelector('.lineup')?.scrollLeft ?? 0;
   const now = Math.min(g.quiet, 4);
   const head = `<header class="on-${ui.tab}"><div class="year"><b>${g.year}</b><span>${['Two crises, then the war', 'One more crisis, then the war', 'The next one is the war'][g.past]}</span></div><div>Chance this year <span class="odds">${M.ODDS.map((o, i) => `<i class="${i === now ? 'now' : i < now ? 'past' : ''}">${o}</i>`).join('')}</span>%</div><div>Your slices ${pips(g.slices, 10, 10 - M.top(g))} <span class="worth">${g.slices} of 10${M.top(g) < 10 ? `, and ${10 - M.top(g)} gone for good` : ''}. Each is worth $${M.worthOf(g)}M a year</span> ${g.slices <= 2 ? '<b class="alarm">At 0 you’re out</b>' : ''}</div>${g.phase === 'desk' ? `<div id="pins">${pins(g)}</div>` : ''}</header>`;
   app.innerHTML =
     g.phase === 'news'
       ? `${head}<main class="intro">${newsPage(g)}</main>`
       : `${head}<main class="desk on-${ui.tab}"><div class="tabs" role="tablist">${tabs(g)}</div><div class="side body">${body(g, now)}</div><div class="side buying">${ledger(g)}</div></main><div class="gobar" id="gobar">${goBar(g)}</div>${ui.msg ? `<p class="toast" role="status">${ui.msg}</p>` : ''}`;
+  const row = app.querySelector('.lineup');
+  if (row) row.scrollLeft = along;
+  if (focus) app.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true });
   document.documentElement.style.setProperty('--head', `${document.querySelector('header')?.offsetHeight ?? 0}px`);
 }
 app.addEventListener('click', (e) => {
@@ -195,6 +205,8 @@ app.addEventListener('click', (e) => {
     ui.msg = '';
     ui.copied = false;
     ui.picks = null;
+    ui.done = null;
+    ui.pair = null;
     ui.long = false;
     ui.tab = 'door';
     render();
@@ -221,6 +233,8 @@ app.addEventListener('click', (e) => {
     ui.today = [];
     ui.msg = '';
     ui.picks = null;
+    ui.done = null;
+    ui.pair = null;
     ui.long = false;
     render();
     scrollTo(0, 0);
@@ -228,6 +242,18 @@ app.addEventListener('click', (e) => {
     const t = JSON.stringify({ prototype: 'spiral', rules: M.RULES, seed: ui.state!.seed, log: ui.log });
     navigator.clipboard.writeText(t).catch(() => prompt('Copy this:', t));
     ui.copied = true;
+    render();
+  } else if (b.dataset.part) {
+    choose(b.dataset.part);
+    render();
+  } else if (b.dataset.face) {
+    face(ui.state!, b.dataset.face);
+    render();
+  } else if (b.dataset.jobs) {
+    ui.jobs = b.dataset.jobs === '1';
+    render();
+  } else if (b.dataset.money) {
+    ui.perMoney = b.dataset.money === '1';
     render();
   } else if (b.dataset.act) go(JSON.parse(b.dataset.act) as Act);
 });
@@ -242,16 +268,7 @@ app.addEventListener(
 );
 app.addEventListener('change', (e) => {
   const t = e.target as HTMLInputElement;
-  if (t.dataset.long) {
-    ui.long = t.dataset.long === '1';
-    render();
-  } else if (t.dataset.pick) {
-    const id = t.dataset.pick; // Only one main weapon fits, and what can't work without this goes with it.
-    ui.picks = ui.picks!.includes(id)
-      ? ui.picks!.filter((x) => x !== id && M.item(x).needs !== id)
-      : [...ui.picks!.filter((x) => !(M.item(id).gun && M.item(x).gun)), id];
-    render();
-  } else if (t.id === 'order') {
+  if (t.id === 'order') {
     ui.state = { ...ui.state!, order: ui.orderWas };
     go({ t: 'order', n: Number(t.value) });
   } else if (t.id === 'early') {
@@ -262,6 +279,17 @@ app.addEventListener('change', (e) => {
     go({ t: 'save', n: Number(t.value) });
   }
 });
+/** Pointing at equipment, or tabbing to it, shows what it would do. */
+let peeked: string | null = null;
+const point = (e: Event) => {
+  if (!ui.state || ui.tab !== 'next' || (e as PointerEvent).pointerType === 'touch') return;
+  const key = (e.target as Element).closest<HTMLElement>('[data-part]')?.dataset.part ?? null;
+  if (key === peeked) return;
+  peeked = key;
+  peek(ui.state, key);
+};
+app.addEventListener('pointerover', point);
+app.addEventListener('focusin', point);
 const grab = (e: Event) => {
   const id = (e.target as Element).id;
   if (id === 'order') ui.orderWas = ui.state!.order;

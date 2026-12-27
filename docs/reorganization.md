@@ -34,7 +34,7 @@ src/
     app.ts        puts the pages together, and listens for clicks
     parts.ts      buttons, percentages and numbers that several pages use
     start.ts, news.ts, ending.ts
-    desk/         one file for each tab, plus buying and the forecast
+    desk/         one file for each tab, plus buying, the forecast and the comparison of two planes
     art.ts, style.css
   inquiry.ts   replays the campaign to see what would have changed it
 tools/   sim, same, economy, build

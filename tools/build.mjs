@@ -1,13 +1,12 @@
-// Builds the game, or a demo, into one self-contained HTML file that runs from file://. For a demo, give its folder and the file to write.
+// Builds the game into one self-contained HTML file that runs from file://.
 import fs from 'node:fs';
 import path from 'node:path';
 import { build } from 'vite';
 
-const [root = '.', out = 'dist/procurement-wizard.html'] = process.argv.slice(2),
-  dir = path.resolve(root === '.' ? 'dist/site' : 'dist/demo');
+const dir = path.resolve('dist/site'),
+  out = 'dist/procurement-wizard.html';
 await build({
   configFile: false,
-  root,
   base: './',
   logLevel: 'warn',
   build: { outDir: dir, emptyOutDir: true, assetsInlineLimit: 1e6, modulePreload: false, target: 'es2022' },
