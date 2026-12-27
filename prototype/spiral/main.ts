@@ -2,10 +2,7 @@
 import './style.css';
 import './pixel.css';
 import * as M from './model.ts';
-import { side } from './art-side.ts';
-import { above } from './art-top.ts';
 import { pixelPlane, pixelPortrait } from './art-pixel.ts';
-import { INK, RED } from './art-ink.ts';
 import { lessons, type Lessons, type Result } from './whatif.ts';
 import type { Act, Design, Fix, Need, State } from './model.ts';
 
@@ -80,9 +77,7 @@ function btn(a: Act, label: string, cls = '', forced = false): string {
   return `<button class="${cls}" data-act='${JSON.stringify(a)}' ${no || forced ? `disabled title="${no ?? ''}"` : ''}>${label}</button>`;
 }
 
-// ---- The plane. The older drawings are still here to compare: add `?art=top` or `?art=side` to the address.
-const ART = new URLSearchParams(location.search).get('art');
-const draw = ART === 'side' ? side : ART === 'top' ? above : pixelPlane;
+const draw = pixelPlane;
 
 // ---- Pages
 function start(): string {
@@ -388,6 +383,7 @@ function fleet(g: State): string {
   const undos = today.map((a, i) => (a.t === 'scrap' || a.t === 'guard' ? `<button class="undo" data-undo="${i}">Undo: ${a.t === 'scrap' ? 'don’t scrap' : 'keep'} the ${a.v}</button>` : '')).join(' ');
   return `<section class="panel fleet"><h2>In service</h2>${g.fleet.length ? `${table(g.fleet)}<p class="fact">Your best planes take the front line, one for each of theirs. The others stay behind them, where few are lost.</p>` : '<p>Nothing new. The crews are flying planes from the last war, and being polite about it.</p>'}${g.guard.length ? `<h3>With the Guard</h3>${table(g.guard)}<p class="fact">Half the upkeep. Two in three will be ready when the war comes, whatever they are by then.</p>` : ''}${undos}</section>`;
 }
+const INK = '#22303c', RED = '#a8321f';
 function chart(g: State): string {
   const t = g.trail; if (t.length < 2) return '';
   const W = 360, H = 150, x = (i: number) => 34 + (i * (W - 60)) / (t.length - 1), top = Math.max(...t.map((p) => p.price)), wmax = Math.max(...t.map((p) => p.weight));

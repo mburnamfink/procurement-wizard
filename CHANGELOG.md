@@ -15,7 +15,7 @@ Rules 26. Logs from v0.2 only replay on v0.2.
 - Choosing a main weapon for a new plane takes the last one off the list. Both used to stay ticked, and only one was fitted.
 - Cutting corners, and equipment that can't help yet, are folded away. A second crewman appears once you've picked a radar.
 
-- **Pixel art.** Planes, people and windows now look like an old console role-playing game. Each new plane has its own color, and equipment still shows on it. Add `?art=top` to the address for the old planes.
+- **Pixel art.** Planes, people and windows now look like an old console role-playing game. Each new plane has its own color, and equipment still shows on it.
 - **Fairer prices for later planes.** Congress compared every plane with one that had no gun, so the second, third and fourth were nearly over the limit the day they arrived. It now expects a cannon and a gunsight, and gives a year's warning before it cuts the order.
 - Planes keep improving, and getting dearer, after 1957. They used to stop.
 

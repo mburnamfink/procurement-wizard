@@ -8,7 +8,7 @@ Throwaway. Run `npm run prototype`. Rules are in `model.ts`, the page is in `mai
 
 **First version:** played by the owner ([playtest 5](../../docs/playtests.md)). More fun, but silly requests were easy to refuse and the numbers felt arbitrary.
 
-**Art:** the plane is drawn from above (`art-top.ts`). To go back to the side view, change `ART` in `main.ts` to `'side'`, or add `?art=side` to the address to compare.
+**Art:** `art-pixel.ts` draws the planes and people. Two older drawings of the plane were deleted after v0.2, and are in git.
 
 **Twenty-sixth version (rules 26):** four pieces of equipment for the late 1950s. What each does to a plane begun in 1957, against a Gatling gun for the weapons:
 
