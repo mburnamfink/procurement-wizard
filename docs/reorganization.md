@@ -37,7 +37,7 @@ src/
     start.ts, news.ts, ending.ts
     lessons.ts    what Mr. Lyle teaches, when, and what he points at
     guide.ts      how he's shown, and how he finds a button
-    desk/         one file for each tab, plus buying, the forecast and the comparison of two planes
+    desk/         one file for each tab, plus buying, the forecast, the depot and the comparison of two planes
     art.ts, style.css
   inquiry.ts   replays the campaign to see what would have changed it
 tools/   sim, same, economy, build

@@ -26,7 +26,7 @@ export const HOME: Record<Act['t'] | Sight, Tab | null> = {
   answer: 'door',
   poach: 'door',
   fix: 'plane',
-  refit: 'plane',
+  refit: 'fleet',
   clean: 'next',
   research: 'lab',
   scrap: 'fleet',

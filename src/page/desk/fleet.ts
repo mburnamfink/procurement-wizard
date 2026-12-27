@@ -1,6 +1,7 @@
 /** The planes in service, and retiring them. */
 import { ui } from '../state.ts';
-import { $, GOES, btn, costs, undoBtn } from '../parts.ts';
+import { depot } from './depot.ts';
+import { $, GOES, btn, costs, n0, undoBtn } from '../parts.ts';
 import type { State } from '../../rules/types.ts';
 import * as M from '../../rules/model.ts';
 
@@ -21,6 +22,19 @@ function goodbye(g: State): string {
     <div class="rowbtns">${btn({ t: 'scrap', v, no: ui.snub }, `<span>Scrap all ${b.n}</span><span class="fact">${$(save)} a year saved${cost ? ` · ${costs(g, cost)}` : ''}${promises.length ? ` · ${promises.length} promise${promises.length > 1 ? 's' : ''} to study, <b class="bad">$${M.studies(g, promises.length) - M.studies(g)}M a year</b>, and 3 slices for each you break` : ''}</span>`)}
       ${btn({ t: 'guard', v }, `<span>Send them to the Guard</span><span class="fact">${$(save / 2)} a year saved, starting next year. Nobody minds. They stay out of crises, and two in three are called up for the war.${gone.length ? ` The Governor gives up his ${gone.map(M.titled).join(' and ')}` : ''}</span>`)}<button data-retire="">Keep them</button></div></div>`;
 }
+const cost = (m: number) => (m < 9.95 ? `$${m.toFixed(1)}M` : $(m));
+/** What it all costs to keep, this year and next, and how much of your money that is. */
+function bill(g: State): string {
+  const all = [...g.fleet, ...g.guard];
+  if (!all.length) return '';
+  const sum = (s: State) => [...s.fleet, ...s.guard].reduce((t, b) => t + M.running(s, b), 0),
+    older = (by: number) => (b: M.Batch) => ({ ...b, used: (b.used ?? 0) + by }),
+    now = sum(g),
+    then = sum({ ...g, year: g.year + 1, fleet: g.fleet.map(older(1)), guard: g.guard.map(older(M.WEAR.guard)) }),
+    new_ = g.order ? (g.order * M.batch(g, g.plane, 1).keep) / 1e6 : 0,
+    share = Math.round((100 * now) / Math.max(1, M.cash(g) + now));
+  return `<p class="bill">Keeping them flying costs <b>${cost(now)}</b> this year, or <b>${share}%</b> of your money. Next year the same planes will cost <b class="${then > now + 0.05 ? 'bad' : ''}">${cost(then)}</b>${new_ ? `, and the ${n0(g.order)} you’re buying another <b>${cost(new_)}</b>` : ''}.</p>`;
+}
 /** What age has done to one version, and what the depot could do about it. */
 function age(g: State, b: M.Batch): string {
   const [, r] = M.guess(g),
@@ -28,7 +42,7 @@ function age(g: State, b: M.Batch): string {
     out = M.outrun(b, r),
     soon = out ? 0 : M.outrun(b, M.guessAt(g, g.year + 1)[1]),
     n = M.worn(b),
-    job = b.guard ? null : M.overhaul(g, v),
+    job = b.guard || g.refit ? null : M.overhaul(g, v),
     left = Math.round(M.fitNow(b) * 100),
     says: string[] = [];
   if (out)
@@ -38,9 +52,9 @@ function age(g: State, b: M.Batch): string {
   else if (soon) says.push('<span class="bad">May be too slow to fight their newest plane next year.</span>');
   if (n)
     says.push(
-      `<span class="bad">Worn out: ${left} in 100 can fly, not ${Math.round(b.ready * 100)}, and upkeep is ${Math.round(M.WEAR.keep * n * 100)}% more.</span>`,
+      `<span class="bad">Worn out: ${left} in 100 can fly, not ${Math.round(b.ready * 100)}, and upkeep is ${Math.round(M.WEAR.keep * n * 100)}% more.${job ? ` The depot could overhaul them for $${job.cost}M.` : ''}</span>`,
     );
-  return `${says.length ? `<br><span class="fact">${says.join(' ')}</span>` : ''}${job ? `<div class="rowbtns">${btn({ t: 'refit', id: 'overhaul', v }, `<span>Overhaul all ${job.n}</span><span class="fact">$${job.cost}M. The depot’s one job this year. They’re away until ${g.year + 1}, then as good as new. No faster.</span>`)}</div>` : ''}`;
+  return `${says.length ? `<br><span class="fact">${says.join(' ')}</span>` : ''}`;
 }
 export function fleet(g: State): string {
   const [ra, rb] = M.guess(g),
@@ -76,10 +90,10 @@ export function fleet(g: State): string {
           : front
             ? `${goes}Up to ${front} at the front`
             : `${goes}Second line, behind better planes`;
-    return `<tr><td>${M.titled(b)}<br><span class="fact">${role}</span>${age(g, b)}</td><td>${b.n}</td><td>${xs.length ? (a === z ? a : `${a} to ${z}`) : '–'}</td><td>${b.guard ? '' : `<button data-retire="${M.titled(b)}">Retire</button>`}</td></tr>${ui.retiring && ui.retiring.v === M.titled(b) && !b.guard ? `<tr><td colspan="4">${goodbye(g)}</td></tr>` : ''}`;
+    return `<tr><td>${M.titled(b)}<br><span class="fact">${role}</span>${age(g, b)}</td><td>${b.n}</td><td>${xs.length ? (a === z ? a : `${a} to ${z}`) : '–'}</td><td><b class="${M.worn(b) ? 'bad' : ''}">${cost(M.running(g, b))}</b><br><span class="fact">$${n0((M.running(g, b) * 1e3) / b.n)}k each</span></td><td>${b.guard ? '' : `<button data-send="${M.titled(b)}" aria-expanded="${ui.sending === M.titled(b)}">Depot</button><button data-retire="${M.titled(b)}">Retire</button>`}</td></tr>${ui.sending === M.titled(b) && !b.guard ? `<tr class="open"><td colspan="5">${depot(g, b)}</td></tr>` : ''}${ui.retiring && ui.retiring.v === M.titled(b) && !b.guard ? `<tr class="open"><td colspan="5">${goodbye(g)}</td></tr>` : ''}`;
   };
   const table = (bs: M.Batch[]) =>
-    `<table><tr><th>Version</th><th>Number</th><th>Each worth</th><th></th></tr>${bs.map(row).join('')}</table>`;
+    `<table><tr><th>Version</th><th>Number</th><th>Each worth</th><th>Upkeep a year</th><th></th></tr>${bs.map(row).join('')}</table>`;
   const undos = ui.today
     .map((a, i) =>
       a.t === 'scrap' || a.t === 'guard'
@@ -87,6 +101,6 @@ export function fleet(g: State): string {
         : '',
     )
     .join(' ');
-  const depot = g.refit === 'overhaul' ? undoBtn('refit') : '';
-  return `<section class="panel fleet"><h2>In service</h2>${g.fleet.length ? `${table(g.fleet)}<p class="fact">Your best planes take the front line, one for each of theirs. The others stay behind them, where few are lost.</p>` : '<p>Nothing new. The crews are flying planes from the last war, and being polite about it.</p>'}${g.guard.length ? `<h3>With the Guard</h3>${table(g.guard)}<p class="fact">Half the upkeep. Two in three will be ready when the war comes, whatever they are by then.</p>` : ''}${undos}${depot}</section>`;
+  const undone = g.refit ? undoBtn('refit', 'Undo the depot’s job') : '';
+  return `<section class="panel fleet"><h2>In service</h2>${bill(g)}${g.fleet.length ? `${table(g.fleet)}<p class="fact">Your best planes take the front line, one for each of theirs. The others stay behind them, where few are lost.</p>` : '<p>Nothing new. The crews are flying planes from the last war, and being polite about it.</p>'}${g.guard.length ? `<h3>With the Guard</h3>${table(g.guard)}<p class="fact">Half the upkeep. Two in three will be ready when the war comes, whatever they are by then.</p>` : ''}${undos}${undone}</section>`;
 }

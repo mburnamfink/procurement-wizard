@@ -1,7 +1,6 @@
-/** The plane on sale, this year's fix, and the depot. */
-import { ui } from '../state.ts';
-import { SHORT, about, btn, draw, feature, fold, n0, span, stats, undoBtn } from '../parts.ts';
-import type { Act, Fix, State } from '../../rules/types.ts';
+/** The plane on sale, and this year's fix. */
+import { about, draw, feature, fold, stats, undoBtn } from '../parts.ts';
+import type { Fix, State } from '../../rules/types.ts';
 import { asks } from './outlook.ts';
 import * as M from '../../rules/model.ts';
 
@@ -22,51 +21,6 @@ function fixLabel(g: State, f: Fix): [string, string, string?] {
   if (k === 'drop') return [`Take out ${M.item(id).name.toLowerCase().replace(/^an? /, 'the ')}`, ''];
   return [`Fix “${c.fault.toLowerCase()}”`, `${M.FAULT} in 100 more can fly.`];
 }
-/** One job for the depot: what it does to everything you have, and what it costs. */
-function job(g: State, x: ReturnType<typeof M.refits>[0], v?: string): string {
-  const a: Act = { t: 'refit', id: x.id, ...(v ? { v } : {}) },
-    no = M.refuse(g, a),
-    sets = M.sets(g),
-    [, r] = M.guess(g),
-    after = no ? g : M.returned(M.act(g, a));
-  const cell = (label: string, b: string, cls = '') => `<span class="cell"><i>${label}</i><b class="${cls}">${b}</b></span>`;
-  const nums = sets.map((n) => {
-    const p = M.fight(g, n, r).total,
-      q = M.fight(after, n, r).total;
-    return cell(M.isWar(g) ? 'In the war' : SHORT[n[0]!], p === q ? n0(p) : `${n0(p)} → ${n0(q)}`, q > p ? 'good' : q < p ? 'bad' : '');
-  });
-  const e = x.id === 'engine',
-    it = e ? null : M.item(x.id),
-    owes = g.owed.find((o) => o.id === x.id);
-  return btn(
-    a,
-    `<span class="line"><b>${e ? 'A new engine' : it!.name}</b>${owes ? `<span class="to">Promised to ${it!.by} by ${owes.due}</span>` : ''}</span>${no ? '' : `<span class="cells jobs n${sets.length + 1}">${nums.join('')}${cell('Cost', `$${x.cost}M`)}</span>`}<span class="what">${e ? 'More thrust, and more weight.' : `${about(x.id)}.`} <span class="fact">On ${x.n} planes${no ? `. ${no}` : ''}</span></span>`,
-    'feature',
-  );
-}
-function depot(g: State): string {
-  const o = M.outlook(g),
-    helps = (id: string) => {
-      const a: Act = { t: 'refit', id, ...(v ? { v } : {}) },
-        q = M.outlook(M.returned(M.act(g, a)));
-      return !M.refuse(g, a) && (q.lo > o.lo || q.hi > o.hi);
-    };
-  const kinds = g.fleet.filter((b) => b.name === g.plane.name && !b.early),
-    v = kinds.length > 1 && kinds.some((b) => M.titled(b) === ui.sending) ? ui.sending! : undefined;
-  const all = M.refits(g, v),
-    can = all.filter((x) => helps(x.id) || g.owed.some((y) => y.id === x.id)),
-    rest = all.filter((x) => !can.includes(x));
-  if ((!M.refits(g).length && !g.refit) || g.refit === 'overhaul') return '';
-  const now = M.outlook(g),
-    gone = M.outlook({ ...g, fleet: g.fleet.map((b) => (kinds.includes(b) && (!v || M.titled(b) === v) ? { ...b, away: true } : b)) }),
-    n = kinds.filter((b) => !v || M.titled(b) === v).reduce((t, b) => t + b.n, 0);
-  const pick =
-    kinds.length > 1
-      ? `<div class="acts send" role="group" aria-label="Which ones to send"><button data-send="" class="${v ? '' : 'picked'}">All of them</button>${kinds.map((b) => `<button data-send="${M.titled(b)}" class="${v === M.titled(b) ? 'picked' : ''}">Only the ${M.titled(b)}s</button>`).join('')}</div>`
-      : '';
-  const list = (xs: typeof all) => `<div class="rowbtns">${xs.map((x) => job(g, x, v)).join('')}</div>`;
-  return `<h3>Refit the ones you’ve got <span class="fact">${g.refit ? 'Done for this year' : 'One job a year. Numbers are what your whole fleet would be worth when they’re back'}</span></h3>${g.refit ? `<p class="reply">They’re in pieces at the depot until ${g.year + 1}. Everybody has been asked not to have a crisis.</p>${undoBtn('refit')}` : `${pick}<p class="away">These <b>${n0(n)}</b> would be at the depot until ${g.year + 1}. If it comes this year (<b>${M.odds(g)}%</b>), what’s left would be worth <b class="bad">${span(gone.lo, gone.hi)}</b> of ${gone.sent}, not ${span(now.lo, now.hi)}.</p>${list(can)}${rest.length ? fold('jobs', 'Jobs that wouldn’t help, or that you can’t afford', list(rest)) : ''}`}`;
-}
 export function workshop(g: State): string {
   const d = g.plane,
     closed = d.built >= d.plan;
@@ -85,5 +39,5 @@ export function workshop(g: State): string {
   return `<section class="panel"><div class="chead"><h2>The ${d.name}${closed ? '' : ` ${M.mark(d)}`}</h2><span class="fact">Designed in ${d.begun}. ${d.built} bought, of ${Math.max(d.plan, d.built)} ordered</span></div>
     ${g.year === M.FIRST ? undoBtn('choose', 'Undo: pick a Lancer again') : ''}<div class="look"><div class="bloat">${draw(d)}</div><div>${stats(d)}${closed ? '' : asks(g, d, g.year)}</div></div>
     ${closed ? `<p class="bad"><b>The line has closed.</b> Congress won’t buy any more of these, whatever you do to them.${g.next ? '' : ' Start again, or fight with what you have.'}</p>` : ''}
-    ${M.depot(g) ? `${g.next ? `<p>Your engineers are all working on the ${g.next.name}.${closed ? '' : ' You can still buy this one, as it is.'}</p>` : ''}${depot(g)}` : `<h3>One more fix <span class="fact">One a year. ${g.fixed ? 'Done for this year' : 'Percentages are what each plane is worth in a fight, and its price'}</span></h3>${g.fixed ? '<p class="reply">It’s done. The engineers are looking at it from different angles.</p>' + undoBtn('fix') : list(add)}${folded('more', 'Fit something else', more)}${folded('off', 'Cut a corner, take something out, or fix a fault', off)}`}</section>`;
+    ${M.depot(g) ? `${g.next ? `<p>Your engineers are all working on the ${g.next.name}.${closed ? '' : ' You can still buy this one, as it is.'}</p>` : ''}${M.refits(g).length ? `<p>The depot can still change the ones you’ve got, one job a year.</p><div class="acts"><button data-tab="fleet" data-top>See what the depot can do</button></div>` : ''}` : `<h3>One more fix <span class="fact">One a year. ${g.fixed ? 'Done for this year' : 'Percentages are what each plane is worth in a fight, and its price'}</span></h3>${g.fixed ? '<p class="reply">It’s done. The engineers are looking at it from different angles.</p>' + undoBtn('fix') : list(add)}${folded('more', 'Fit something else', more)}${folded('off', 'Cut a corner, take something out, or fix a fault', off)}`}</section>`;
 }

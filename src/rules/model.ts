@@ -58,6 +58,7 @@ export {
   mostSave,
   jarred,
   most,
+  running,
   top,
 } from './money.ts';
 export {

@@ -8,7 +8,8 @@ import { gone, sworn } from './war.ts';
 
 const all = (bs: Batch[]) => bs.reduce((t, b) => t + keeping(b), 0);
 /** The Guard flies at weekends, so it costs half as much, once the first year has gone on hangars. */
-const guarding = (s: State) => s.guard.reduce((t, b) => t + keeping(b) * ((b.since ?? 0) >= s.year ? 1 : 0.5), 0);
+export const running = (s: State, b: Batch) => keeping(b) * (b.guard && (b.since ?? 0) < s.year ? 0.5 : 1);
+const guarding = (s: State) => s.guard.reduce((t, b) => t + running(s, b), 0);
 export const upkeep = (s: State) => Math.round(all(s.fleet)) + Math.round(guarding(s));
 export const grown = (s: State, n: number) => Math.round(n * (1 + BUDGET.grows * (s.year - FIRST)));
 export const congress = (s: State, year = s.year) =>

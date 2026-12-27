@@ -2110,3 +2110,41 @@ line.web.hot {
     animation: none;
   }
 }
+
+/* What the planes cost to keep, and what the depot can do for them. */
+.bill {
+  margin: 6px 0 10px;
+}
+.fleet td[colspan] .depot {
+  box-shadow: 0 0 0 3px var(--line);
+}
+.fleet .depot button.feature {
+  padding: 8px 11px;
+}
+.fleet td > button {
+  display: block;
+  width: 100%;
+  margin-bottom: 4px;
+}
+@media (max-width: 899px) {
+  .fleet td .rowbtns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (min-width: 900px) {
+  .fleet td:last-child:not([colspan]) {
+    white-space: nowrap;
+    text-align: right;
+  }
+  .fleet td > button {
+    display: inline-block;
+    width: auto;
+    margin: 0 0 0 4px;
+  }
+}
+@media (min-width: 900px) {
+  .fleet .depot .rowbtns:has(button + button) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}

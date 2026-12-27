@@ -50,7 +50,7 @@ export function ledger(g: State): string {
         ? `<p class="fact">The ${d.name} line has closed.</p>`
         : `<h3>Buy the ${d.name} ${M.mark(d)}, at ${usd(M.price(d))} <span class="fact" id="many">${g.order} of ${m}</span></h3>
     <div class="slide"><input type="range" min="0" max="${m}" value="${g.order}" id="order" aria-label="How many to buy" ${m ? '' : 'disabled'}><div class="acts">${btn({ t: 'order', n: 0 }, 'None')}${btn({ t: 'order', n: Math.floor(m / 2) }, 'Half')}${btn({ t: 'order', n: m }, 'All')}${undoBtn('order')}</div></div>
-    <p id="wanted">${wanted(g)}</p>${d.plan > M.PLANS.at(-1)! ? `<p class="fact ${M.price(d) > M.limit(d) ? 'bad' : ''}">Congress’s limit is ${usd(M.limit(d))} each.</p>` : ''}`
+    <p id="wanted">${wanted(g)}</p><p class="fact">Each costs ${usd(M.batch(g, d, 1).keep)} a year to keep.</p>${d.plan > M.PLANS.at(-1)! ? `<p class="fact ${M.price(d) > M.limit(d) ? 'bad' : ''}">Congress’s limit is ${usd(M.limit(d))} each.</p>` : ''}`
     }
     ${ahead(g)}
     ${jar(g)}

@@ -31,6 +31,7 @@ function go(a: Act): void {
   const next = M.act(ui.state, a);
   if (next === ui.state) return;
   if (a.t === 'order' || a.t === 'early' || a.t === 'save') ui.today = ui.today.filter((x) => x.t !== a.t);
+  if (a.t === 'refit') ui.sending = null;
   if (a.t === 'scrap' || a.t === 'guard') {
     ui.retiring = null;
     ui.snub = [];
@@ -135,7 +136,7 @@ function tabs(g: State): string {
     ['plane', `The ${g.plane.name}`, closed ? 'Line closed' : g.next ? 'No more fixes' : g.fixed ? 'Fixed this year' : 'One fix to make'],
     ['next', g.next ? `The ${g.next.name}` : 'Next plane', g.next ? `Ready ${g.ready}` : 'Not started', closed && !g.next],
     ['lab', 'Research', g.lab ? 'Paid for' : M.rumors(g).length ? 'A rumor' : 'Quiet'],
-    ['fleet', 'In service', `${n0(n)} planes`],
+    ['fleet', 'In service', `${n0(n)} planes${n ? `, ${$(M.upkeep(g))} a year` : ''}`],
     ['past', 'History', ['No crises yet', 'One crisis so far', 'Two crises so far'][g.past]!],
     ['buy', 'Buy planes', `${$(M.left(g))} left`],
   ];
@@ -231,13 +232,19 @@ app.addEventListener('click', (e) => {
   } else if (b.dataset.retire !== undefined) {
     ui.retiring = b.dataset.retire ? { v: b.dataset.retire } : null;
     ui.snub = [];
+    ui.sending = null;
     render();
   } else if (b.dataset.tab) {
     ui.tab = b.dataset.tab as typeof ui.tab;
     render();
     if (b.dataset.top !== undefined) scrollTo(0, 0);
   } else if (b.dataset.send !== undefined) {
-    ui.sending = b.dataset.send || null;
+    ui.sending = b.dataset.send === ui.sending ? null : b.dataset.send || null;
+    ui.every = false;
+    ui.retiring = null;
+    render();
+  } else if (b.dataset.every !== undefined) {
+    ui.every = !!b.dataset.every;
     render();
   } else if (b.dataset.snub) {
     const id = b.dataset.snub;

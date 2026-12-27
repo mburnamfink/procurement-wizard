@@ -54,6 +54,16 @@ async function play(name, viewport, seed, stance) {
         await page.click(`.tabs [data-tab=${tab}]`);
         await look(tab);
       }
+    // Every version has a depot button, and pressing it says what can be done or why nothing can.
+    await page.click('.tabs [data-tab=fleet]');
+    const depots = page.locator('.fleet [data-send]:not([data-send=""])');
+    for (let k = 0; k < (await depots.count()); k += 2) {
+      await depots.nth(k).click();
+      if (!(await has('.depot [data-act*=refit], .depot p'))) errors.push(`${name}: the depot had nothing to say`);
+      await look('depot');
+    }
+    if (await has('.depot')) await page.click('.depot [data-send=""]');
+    await page.click('.tabs [data-tab=door]');
     // With a visitor waiting, the bar must say so and lead to them.
     if (await has('.visitor:not(.done)')) {
       if (await has('#go')) errors.push(`${name}: could leave without answering`);
@@ -86,7 +96,7 @@ async function play(name, viewport, seed, stance) {
   if (!met) errors.push(`${name}: no other service ever turned up, so that page wasn’t tested`);
   if (!(await has('[data-copy]'))) errors.push(`${name}: the campaign never ended`);
   for (const [what, tall] of Object.entries(longest))
-    if (!['news'].includes(what) && tall > LIMIT[name]) errors.push(`${name}: ${what} is ${tall.toFixed(1)} screens long`);
+    if (!['news', 'depot'].includes(what) && tall > LIMIT[name]) errors.push(`${name}: ${what} is ${tall.toFixed(1)} screens long`);
   console.log(
     name,
     Object.entries(longest)

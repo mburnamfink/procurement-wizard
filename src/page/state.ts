@@ -26,6 +26,8 @@ export const ui = {
   jobs: false,
   perMoney: false,
   tab: 'door' as Tab,
+  /** Whether the depot gets every version of the plane on sale, or only the one that's open. */
+  every: false,
   /** Which version is going to the depot, which is being retired, and who's going to be told no. */
   sending: null as string | null,
   retiring: null as { v: string } | null,
