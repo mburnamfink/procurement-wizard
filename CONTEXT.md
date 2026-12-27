@@ -99,7 +99,7 @@ A tenth of the defense budget. The player's slices set each year's money, and ar
 _Avoid_: Support, budget share, approval
 
 **Poacher**:
-Another service's program that wants to take over one of the kinds of war. There are five, one for each kind, and three turn up in a campaign. The player can assist it, let it be or sabotage it. Only for code and docs: players see the program's own name.
+Another service's program that wants to take over one of the kinds of war. There are five, one for each kind, and a different one turns up in each decade. The player can assist it, let it be or sabotage it. Only for code and docs: players see the program's own name.
 _Avoid_: Rival (that's the enemy), competitor
 
 **Research**:

@@ -10,7 +10,7 @@ The balance numbers behind each change, newest first. The game began as a protot
 
 **Art:** two older drawings of the plane were deleted after v0.2, and are in git.
 
-**Twenty-seventh version (rules 27):** the other four Poachers. Three of the five turn up in each campaign, so Special Forces no longer always do. **Not simulated or tested yet**, at the owner's request. The size of a claimed fight (a quarter) and the grant (20% of Congress's budget) were set with Special Forces alone, and add up when more than one is undercut.
+**Twenty-seventh version (rules 27):** the other four Poachers. One turns up in each decade, and never the same one twice, so Special Forces no longer always do. **Not simulated or tested yet**, at the owner's request. The size of a claimed fight (a quarter) and the grant (20% of Congress's budget) were set with Special Forces alone.
 
 | Fight | Poacher | Turns up from |
 |---|---|---|
@@ -20,7 +20,7 @@ The balance numbers behind each change, newest first. The game began as a protot
 | Crowded Front | The Army's helicopters | 1954 |
 | Dogfight | The ICBM | 1955 |
 
-Each comes in that year or one of the next two, or later if another service is already visiting.
+In the 1950s, each comes in that year or one of the next two. In the 1960s, any of the other four comes between 1960 and 1962.
 
 **Twenty-sixth version (rules 26):** four pieces of equipment for the late 1950s. What each does to a plane begun in 1957, against a Gatling gun for the weapons:
 

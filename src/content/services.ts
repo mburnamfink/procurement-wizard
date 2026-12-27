@@ -3,11 +3,11 @@ import type { Need, Who } from '../rules/types.ts';
 
 /** What undercutting one brings in every year, as a share of Congress's budget. */
 export const GRANT = 0.2;
-/** How many of the five turn up in a campaign. Never two in one year. */
-export const CALLERS = 3;
+/** One turns up in each of these decades, and never the same one twice. A campaign is over by 1963, so many never see the second. */
+export const DECADES = [1950, 1960];
 
 export interface Poacher {
-  /** The first year it might turn up. It comes then or later, within SPREAD years. */
+  /** The first year it might turn up. It comes then, or when its decade starts if that's later, or within SPREAD years. */
   from: number;
   who: Who;
   by: string;
