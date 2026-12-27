@@ -10,6 +10,17 @@ Throwaway. Run `npm run prototype`. Rules are in `model.ts`, the page is in `mai
 
 **Art:** the plane is drawn from above (`art-top.ts`). To go back to the side view, change `ART` in `main.ts` to `'side'`, or add `?art=side` to the address to compare.
 
+**Twenty-third version (rules 23):** harder. The war is 820 planes in 1953 and 50 more a year (was 620 and 40). The first crisis is 150 planes in 1949 and 40 more a year (was always 170), and the second is 260 in 1950 and 60 more a year (was always 300). `EVEN` was retuned to bring the kinds of war closer together. Over 240 campaigns:
+
+| Bot | Rules 22 | Rules 23 |
+|---|---|---|
+| Whichever suits | 80% | 52% |
+| Always light | 79% | 45% |
+| Always heavy | 63% | 39% |
+| Whichever suits, and yes to everybody | 76% | 44% |
+
+The best bot wins 40 to 61% of wars that include each kind. It holds 93% of first crises (was 97%) and 82% of second ones (was 91%). Wars from 1958 on are hardest, at 43%. Saying yes to everybody still costs only 8 points, so visitors may be too easy to please. Not played yet.
+
 **Twenty-second version (rules 22, published as v0.2):** heavy planes have a purpose. In rules 21 a plain heavy clean sheet was worth 12 to 56% less per dollar in four of the five wars, and a light one with tanks and racks matched it in the Long Way. Heavy planes now get 20% more thrust than light ones (was 10%), radar worth 1.6 times as much against bombers, 5,000 lb of racks (light ones get 2,500), and half the downtime from gadgets. Load now counts up to twice what's needed (was 1.3 times), so the Long Way is harder to make up for it. Wins over 240 campaigns (`npm run sim:spiral`):
 
 | Bot | Rules 21 | Rules 22 | Heavy planes drawn |

@@ -15,6 +15,26 @@ The browser saves every decision, so a whole campaign can be replayed.
 - It replays only on the rules it was played with. Raise `RULES` in `src/core/rules.ts` when a change breaks old logs, and note the commit here.
 - `2-owner-act-one.json` is from rules 1. Replay it from commit `c7268c0`, using the script from the commit after it.
 
+## 14. The owner, v0.2
+
+[Log](playtests/14-owner-spiral.json), rules 22. **A victory** in 1958: 1,157 against 820, and Secretary of Defense. The third win in a row. Replay it on `v0.2`.
+
+**What they said**
+
+- "The game is now too easy. I've won 3 in a row without thinking much. Admittedly, I'm the designer."
+- The new interface looks good.
+
+**What the log showed**
+
+- They had 361 against 170 in the first crisis, and 866 against 300 in the second. A crisis was the same size whenever it came, while the fleet kept growing.
+- From 1955 on, they'd have won that year's war without buying anything.
+- They bought nearly every plane they could in all ten years, and refused one visitor. Support never fell below 8.
+- They built only light planes.
+
+**What changed:** crises grow every year, the war is bigger, and the kinds of war are closer in difficulty. The same decisions still win under rules 23, 1,219 to 1,070, but a war in 1956 would have been lost.
+
+**Lesson:** if the player grows every year, so must every test.
+
 ## 13. A playtester and the owner, v0.1
 
 No log.

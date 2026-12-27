@@ -3,7 +3,7 @@
  *  Weights are in pounds, thrust in pounds, speed in mph, climb in feet a minute, prices in dollars, budgets in $M.
  *  FIGURES.md says which numbers are real. */
 /** Raise this when a change breaks old logs. */
-export const RULES = 22;
+export const RULES = 23;
 /** The kinds of war. Each is a real one: NORAD, Korea, Vietnam, the German war that never came, and Malaya or Algeria. */
 export type Need = 'pole' | 'dogfight' | 'long' | 'front' | 'small';
 export type Who = 'crandall' | 'thackeray' | 'oakes' | 'pruitt' | 'whitehouse' | 'okafor' | 'lyle' | 'admiral';
@@ -79,7 +79,7 @@ export interface Design { name: string; begun: number; tech: number; long: boole
 /** `turn` is degrees a second, `load` is pounds of bombs, and `ready` is the share that can fly on a given day. */
 export interface Stats { speed: number; climb: number; radius: number; kills: [number, number]; gun: string; turn: number; load: number; ready: number }
 export interface Batch extends Stats { name: string; mark: string; year: number; n: number; items: string[]; faults: string[]; keep: number; friends: string[]; d: Design; early?: boolean; away?: boolean; guard?: boolean; since?: number }
-export interface Crisis { year: number; need: Need; maybe: Need[]; place: string; sent: number }
+export interface Crisis { year: number; need: Need; maybe: Need[]; place: string }
 export interface News { head: string; body: string; tone?: 'good' | 'bad' }
 export type Fix = 'engine' | 'stretch' | 'corner' | `fit:${string}` | `drop:${string}` | `mend:${string}`;
 export interface Row { of: number; kind: Need; name: string; n: number; flying: number; there: number; front: number; why: string[]; speed: number; climb: number; gun: string; duel: number; worth: number; lost: number; shot: number }
@@ -199,9 +199,9 @@ export const mostSave = (s: State) => (s.next ? Math.max(0, Math.floor(left(s) +
 export const JAR = 1;
 export const jarred = (s: State) => { const t = s.jar + s.save, top = Math.round(congress(s) * JAR); return t > top ? { jar: top + Math.floor((t - top) / 2), navy: Math.ceil((t - top) / 2) } : { jar: t, navy: 0 }; };
 export const most = (s: State) => Math.max(0, Math.min(s.plane.plan - s.plane.built, Math.floor(((cash(s) - earlyCost(s) - s.save) * 1e6) / price(s.plane) + 1e-9)));
-/** The Rival is building too, so a later war is a bigger one. */
-export const WAR = [620, 40] as const;
-export const sentIn = (s: State, year: number) => (s.past === 2 ? WAR[0] + WAR[1] * Math.max(0, year - 1953) : s.crises[s.past]!.sent);
+/** The Rival is building too, so a later war is a bigger one, and so is a later crisis: planes in the first year it could come, and more for each year after. */
+export const WAR = [820, 50] as const, CRISES = [[150, 40], [260, 60]] as const;
+export const sentIn = (s: State, year: number) => (s.past === 2 ? WAR[0] + WAR[1] * Math.max(0, year - 1953) : CRISES[s.past]![0] + CRISES[s.past]![1] * Math.max(0, year - FIRST - s.past));
 export const crisis = (s: State) => ({ ...s.crises[s.past]!, sent: sentIn(s, s.year) });
 export const isWar = (s: State) => s.past === 2;
 export const maybe = (s: State): Need[] => crisis(s).maybe;
@@ -242,7 +242,7 @@ export function newGame(seed: number): State {
   const breaks = [1950, 1953, 1956].map((y) => y + Math.floor(r() * 3)), heard = breaks.map((y) => y - 1 - Math.floor(r() * 2));
   const s: State = {
     seed, year: FIRST, phase: 'choice', past: 0, quiet: 0,
-    crises: [{ year: y1, need: a, maybe: flip([a, x]), place: 'the Eastern corridor', sent: 170 }, { year: y2, need: b, maybe: flip([b, y]), place: 'the Gulf', sent: 300 }, { year: y3, need: a, maybe: [a, b], place: 'the front', sent: 320 }],
+    crises: [{ year: y1, need: a, maybe: flip([a, x]), place: 'the Eastern corridor' }, { year: y2, need: b, maybe: flip([b, y]), place: 'the Gulf' }, { year: y3, need: a, maybe: [a, b], place: 'the front' }],
     arrive, early: [1951, 1954, 1958], late: [1953, 1956, 1960], breaks, heard, due: [...breaks], funded: { engines: 0, wings: 0 }, lab: null, labBill: 0, save: 0, jar: 0, saved: 0,
     support: 6, navy: 0, carry: 0, extra: 0,
     plane: lancer(false), old: [], next: null, ready: 0,
@@ -445,7 +445,7 @@ export function duel(b: Stats & { items: string[]; d?: Design; early?: boolean }
   return k * (f ? versus(b, needs, i, year) * (1 - f) + versus(b, needs, i + 1, year) * f : versus(b, needs, i, year));
 }
 /** Keeps the five wars about as hard as each other. Bombers don't shoot back much, and a crowded front is crowded for you too. */
-const EVEN: Record<Need, number> = { pole: 2.7, dogfight: 0.76, long: 1.7, front: 0.7, small: 0.8 };
+const EVEN: Record<Need, number> = { pole: 2.3, dogfight: 0.88, long: 1.6, front: 0.8, small: 0.8 };
 function versus(b: Stats & { items: string[]; d?: Design }, needs: Need[], i: number, year: number): number {
   const e = RIVALS[i]!, speed = b.speed / e.speed, climb = (b.climb / e.climb) ** 0.4, turn = b.turn / e.turn, gun = b.kills[0] / e.kills, tough = b.items.includes('armor') ? 1.1 : 1;
   const any = speed ** 2 * climb * turn * gun * tough;
@@ -597,7 +597,7 @@ function submit(s: State): void {
       note(s, s.old.find((d) => d.name === trap.b.name) ?? s.plane, `Sent to the front at ${c.place}, because there was nothing better to send.`);
     }
     const w = maybe(s).map((n) => NEED[n]);
-    news.push({ head: isWar(s) ? 'THE NEXT ONE IS THE WAR' : 'WHITLOCK HAS BEEN LISTENING', body: isWar(s) ? `Everyone agrees there’ll be one more. It’ll be fought **${w[0]!.where} and ${w[1]!.where}**, against **${crisis(s).sent}** of theirs if it comes this year, and ${WAR[1]} more for every year it doesn’t. Half of them will go to each, and yours will go wherever they’re most use. **You have to win both.** ${hint(maybe(s))} Nobody will say when. Whitlock says it like a man reading out a menu.` : `The next one will be fought **${w[0]!.where} or ${w[1]!.where}**. Whitlock couldn’t hear which. Somebody was running a bath.` });
+    news.push({ head: isWar(s) ? 'THE NEXT ONE IS THE WAR' : 'WHITLOCK HAS BEEN LISTENING', body: isWar(s) ? `Everyone agrees there’ll be one more. It’ll be fought **${w[0]!.where} and ${w[1]!.where}**, against **${sentIn(s, s.year + 1)}** of theirs if it comes this year, and ${WAR[1]} more for every year it doesn’t. Half of them will go to each, and yours will go wherever they’re most use. **You have to win both.** ${hint(maybe(s))} Nobody will say when. Whitlock says it like a man reading out a menu.` : `The next one will be fought **${w[0]!.where} or ${w[1]!.where}**. It’ll be against **${sentIn(s, s.year + 1)}** of theirs if it comes this year, and ${CRISES[s.past]![1]} more for every year it doesn’t. Whitlock couldn’t hear which kind. Somebody was running a bath.` });
   } else s.quiet++;
   for (const b of [...s.fleet, ...s.guard]) delete b.away;
   if (!has(p, 'hook')) s.navy = Math.max(0, s.navy + (s.order || s.ahead || s.spent || s.lab ? -3 : 3));

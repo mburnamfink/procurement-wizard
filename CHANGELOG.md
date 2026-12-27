@@ -6,6 +6,12 @@ Each version is a git tag, so an old one can always be played: `git checkout v0.
 
 ## Unreleased
 
+Rules 23. Logs from v0.2 only replay on v0.2.
+
+- **Harder.** The war is about a quarter to a third bigger. Crises now grow every year too, so a late one is no longer easy. The owner won three campaigns in a row on v0.2 without much thought.
+- **The five kinds of war are closer in difficulty.** Dogfights and crowded fronts are a little easier for their size, and bomber interception and the Long Way a little harder.
+- Whitlock says how many planes the next crisis would bring. The number he gives for the war is now this year's. It was last year's.
+
 ## v0.2 (2026-12-26)
 
 Rules 22. Logs from v0.1 only replay on v0.1.
