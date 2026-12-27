@@ -1,6 +1,6 @@
 # A decade on paper: 1965–1975
 
-**Status: proposal, for the owner to judge.** Nothing here is built. It would replace the one-Program Cycle in ADR 0009. The numbers come from a throwaway model: `python3 prototype/decade/decade.py`.
+**Status: proposal, for the owner to judge.** Nothing here is built. It would replace the one-Program Cycle in ADR 0009. The numbers come from a throwaway model, since deleted: `git show 9529a79:prototype/decade/decade.py`.
 
 **The question:** with several programs running, and news arriving as you spend, are the decisions interesting?
 

@@ -40,7 +40,7 @@ src/
 tools/   sim, same, economy, build
 ```
 
-`prototype/` holds older experiments, which nothing uses.
+The experiments that came before this game (the triangle, the style tests, the decade) were deleted on 2026-12-27. `git show 9529a79:prototype/NOTES.md` has the first one's notes, and the rest are in the same folder of that commit.
 
 ## Moving code safely
 
