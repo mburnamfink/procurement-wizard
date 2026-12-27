@@ -442,7 +442,7 @@ export const JOKES: Record<string, Event> = {
       'Given flaps that blow engine air over the wing, so that it could slow down and look at a bridge.',
       'Given blown flaps. After ten years spent making it faster, it was a large bill for making it slower.',
       'Given blown flaps. They run on the mechanics’ curses.',
-      'Given flaps that let it fly slowly. Major Okafor left the room during the presentation.',
+      'Given flaps that let it fly slowly. General Thackeray left the room during the presentation.',
     ],
   },
   'fit:gatling': {
