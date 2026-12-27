@@ -10,6 +10,7 @@ Browser game about writing aircraft requirements and picking bids. The current v
 
 - `npm run check` before committing, then `npm run e2e` for any UI change, and look at `captures/`.
 - `npm run sim` before and after changing any number in `src/core/` or `src/content/`.
+- For the spiral prototype, use `npm run sim:spiral` and `npm run e2e:spiral`, and add what players will notice to `CHANGELOG.md`.
 - Commit after every change, with a message that says what changed and why. Don't push unless asked: the repo is public, and pushing `main` updates the online game.
 - No Claude session links or private email addresses in commits or files.
 

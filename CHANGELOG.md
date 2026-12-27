@@ -6,6 +6,13 @@ Each version is a git tag, so an old one can always be played: `git checkout v0.
 
 ## Unreleased
 
+Rules 22. Logs from v0.1 only replay on v0.1.
+
+- **Clearer wording.** "Somebody is still standing in your doorway" is now "You still have a decision to make", and pressing it takes you to the decision. A playtester couldn't tell what the old line meant.
+- **Less scrolling.** The desk has a tab for each job: the visitor, the current plane, the next plane, research, and planes in service. On a computer, buying is always beside them. On a phone it has its own tab. The button for the next year is always at the bottom of the screen. Less useful options are folded away.
+- **Heavy planes are worth building.** Light ones were better at nearly everything and cheaper. Heavy planes now have more thrust, see further with a radar, carry more on bomb racks, and lose half as many days to gadgets. Congress judges their price against other heavy planes. They're better for bomber interception and the Long Way. Light ones are still better for dogfights, crowded fronts and small wars.
+- Clean sheets are called light or heavy, like the Lancer. They were light or long.
+
 ## v0.1 (2026-12-26)
 
 The first version put online: the spiral prototype, rules 21.

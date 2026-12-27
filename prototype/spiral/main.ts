@@ -12,8 +12,12 @@ const app = document.getElementById('app')!;
 /** `begin` is the desk as it was on 1 January, and `today` is everything decided since. Undoing replays the year without one of them. */
 let s: State | null = null, begin: State | null = null, today: Act[] = [], log: Act[] = [], lesson: Lessons | null = null, game = 0, msg = '', copied = false;
 let picks: string[] | null = null, long = false;
-/** Which half of the desk is showing: this year's plane, or the next one. */
-let tab: 'now' | 'next' = 'now';
+/** Which part of the desk is showing. Buying has a tab only on a phone; on anything wider it's always beside the others. */
+type Tab = 'door' | 'plane' | 'next' | 'lab' | 'fleet' | 'buy';
+let tab: Tab = 'door';
+/** The folded lists that are open, so that redrawing the page doesn't shut them. */
+const unfolded = new Set<string>();
+const fold = (id: string, title: string, body: string) => `<details data-fold="${id}" ${unfolded.has(id) ? 'open' : ''}><summary>${title}</summary>${body}</details>`;
 /** Which version is being retired, and who's going to be told no. */
 let sending: string | null = null;
 let retiring: { v: string } | null = null, snub: string[] = [];
@@ -37,12 +41,12 @@ function go(a: Act): void {
   if (a.t === 'order' || a.t === 'early' || a.t === 'save') today = today.filter((x) => x.t !== a.t);
   if (a.t === 'scrap' || a.t === 'guard') { retiring = null; snub = []; }
   today.push(a); s = next; msg = '';
-  if (a.t === 'submit' || a.t === 'read') { log.push(...today); today = []; begin = s; retiring = null; sending = null; picks = null; long = false; tab = 'now'; }
+  if (a.t === 'submit' || a.t === 'read') { log.push(...today); today = []; begin = s; retiring = null; sending = null; picks = null; long = false; tab = 'door'; }
   if (s.phase === 'end') study();
   render();
   if (a.t === 'submit' || a.t === 'read') scrollTo(0, 0);
 }
-const TOLD: Record<string, string> = { answer: 'your answer at the door', fix: 'this year’s fix', clean: 'the clean sheet', order: 'the order', choose: 'the choice of Lancer', scrap: 'the scrapping', guard: 'the move to the Guard', refit: 'the depot’s job', early: 'the unfinished planes', research: 'the research', save: 'the saving' };
+const TOLD: Record<string, string> = { answer: 'your answer to the visitor', fix: 'this year’s fix', clean: 'the clean sheet', order: 'the order', choose: 'the choice of Lancer', scrap: 'the scrapping', guard: 'the move to the Guard', refit: 'the depot’s job', early: 'the unfinished planes', research: 'the research', save: 'the saving' };
 /** Takes back one decision made this year, and anything that only made sense because of it. */
 function undo(i: number): void {
   if (!begin || !today[i]) return;
@@ -80,26 +84,26 @@ const draw = (new URLSearchParams(location.search).get('art') ?? ART) === 'side'
 
 // ---- Pages
 function start(): string {
-  return `<main class="intro"><section class="sheetbox"><p class="stamp">Prototype</p><h1>It’s 1949. You have a sensible plane.</h1>
+  return `<main class="intro first"><section class="sheetbox"><p class="stamp">Prototype</p><h1>It’s 1949. You have a sensible plane.</h1>
     <p>The Lancer is finished, on time, and does what it’s supposed to. You’re the civilian at the Pentagon who buys planes for the Air Force, and everybody has had an idea.</p>
-    <div class="rules"><h3>Winning and Losing</h3>
+    <div class="rules"><div><h3>Winning and Losing</h3>
     <ul><li>There are five kinds of war. Different planes are good at different wars.</li>
     <li>There will be two crises and then a war. A crisis will be one of two predicted conflicts. The war will test two at the same time, and you have to win both.</li>
     <li>No one knows when a crisis will hit, but the odds rise every quiet year.</li>
     <li>The Rival gets stronger every year.</li>
-    <li>Only planes in the air can fight. Planes on the drawing board or in the depot don’t count.</li></ul>
-    <h3>Plane Design</h3>
+    <li>Only planes in the air can fight. Planes on the drawing board or in the depot don’t count.</li></ul></div>
+    <div><h3>Plane Design</h3>
     <ul><li>Every pound costs you speed, climb and range.</li>
     <li>Gadgets reduce reliability.</li>
     <li>You get one engineering choice a year.</li>
     <li>There will be breakthroughs in engines and aerodynamics. You can fund research to bring them sooner. You need a clean sheet design to use them.</li>
-    <li>You can retire old planes, or send them to the National Guard. The Guard costs half as much to run, and only fights in the war.</li></ul>
-    <h3>Politics</h3>
+    <li>You can retire old planes, or send them to the National Guard. The Guard costs half as much to run, and only fights in the war.</li></ul></div>
+    <div><h3>Politics</h3>
     <ul><li>Support is your budget. Run out and you lose the game.</li>
     <li>People will come to you with their own ideas for planes. Sometimes they’re bad.</li>
     <li>You can defer an idea by promising to study it. Studies cost money every year, and breaking a promise really hurts.</li>
     <li>Each plane has a maximum price. Exceed it and Congress will cut the number you can buy.</li>
-    <li>You can save money for a plane on the drawing board.</li></ul></div>
+    <li>You can save money for a plane on the drawing board.</li></ul></div></div>
     <p class="fact">The weights, speeds and prices are based on real American fighters of the 1950s. The light Lancer is very nearly an F-86A.</p>
     <div class="acts"><button class="main big" data-new>Go to work</button></div></section></main>`;
 }
@@ -107,7 +111,7 @@ function start(): string {
 function choice(g: State): string {
   const w = M.maybe(g).map((n) => `<b>${M.NEED[n].where}</b> (${M.NEED[n].ask})`);
   const card = (heavy: boolean) => { const d = M.lancer(heavy), t = { ...g, plane: d }, [a, b] = M.enough(t, d, g.year);
-    return `<section class="panel"><h2>The ${heavy ? 'heavy' : 'light'} Lancer</h2><div class="bloat">${draw(d)}</div><p>${heavy ? 'Goes further, and has 5,000 lb of room for other people’s ideas. Slower to climb, and costs more.' : 'Cheaper, and climbs better. It’s short of fuel, and it has 2,000 lb of room before the frame is full.'}</p>${stats(d)}
+    return `<section class="panel"><h2>The ${heavy ? 'heavy' : 'light'} Lancer</h2><div class="bloat">${draw(d)}</div><p>${heavy ? 'For bombers and long distances. It goes further, its radar sees further, and gadgets ground it half as often. It turns worse and costs more.' : 'For dogfights, and for buying in numbers. It’s cheaper, and turns and climbs better. It’s short of fuel, and has 2,000 lb of room before the frame is full.'}</p>${stats(d)}
       <p class="afford">This year’s money would buy <b>${n0(M.most(t))}</b>. On their own, it would take <b>${span(a, b)}</b> to match the Rival in a crisis this year.</p>${btn({ t: 'choose', heavy }, `Build the ${heavy ? 'heavy' : 'light'} one`, 'main big wide')}</section>`; };
   return `<main class="intro choose"><section class="sheetbox"><p class="stamp">1949</p><h1>Which Lancer?</h1><p>Both are sensible. The factory can only build one. Whitlock thinks the first crisis will be fought ${w[0]} or ${w[1]}.</p></section><div class="two">${card(false)}${card(true)}</div></main>`;
 }
@@ -155,7 +159,7 @@ function asks(g: State, d: Design, year: number): string {
 /** Pinned under the year, so the numbers a decision turns on are always in sight. */
 function pins(g: State): string {
   const o = M.outlook(g), w = M.maybe(g).map((n) => M.NEED[n].where), closed = g.plane.built >= g.plane.plan;
-  const plane = (d: Design, year: number, tag: string, gone = false) => { const p = M.price(d), lim = M.limit(d); return `<div class="pinrow"><b>${d.name}${gone ? '' : ` ${M.mark(d)}`}</b>${tag ? ` <span>${tag}</span>` : ''}${asks(g, d, year)}${gone ? '<span class="pin">line closed</span>' : `<span class="pin ${p > lim ? 'short' : ''}">${usd(p)}${d.plan > M.PLANS.at(-1)! ? `, Congress’s limit ${usd(lim)}` : ''}</span>`}</div>`; };
+  const plane = (d: Design, year: number, tag: string, gone = false) => { const p = M.price(d), lim = M.limit(d); return `<div class="pinrow ${d === g.next ? 'nxt' : 'now'}"><b>${d.name}${gone ? '' : ` ${M.mark(d)}`}</b>${tag ? ` <span>${tag}</span>` : ''}${asks(g, d, year)}${gone ? '<span class="pin">line closed</span>' : `<span class="pin ${p > lim ? 'short' : ''}">${usd(p)}${d.plan > M.PLANS.at(-1)! ? `, Congress’s limit ${usd(lim)}` : ''}</span>`}</div>`; };
   return `<div class="pinrow"><b>${M.isWar(g) ? 'The war' : 'Next crisis'}</b> <span>${w.join(M.isWar(g) ? ' and ' : ' or ')}</span><span class="pin ${o.lo >= o.sent ? 'ok' : o.hi < o.sent ? 'short' : ''}">yours worth ${span(o.lo, o.hi)} of ${o.sent} ${them(g).map((e) => `${e.name}s`).join(' or ')}</span><span class="pin">${$(M.left(g))} left of ${$(M.cash(g))}</span>${g.owed.length ? `<span class="pin ${g.owed.some((o) => o.due <= g.year + 1) ? 'short' : ''}">${g.owed.length} promised, ${g.owed.length > 1 ? 'first ' : ''}by ${Math.min(...g.owed.map((o) => o.due))}</span>` : ''}</div>${plane(g.plane, g.year, '', closed)}${g.next ? plane(g.next, g.ready, `ready ${g.ready}`) : ''}`;
 }
 const KIND: Record<Need, string> = { pole: 'Bomber interception', dogfight: 'Dogfight', long: 'The Long Way', front: 'Crowded front', small: 'Small war' };
@@ -170,7 +174,7 @@ function outlook(g: State): string {
   return `<div class="coming ${cls}" id="outlook"><h3>If ${war ? 'the war' : 'a crisis'} comes this year <span class="fact">${M.odds(g)}% chance</span></h3><p class="verdict ${cls}">${verdict}</p>
     <p class="how">${war ? 'Both at once, and you have to win both.' : 'One of these. Nobody knows which.'}</p>${M.bars(g).map(bar).join(`<p class="join">${war ? 'and' : 'or'}</p>`)}
     <p class="fact key"><i class="k sure"></i>have <i class="k add"></i>${buying ? `buying ${n0(buying)}` : 'buying'} <i class="k maybe"></i>maybe <i class="k need"></i>needed</p>
-    <p class="fact">They’d send ${theirs(g, o.sent)}. ${en.map((e) => `${e.name}: ${e.speed} mph, climbs ${n0(e.climb)}`).join('. ')}.</p>${war ? `<p class="hint">${M.hint(M.maybe(g))}</p>` : ''}</div>`;
+    ${fold('them', `They’d send ${o.sent}`, `<p class="fact">${theirs(g, o.sent)}. ${en.map((e) => `${e.name}: ${e.speed} mph, climbs ${n0(e.climb)}`).join('. ')}.</p>`)}${war ? `<p class="hint">${M.hint(M.maybe(g))}</p>` : ''}</div>`;
 }
 /** How many of the plane on sale it would take, on top of what's in service. */
 function wanted(g: State): string {
@@ -200,10 +204,10 @@ function feature(g: State, a: Act, name: string, what: string, to = ''): string 
 }
 const about = (id: string) => { const i = M.item(id); return `${i.good}${i.bad ? `. <span class="bad">${i.bad}</span>` : ''}`; };
 function visitor(g: State): string {
-  if (!g.visitor) return '<section class="panel"><h2>At the door</h2><p>Nobody. You check the corridor twice.</p></section>';
+  if (!g.visitor) return '<section class="panel"><h2>A visitor</h2><p>Nobody. You check the corridor twice.</p></section>';
   if (g.visitor === 'contest') return contest(g);
   const v = M.item(g.visitor), a = g.answer, d = M.drawing(g);
-  return `<section class="panel"><h2>At the door</h2><div class="visitor ${a ? 'done' : ''}"><div class="face">${portrait(v.who, !!a)}</div><div><h3>${v.by}</h3><p class="say">${md(v.say)}</p>
+  return `<section class="panel"><h2>A visitor</h2><div class="visitor ${a ? 'done' : ''}"><div class="face">${portrait(v.who, !!a)}</div><div><h3>${v.by}</h3><p class="say">${md(v.say)}</p>
     ${a ? `<p class="reply">${md(a === 'fit' ? v.card : a === 'later' ? v.later : v.no)}</p>${undoBtn('answer')}` : `<p><b>Wants: ${v.name[0]!.toLowerCase() === '2' ? v.name : v.name.replace(/^[A-Z](?=[a-z ])/, (c) => c.toLowerCase())} on the ${d.name}.</b> ${about(v.id)}.${useful(g, v.id)}</p><div class="rowbtns">
       ${M.aboard(d, v.id) ? btn({ t: 'answer', a: 'fit' }, `<span>Tell them ${d.items.includes(v.id) ? 'it’s already aboard' : 'it already has something better'}</span><span class="fact good">Costs nothing. Support +${v.likes ?? 1}</span>`) : feature(g, { t: 'answer', a: 'fit' }, 'Fit it', '')}
       ${M.aboard(d, v.id) ? '' : btn({ t: 'answer', a: 'later' }, `<span>“It’ll be in the next version”</span><span class="fact">A study: <b class="bad">$${M.studies(g, 1) - M.studies(g)}M a year</b>, from now until it’s aboard. If it isn’t by ${g.year + 3}: support −3, or ${less(g, 3)}</span>`)}
@@ -218,15 +222,15 @@ function owed(g: State): string {
 function contest(g: State): string {
   const a = g.answer, d = M.drawing(g);
   const row = (id: 'legs' | 'climb', label: string) => feature(g, { t: 'answer', a: id }, label, `${about(id)}.`);
-  return `<section class="panel"><h2>At the door, both at once</h2><div class="visitor ${a ? 'done' : ''}"><div class="face">${portrait('oakes', !!a)}${a ? '' : portrait('thackeray', false)}</div><div><h3>Gen. Oakes and Gen. Thackeray</h3><p class="say">“It should go <em>further</em>,” says General Oakes. “It should go <em>up</em>,” says General Thackeray. They’ve arranged a contest, for Saturday. There’s a cup. Each has already had his name put on it.</p>
+  return `<section class="panel"><h2>Two visitors, both at once</h2><div class="visitor ${a ? 'done' : ''}"><div class="face">${portrait('oakes', !!a)}${a ? '' : portrait('thackeray', false)}</div><div><h3>Gen. Oakes and Gen. Thackeray</h3><p class="say">“It should go <em>further</em>,” says General Oakes. “It should go <em>up</em>,” says General Thackeray. They’ve arranged a contest, for Saturday. There’s a cup. Each has already had his name put on it.</p>
     ${a ? `<p class="reply">${a === 'legs' ? 'General Oakes wins the cup. General Thackeray says it’s a long way to go for a cup.' : a === 'climb' ? 'General Thackeray wins the cup. General Oakes says it came down again awfully soon.' : 'You cancel Saturday. They leave together, which is worse.'}</p>${undoBtn('answer')}` : `<p><b>The ${d.name} can be built to win one of them.</b></p><div class="rowbtns">${row('legs', 'Build it for range')}${row('climb', 'Build it for climb')}${btn({ t: 'answer', a: 'no' }, `<span>Cancel the contest</span><span class="fact">${costs(g, 1)}</span>`)}</div>`}</div></div></section>`;
 }
 function stats(d: Design): string {
   const s = M.stats(d), over = d.weight - d.frame, p = M.price(d), lim = M.limit(d);
-  return `<div class="stats"><div><span>Speed</span><b>${s.speed}</b><span>mph</span></div><div><span>Climb</span><b>${n0(s.climb)}</b><span>feet a minute</span></div><div><span>Range, there and back</span><b>${s.radius}</b><span>miles out</span></div>
-    <div><span>Weight, empty</span><b class="${over > 0 ? 'bad' : ''}">${n0(d.weight)}</b><span>${over > 0 ? 'lb. The frame is overloaded, so each pound added needs another to hold it up' : `lb. The frame takes ${n0(d.frame)}`}</span></div><div><span>Turn</span><b>${s.turn}</b><span>degrees a second</span></div>
-    <div><span>Load</span><b>${n0(s.load)}</b><span>lb of bombs</span></div><div><span>Ready</span><b class="${s.ready < 0.6 ? 'bad' : ''}">${Math.round(s.ready * 100)}</b><span>of every 100 can fly today</span></div>
-    <div><span>Price each</span><b class="${p > lim ? 'bad' : ''}">${usd(p)}</b><span>${d.plan > M.PLANS.at(-1)! ? `Congress cuts the order above ${usd(lim)}` : 'Congress can’t cut it any further'}</span></div></div>
+  return `<div class="stats"><div><span>Speed</span><b>${s.speed}</b><span>mph</span></div><div><span>Climb</span><b>${n0(s.climb)}</b><span>feet a minute</span></div><div><span>Range</span><b>${s.radius}</b><span>miles out</span></div>
+    <div><span>Weight, empty</span><b class="${over > 0 ? 'bad' : ''}">${n0(d.weight)}</b><span>${over > 0 ? 'lb. Overloaded: each pound added needs another' : `lb, of ${n0(d.frame)}`}</span></div><div><span>Turn</span><b>${s.turn}</b><span>degrees a second</span></div>
+    <div><span>Load</span><b>${n0(s.load)}</b><span>lb of bombs</span></div><div><span>Ready</span><b class="${s.ready < 0.6 ? 'bad' : ''}">${Math.round(s.ready * 100)}</b><span>of 100 can fly</span></div>
+    <div><span>Price each</span><b class="${p > lim ? 'bad' : ''}">${usd(p)}</b><span>${d.plan > M.PLANS.at(-1)! ? `limit ${usd(lim)}` : 'can’t be cut further'}</span></div></div>
     <p class="fact">In the hangar because of: ${M.downtime(d).slice(0, 5).map(([w, n]) => `${w} (${n})`).join(', ')}.${d.items.includes('hardy') ? ' Easy maintenance wins back 4 in 10.' : ''}</p>
     <p class="fact">Armed with ${M.GUNS[s.gun]!.name}.${d.items.length ? ` Aboard: ${d.items.filter((i) => !M.item(i).gun).map((i) => M.item(i).name.toLowerCase()).join(', ') || 'nothing else'}.` : ''}</p>`;
 }
@@ -255,17 +259,17 @@ function depot(g: State): string {
   const now = M.outlook(g), gone = M.outlook({ ...g, fleet: g.fleet.map((b) => (kinds.includes(b) && (!v || M.titled(b) === v) ? { ...b, away: true } : b)) }), n = kinds.filter((b) => !v || M.titled(b) === v).reduce((t, b) => t + b.n, 0);
   const pick = kinds.length > 1 ? `<div class="acts send" role="group" aria-label="Which ones to send"><button data-send="" class="${v ? '' : 'picked'}">All of them</button>${kinds.map((b) => `<button data-send="${M.titled(b)}" class="${v === M.titled(b) ? 'picked' : ''}">Only the ${M.titled(b)}s</button>`).join('')}</div>` : '';
   const list = (xs: typeof all) => `<div class="rowbtns">${xs.map((x) => job(g, x, v)).join('')}</div>`;
-  return `<h3>Refit the ones you’ve got <span class="fact">${g.refit ? 'Done for this year' : 'One job a year. Numbers are what your whole fleet would be worth when they’re back'}</span></h3>${g.refit ? `<p class="reply">They’re in pieces at the depot until ${g.year + 1}. Everybody has been asked not to have a crisis.</p>${undoBtn('refit')}` : `${pick}<p class="away">These <b>${n0(n)}</b> would be at the depot until ${g.year + 1}. If it comes this year (<b>${M.odds(g)}%</b>), what’s left would be worth <b class="bad">${span(gone.lo, gone.hi)}</b> of ${gone.sent}, not ${span(now.lo, now.hi)}.</p>${list(can)}${rest.length ? `<details><summary>Jobs that wouldn’t help, or that you can’t afford</summary>${list(rest)}</details>` : ''}`}`;
+  return `<h3>Refit the ones you’ve got <span class="fact">${g.refit ? 'Done for this year' : 'One job a year. Numbers are what your whole fleet would be worth when they’re back'}</span></h3>${g.refit ? `<p class="reply">They’re in pieces at the depot until ${g.year + 1}. Everybody has been asked not to have a crisis.</p>${undoBtn('refit')}` : `${pick}<p class="away">These <b>${n0(n)}</b> would be at the depot until ${g.year + 1}. If it comes this year (<b>${M.odds(g)}%</b>), what’s left would be worth <b class="bad">${span(gone.lo, gone.hi)}</b> of ${gone.sent}, not ${span(now.lo, now.hi)}.</p>${list(can)}${rest.length ? fold('jobs', 'Jobs that wouldn’t help, or that you can’t afford', list(rest)) : ''}`}`;
 }
 function workshop(g: State): string {
   const d = g.plane, closed = d.built >= d.plan;
   const list = (fs: Fix[]) => `<div class="rowbtns">${fs.map((f) => feature(g, { t: 'fix', f }, ...fixLabel(g, f))).join('')}</div>`;
   const fs = M.fixes(g), want = (f: string) => /^(engine|corner|stretch)/.test(f) || (f.startsWith('fit:') && (M.helps(f.slice(4)).some((n) => M.maybe(g).includes(n)) || M.item(f.slice(4)).gun || g.owed.some((o) => o.id === f.slice(4))));
-  const add = fs.filter(want), more = fs.filter((f) => f.startsWith('fit:') && !want(f)), off = fs.filter((f) => /^(drop|mend)/.test(f)), fold = (title: string, x: Fix[]) => (x.length && !g.fixed ? `<details><summary>${title}</summary>${list(x)}</details>` : '');
+  const add = fs.filter(want), more = fs.filter((f) => f.startsWith('fit:') && !want(f)), off = fs.filter((f) => /^(drop|mend)/.test(f)), folded = (id: string, title: string, x: Fix[]) => (x.length && !g.fixed ? fold(id, title, list(x)) : '');
   return `<section class="panel"><div class="chead"><h2>The ${d.name}${closed ? '' : ` ${M.mark(d)}`}</h2><span class="fact">Designed in ${d.begun}. ${d.built} bought, of ${Math.max(d.plan, d.built)} ordered</span></div>
-    ${g.year === M.FIRST ? undoBtn('choose', 'Undo: pick a Lancer again') : ''}<div class="bloat">${draw(d)}</div>${stats(d)}
+    ${g.year === M.FIRST ? undoBtn('choose', 'Undo: pick a Lancer again') : ''}<div class="look"><div class="bloat">${draw(d)}</div><div>${stats(d)}</div></div>
     ${closed ? `<p class="bad"><b>The line has closed.</b> Congress won’t buy any more of these, whatever you do to them.${g.next ? '' : ' Start again, or fight with what you have.'}</p>` : ''}
-    ${M.depot(g) ? `${g.next ? `<p>Your engineers are all working on the ${g.next.name}.${closed ? '' : ' You can still buy this one, as it is.'}</p>` : ''}${depot(g)}` : `<h3>One more fix <span class="fact">One a year. ${g.fixed ? 'Done for this year' : 'Percentages are what each plane is worth in a fight, and its price'}</span></h3>${g.fixed ? '<p class="reply">It’s done. The engineers are looking at it from different angles.</p>' + undoBtn('fix') : list(add)}${fold('Fit something else', more)}${fold('Take something out, or fix a fault', off)}`}</section>`;
+    ${M.depot(g) ? `${g.next ? `<p>Your engineers are all working on the ${g.next.name}.${closed ? '' : ' You can still buy this one, as it is.'}</p>` : ''}${depot(g)}` : `<h3>One more fix <span class="fact">One a year. ${g.fixed ? 'Done for this year' : 'Percentages are what each plane is worth in a fight, and its price'}</span></h3>${g.fixed ? '<p class="reply">It’s done. The engineers are looking at it from different angles.</p>' + undoBtn('fix') : list(add)}${folded('more', 'Fit something else', more)}${folded('off', 'Take something out, or fix a fault', off)}`}</section>`;
 }
 /** How far today's money would go on the plane being drawn, against how many it would take. */
 function afford(g: State): string {
@@ -274,7 +278,7 @@ function afford(g: State): string {
 }
 function clean(g: State): string {
   const n = g.next;
-  if (n) return `<section class="panel clean"><div class="chead"><h2>The ${n.name}</h2><span class="fact">A clean sheet from ${n.begun}. Ready in ${g.ready}</span></div><div class="bloat">${draw(n)}</div>${stats(n)}${afford(g)}${undoBtn('clean', `Undo: don’t start the ${n.name}`)}</section>`;
+  if (n) return `<section class="panel clean"><div class="chead"><h2>The ${n.name}</h2><span class="fact">A clean sheet from ${n.begun}. Ready in ${g.ready}</span></div><div class="look"><div class="bloat">${draw(n)}</div><div>${stats(n)}</div></div>${afford(g)}${undoBtn('clean', `Undo: don’t start the ${n.name}`)}</section>`;
   const can = M.possible(g, M.blank(g.year, false)).map((i) => i.id), all = [...new Set(['radar', 'crew', ...can])].filter((i) => M.item(i).from <= g.year);
   picks ??= all.filter((i) => g.owed.some((o) => o.id === i));
   const a: Act = { t: 'clean', long, items: picks }, no = M.refuse(g, a), t = no ? null : M.act(g, a).next!, q = t && M.stats(t);
@@ -283,16 +287,17 @@ function clean(g: State): string {
     const base = M.act(g, { t: 'clean', long, items: rest }).next, more = M.act(g, { t: 'clean', long, items: [...rest, id] }).next;
     return `<label class="feature pickrow"><input type="checkbox" data-pick="${id}" ${picks!.includes(id) ? 'checked' : ''}><span class="body"><span class="line"><b>${it.name}</b>${o ? `<span class="to">Promised to ${it.by} by ${o.due}</span>` : ''}</span>${base && more ? cells(g, base, more, g.year + M.YEARS) : ''}<span class="what">${about(id)}. <span class="fact weigh">${it.lb || it.each ? `${n0(it.lb)} lb, ${usd(more ? M.each(more, id) : it.each)}` : ''}</span></span></span></label>`;
   };
+  // What the coming fight wants, guns, promises and anything chosen. The rest is folded away.
+  const main = (id: string) => picks!.includes(id) || id === 'tooling' || !!M.item(id).gun || g.owed.some((o) => o.id === id) || M.helps(id).some((n) => M.maybe(g).includes(n)), rest = all.filter((id) => !main(id));
   return `<section class="panel clean"><h2>Start again</h2><p>${g.year > g.plane.begun ? `Engines and wings have moved on since you began the ${g.plane.name}. A clean sheet begun now` : 'Next year’s engines will be better than this year’s. A clean sheet begun now'} will be ready in <b>${g.year + M.YEARS}</b>. Until then it costs <b>${$(M.DRAW)} a year</b>, and the ${g.plane.name} gets no more fixes.</p>
     ${M.rumors(g).map((r) => `<div class="rumor"><p><b>${r.rumor}</b></p><p>A breakthrough is coming ${r.sure ? `in <b>${g.year + 1}</b>` : `in <b>${g.year + 1} or ${g.year + 2}</b>`}. A plain light plane begun now would do ${r.now.speed} mph. Begun after it, <b>about ${r.then.speed} mph</b>, and it would cost more.</p></div>`).join('')}
-    <div class="acts"><label class="pick"><input type="radio" name="size" data-long="0" ${long ? '' : 'checked'}> Light, for speed and climb</label><label class="pick"><input type="radio" name="size" data-long="1" ${long ? 'checked' : ''}> Long, for range and room to grow</label></div>
-    <h3>Design in from the start</h3><p class="fact">Cheaper and lighter than adding it later. What people got onto the last plane doesn’t bind this one, unless you’ve promised it.</p><div class="picks">${all.map(row).join('')}</div>
+    <div class="acts"><label class="pick"><input type="radio" name="size" data-long="0" ${long ? '' : 'checked'}> Light, for dogfights and numbers</label><label class="pick"><input type="radio" name="size" data-long="1" ${long ? 'checked' : ''}> Heavy, for bombers and long distances</label></div>
+    <h3>Design in from the start</h3><p class="fact">Cheaper and lighter than adding it later. What people got onto the last plane doesn’t bind this one, unless you’ve promised it.</p><div class="picks">${all.filter(main).map(row).join('')}</div>${rest.length ? fold('picks', `${rest.length} more ideas`, `<div class="picks">${rest.map(row).join('')}</div>`) : ''}
     ${t && q ? `<table><tr><th></th><th>Speed</th><th>Climb</th><th>Turn</th><th>Range</th><th>Load</th><th>Ready</th><th>Price</th></tr>${[[t.name, q, M.price(t)] as const, [g.plane.name, M.stats(g.plane), M.price(g.plane)] as const].map(([n1, x, p], i) => `<tr><td>${i ? `${n1}, now` : `<b>${n1}</b>, if nobody has any more ideas`}</td><td>${x.speed} mph</td><td>${n0(x.climb)}</td><td>${x.turn}</td><td>${x.radius} miles</td><td>${n0(x.load)} lb</td><td>${Math.round(x.ready * 100)}</td><td>${usd(p)}</td></tr>`).join('')}</table>${afford(M.act(g, a))}` : ''}
     ${btn(a, `Start the ${t?.name ?? 'next one'}<br><span class="fact">${costs(g, M.CLEAN)}</span>`, 'wide')}${no ? `<p class="fact">${no}.</p>` : ''}</section>`;
 }
 function money(g: State): string {
-  const l = M.left(g);
-  return `<p class="left"><span>Left</span><b>${$(l)}</b></p><p class="fact">Half of what’s left disappears. You can hide the other half until next year.</p>`;
+  return `<p class="left"><span>Left</span><b>${$(M.left(g))}</b></p>${M.left(g) >= 1 ? '<p class="fact">Half of what’s left disappears. The other half is hidden until next year.</p>' : ''}`;
 }
 /** The people who find things out. They can't say when. */
 function research(g: State): string {
@@ -309,18 +314,16 @@ function ahead(g: State): string {
   const n = g.next; if (!n) return '';
   if (!M.canEarly(g)) return `<p class="fact">You can buy the ${n.name} from ${g.ready - 1}, a year before it’s finished, if you can’t wait.</p>`;
   const m = M.mostEarly(g);
-  return `<h3>Buy the ${n.name} X, unfinished, at ${usd(M.earlyPrice(n))} <span class="fact" id="many2">${g.ahead} of ${m} possible</span></h3>
-    <p class="fact">They fight this year. They cost a quarter more, one in four can’t fly, and the rest fight half as well as finished ones. Nobody will ever finish them.</p>
-    <input type="range" min="0" max="${m}" value="${g.ahead}" id="early" aria-label="How many to buy before it’s finished" ${m ? '' : 'disabled'}>
-    <div class="acts">${btn({ t: 'early', n: 0 }, 'None')}${btn({ t: 'early', n: Math.floor(m / 2) }, 'Half')}${btn({ t: 'early', n: m }, `All ${m}`)}${undoBtn('early')}</div>`;
+  if (g.ahead) unfolded.add('early');
+  return fold('early', `Or buy the ${n.name} X now, unfinished, at ${usd(M.earlyPrice(n))} <span class="fact" id="many2">${g.ahead} of ${m}</span>`, `<p class="fact">They fight this year. They cost a quarter more, one in four can’t fly, and the rest fight half as well as finished ones. Nobody will ever finish them.</p>
+    <div class="slide"><input type="range" min="0" max="${m}" value="${g.ahead}" id="early" aria-label="How many to buy before it’s finished" ${m ? '' : 'disabled'}><div class="acts">${btn({ t: 'early', n: 0 }, 'None')}${btn({ t: 'early', n: Math.floor(m / 2) }, 'Half')}${btn({ t: 'early', n: m }, 'All')}${undoBtn('early')}</div></div>`);
 }
 /** The jar: money for the plane that's still being drawn. */
 function jar(g: State): string {
   const n = g.next; if (!n) return '';
   const m = M.mostSave(g);
-  return `<h3>Save for the ${n.name} <span class="fact" id="many3">${$(g.save)} of ${$(m)} possible</span></h3>
-    <input type="range" min="0" max="${m}" value="${g.save}" id="save" aria-label="How much to save, in millions" ${m ? '' : 'disabled'}>
-    <div class="acts">${btn({ t: 'save', n: 0 }, 'None')}${btn({ t: 'save', n: Math.floor(m / 2) }, 'Half')}${btn({ t: 'save', n: m }, `All ${$(m)}`)}${undoBtn('save')}</div>
+  return `<h3>Save for the ${n.name} <span class="fact" id="many3">${$(g.save)} of ${$(m)}</span></h3>
+    <div class="slide"><input type="range" min="0" max="${m}" value="${g.save}" id="save" aria-label="How much to save, in millions" ${m ? '' : 'disabled'}><div class="acts">${btn({ t: 'save', n: 0 }, 'None')}${btn({ t: 'save', n: Math.floor(m / 2) }, 'Half')}${btn({ t: 'save', n: m }, 'All')}${undoBtn('save')}</div></div>
     <p id="injar">${injar(g)}</p>`;
 }
 function injar(g: State): string {
@@ -329,16 +332,20 @@ function injar(g: State): string {
 }
 function ledger(g: State): string {
   const m = M.most(g), d = g.plane;
-  return `<aside class="panel ledger"><h2>Buy planes</h2>${outlook(g)}<ul class="money">${M.income(g).map(([n, x]) => `<li><span>${n}</span><b class="${x < 0 ? 'bad' : ''}">${$(x)}</b></li>`).join('')}</ul>
-    ${d.built >= d.plan ? `<p class="fact">The ${d.name} line has closed.</p>` : `<h3>Buy the ${d.name} ${M.mark(d)}, at ${usd(M.price(d))} <span class="fact" id="many">${g.order} of ${m} possible</span></h3>
-    <input type="range" min="0" max="${m}" value="${g.order}" id="order" aria-label="How many to buy" ${m ? '' : 'disabled'}>
-    <div class="acts">${btn({ t: 'order', n: 0 }, 'None')}${btn({ t: 'order', n: Math.floor(m / 2) }, 'Half')}${btn({ t: 'order', n: m }, `All ${m}`)}${undoBtn('order')}</div>
+  return `<aside class="panel ledger"><h2 class="only-phone">Buy planes</h2>${outlook(g)}
+    ${d.built >= d.plan ? `<p class="fact">The ${d.name} line has closed.</p>` : `<h3>Buy the ${d.name} ${M.mark(d)}, at ${usd(M.price(d))} <span class="fact" id="many">${g.order} of ${m}</span></h3>
+    <div class="slide"><input type="range" min="0" max="${m}" value="${g.order}" id="order" aria-label="How many to buy" ${m ? '' : 'disabled'}><div class="acts">${btn({ t: 'order', n: 0 }, 'None')}${btn({ t: 'order', n: Math.floor(m / 2) }, 'Half')}${btn({ t: 'order', n: m }, 'All')}${undoBtn('order')}</div></div>
     <p id="wanted">${wanted(g)}</p>`}
     ${ahead(g)}
     ${jar(g)}
     <div id="money">${money(g)}</div>
-    ${owed(g)}
-    <button class="main big wide" id="go" data-act='{"t":"submit"}' ${M.refuse(g, { t: 'submit' }) ? 'disabled' : ''}>${goLabel(g)}</button>${M.refuse(g, { t: 'submit' }) ? `<p class="bad">${M.refuse(g, { t: 'submit' })}.</p>` : ''}<p class="fact">${g.plane.items.includes('hook') ? 'The Navy is leaving your money alone, because of the hook.' : 'Buy nothing, and the Navy gets $3M a year more of what was yours.'}</p>${today.length ? `<button class="undo wide" data-reset>Start ${g.year} again</button>` : ''}</aside>`;
+    ${fold('money', `This year’s money: ${$(M.cash(g))}`, `<ul class="money">${M.income(g).map(([n, x]) => `<li><span>${n}</span><b class="${x < 0 ? 'bad' : ''}">${$(x)}</b></li>`).join('')}</ul><p class="fact">${g.plane.items.includes('hook') ? 'The Navy is leaving your money alone, because of the hook.' : 'Buy nothing, and the Navy gets $3M a year more of what was yours.'}</p>`)}
+    ${g.owed.length ? owed(g) : ''}</aside>`;
+}
+/** Always at the bottom of the screen: on to next year, or whatever has to be decided first. */
+function goBar(g: State): string {
+  const no = M.refuse(g, { t: 'submit' });
+  return `${today.length ? `<button class="undo" data-reset>Start ${g.year} again</button>` : '<span></span>'}${no ? `${tab === 'door' ? `<p><b>${no}</b></p>` : `<button class="main big" data-tab="door" data-top>${no}</button>`}` : `<button class="main big" id="go" data-act='{"t":"submit"}'>${goLabel(g)}</button>`}`;
 }
 /** Saying goodbye to a version: who minds, and what they'd settle for. */
 function goodbye(g: State): string {
@@ -390,12 +397,27 @@ function ending(g: State): string {
     <section class="sheetbox card">${chart(g)}${names.map((n) => { const d = cur.find((c) => c.name === n); return `<h2>${n.toUpperCase()}</h2>${d ? `<div class="bloat">${draw(d)}</div>` : ''}<ul>${g.card.filter((c) => c.name === n).map((c) => `<li><b>${c.year}</b> ${c.text}</li>`).join('')}</ul>`; }).join('')}
     <div class="acts"><button class="main big" data-new>Again</button><button data-copy>${copied ? 'Copied' : 'Copy the log'}</button></div></section></main>`;
 }
-const tabs = (g: State) => ([['now', 'This year', `${g.visitor && !g.answer ? 'Somebody’s at the door' : `The ${g.plane.name}`}`], ['next', 'The next plane', g.next ? `The ${g.next.name}, ready ${g.ready}` : M.rumors(g).length ? 'A rumor' : 'Nothing being drawn']] as const).map(([id, name, sub]) => `<button role="tab" aria-selected="${tab === id}" data-tab="${id}" class="${tab === id ? 'on' : ''}"><b>${name}</b><span>${sub}</span></button>`).join('');
-/** One line about the other tab, so that starting again isn't forgotten. */
+function tabs(g: State): string {
+  const closed = g.plane.built >= g.plane.plan, wait = !!g.visitor && !g.answer, n = g.fleet.reduce((q, b) => q + b.n, 0);
+  const all: [Tab, string, string, boolean?][] = [['door', g.visitor === 'contest' ? 'Visitors' : 'Visitor', wait ? 'Needs a decision' : g.visitor ? 'Answered' : 'Nobody', wait],
+    ['plane', `The ${g.plane.name}`, closed ? 'Line closed' : g.next ? 'No more fixes' : g.fixed ? 'Fixed this year' : 'One fix to make'],
+    ['next', g.next ? `The ${g.next.name}` : 'Next plane', g.next ? `Ready ${g.ready}` : 'Not started', closed && !g.next],
+    ['lab', 'Research', g.lab ? 'Paid for' : M.rumors(g).length ? 'A rumor' : 'Quiet'], ['fleet', 'In service', `${n0(n)} planes`], ['buy', 'Buy planes', `${$(M.left(g))} left`]];
+  return all.map(([id, name, sub, hot]) => `<button role="tab" aria-selected="${tab === id}" data-tab="${id}" data-top class="${tab === id ? 'on' : ''} ${hot ? 'hot' : ''}"><b>${name}</b><span>${sub}</span></button>`).join('');
+}
+/** One line about the next plane, so that starting again isn't forgotten. */
 function nextLine(g: State): string {
   const closed = g.plane.built >= g.plane.plan, r = M.rumors(g);
   const say = g.next ? `The <b>${g.next.name}</b> is being drawn, and will be ready in <b>${g.ready}</b>.` : `${closed ? `<b class="bad">The ${g.plane.name} line has closed, and nothing is being drawn.</b>` : 'Nothing is being drawn.'} Started now, a new plane would be ready in <b>${g.year + M.YEARS}</b>.`;
   return `<section class="panel nextline ${closed && !g.next ? 'alarmed' : ''}"><p>${say}${g.lab ? ` The ${g.lab === 'engines' ? 'engine' : 'wing'} people have been paid.` : ''}${r.map((x) => ` <em>${x.rumor}</em> Something’s coming in <b>${x.sure ? g.year + 1 : `${g.year + 1} or ${g.year + 2}`}</b>.`).join('')}</p><button data-tab="next" data-top>${g.next ? `See the ${g.next.name}` : 'The next plane'}</button></section>`;
+}
+/** What's in the chosen tab. A phone hides this while the buying tab is open. */
+function body(g: State, now: number): string {
+  if (tab === 'plane') return workshop(g);
+  if (tab === 'next') return clean(g);
+  if (tab === 'lab') return research(g);
+  if (tab === 'fleet') return `${fleet(g)}${g.trail.length > 1 ? `<section class="panel"><h2>So far</h2>${chart(g)}</section>` : ''}`;
+  return `${g.quiet ? `<p class="quiet">${['', 'A quiet year. Whitlock says he didn’t care for it.', 'Another quiet year. People have started to whistle.', 'A third quiet year. The whistling has stopped.', 'Four quiet years. Whitlock has bought a boat.'][now]}</p>` : ''}${visitor(g)}${nextLine(g)}`;
 }
 function render(): void {
   const g = s;
@@ -403,23 +425,24 @@ function render(): void {
   if (g.phase === 'choice') { app.innerHTML = choice(g); return; }
   if (g.phase === 'end') { app.innerHTML = ending(g); return; }
   const now = Math.min(g.quiet, 4);
-  const head = `<header><div class="year"><b>${g.year}</b><span>${['Two crises, then the war', 'One more crisis, then the war', 'The next one is the war'][g.past]}</span></div><div>Chance this year <span class="odds">${M.ODDS.map((o, i) => `<i class="${i === now ? 'now' : i < now ? 'past' : ''}">${o}</i>`).join('')}</span>%</div><div>Congress’s support ${pips(g.support, 10)} <span class="worth">${g.support} of 10. Each is worth $${M.worthOf(g)}M a year</span> ${g.support <= 2 ? '<b class="alarm">At 0 you’re out</b>' : ''}</div>${g.phase === 'desk' ? `<div id="pins">${pins(g)}</div>` : ''}</header>`;
+  const head = `<header class="on-${tab}"><div class="year"><b>${g.year}</b><span>${['Two crises, then the war', 'One more crisis, then the war', 'The next one is the war'][g.past]}</span></div><div>Chance this year <span class="odds">${M.ODDS.map((o, i) => `<i class="${i === now ? 'now' : i < now ? 'past' : ''}">${o}</i>`).join('')}</span>%</div><div>Congress’s support ${pips(g.support, 10)} <span class="worth">${g.support} of 10. Each is worth $${M.worthOf(g)}M a year</span> ${g.support <= 2 ? '<b class="alarm">At 0 you’re out</b>' : ''}</div>${g.phase === 'desk' ? `<div id="pins">${pins(g)}</div>` : ''}</header>`;
   app.innerHTML = g.phase === 'news' ? `${head}<main class="intro">${newsPage(g)}</main>`
-    : `${head}<main class="desk">${g.quiet ? `<p class="quiet">${['', 'A quiet year. Whitlock says he didn’t care for it.', 'Another quiet year. People have started to whistle.', 'A third quiet year. The whistling has stopped.', 'Four quiet years. Whitlock has bought a boat.'][now]}</p>` : ''}<div class="side"><div class="tabs" role="tablist">${tabs(g)}</div>${tab === 'now' ? `${visitor(g)}${nextLine(g)}${workshop(g)}` : `${clean(g)}${research(g)}`}</div><div class="side">${ledger(g)}${tab === 'now' ? fleet(g) : ''}${tab === 'now' && g.trail.length > 1 ? `<section class="panel"><h2>So far</h2>${chart(g)}</section>` : ''}</div></main>${msg ? `<p class="toast" role="status">${msg}</p>` : ''}`;
+    : `${head}<main class="desk on-${tab}"><div class="tabs" role="tablist">${tabs(g)}</div><div class="side body">${body(g, now)}</div><div class="side buying">${ledger(g)}</div></main><div class="gobar" id="gobar">${goBar(g)}</div>${msg ? `<p class="toast" role="status">${msg}</p>` : ''}`;
   document.documentElement.style.setProperty('--head', `${document.querySelector('header')?.offsetHeight ?? 0}px`);
 }
 app.addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLElement>('button'); if (!b) return;
-  if ('new' in b.dataset) { const q = new URLSearchParams(location.search).get('seed'); s = M.newGame(q ? Number(q) : Math.floor(Math.random() * 1e9)); begin = s; today = []; log = []; lesson = null; game++; msg = ''; copied = false; picks = null; long = false; tab = 'now'; render(); scrollTo(0, 0); }
+  if ('new' in b.dataset) { const q = new URLSearchParams(location.search).get('seed'); s = M.newGame(q ? Number(q) : Math.floor(Math.random() * 1e9)); begin = s; today = []; log = []; lesson = null; game++; msg = ''; copied = false; picks = null; long = false; tab = 'door'; render(); scrollTo(0, 0); }
   else if (b.dataset.retire !== undefined) { retiring = b.dataset.retire ? { v: b.dataset.retire } : null; snub = []; render(); }
   else if (b.dataset.tab) { tab = b.dataset.tab as typeof tab; render(); if (b.dataset.top !== undefined) scrollTo(0, 0); }
   else if (b.dataset.send !== undefined) { sending = b.dataset.send || null; render(); }
   else if (b.dataset.snub) { const id = b.dataset.snub; snub = snub.includes(id) ? snub.filter((x) => x !== id) : [...snub, id]; render(); }
   else if (b.dataset.undo) undo(Number(b.dataset.undo));
   else if ('reset' in b.dataset) { s = begin; retiring = null; today = []; msg = ''; picks = null; long = false; render(); scrollTo(0, 0); }
-  else if ('copy' in b.dataset) { const t = JSON.stringify({ prototype: 'spiral', rules: 21, seed: s!.seed, log }); navigator.clipboard.writeText(t).catch(() => prompt('Copy this:', t)); copied = true; render(); }
+  else if ('copy' in b.dataset) { const t = JSON.stringify({ prototype: 'spiral', rules: M.RULES, seed: s!.seed, log }); navigator.clipboard.writeText(t).catch(() => prompt('Copy this:', t)); copied = true; render(); }
   else if (b.dataset.act) go(JSON.parse(b.dataset.act) as Act);
 });
+app.addEventListener('toggle', (e) => { const d = e.target as HTMLDetailsElement, id = d.dataset?.fold; if (id && d.isConnected) unfolded[d.open ? 'add' : 'delete'](id); }, true);
 app.addEventListener('change', (e) => {
   const t = e.target as HTMLInputElement;
   if (t.dataset.long) { long = t.dataset.long === '1'; render(); }
@@ -436,7 +459,7 @@ app.addEventListener('input', (e) => {
   const t = e.target as HTMLInputElement; if (!['order', 'early', 'save'].includes(t.id) || !s) return;
   s = t.id === 'order' ? { ...s, order: Number(t.value) } : t.id === 'early' ? { ...s, ahead: Number(t.value) } : { ...s, save: Number(t.value) };
   document.getElementById('outlook')!.outerHTML = outlook(s); document.getElementById('money')!.innerHTML = money(s); document.getElementById('pins')!.innerHTML = pins(s);
-  if (t.id === 'order') document.getElementById('many')!.textContent = `${s.order} of ${M.most(s)} possible`; else if (t.id === 'early') document.getElementById('many2')!.textContent = `${s.ahead} of ${M.mostEarly(s)} possible`; else { document.getElementById('many3')!.textContent = `${$(s.save)} of ${$(M.mostSave(s))} possible`; document.getElementById('injar')!.innerHTML = injar(s); }
-  document.getElementById('go')!.textContent = goLabel(s); if (t.id === 'early') { const w = document.getElementById('wanted'); if (w) w.innerHTML = wanted(s); }
+  if (t.id === 'order') document.getElementById('many')!.textContent = `${s.order} of ${M.most(s)}`; else if (t.id === 'early') document.getElementById('many2')!.textContent = `${s.ahead} of ${M.mostEarly(s)}`; else { document.getElementById('many3')!.textContent = `${$(s.save)} of ${$(M.mostSave(s))}`; document.getElementById('injar')!.innerHTML = injar(s); }
+  document.getElementById('gobar')!.innerHTML = goBar(s); if (t.id === 'early') { const w = document.getElementById('wanted'); if (w) w.innerHTML = wanted(s); }
 });
 render();

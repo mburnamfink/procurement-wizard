@@ -90,3 +90,26 @@ html { scroll-padding-top: calc(var(--head, 56px) + 12px); }
 @media (max-width: 899px) { .nextline { flex-wrap: wrap; } .tabs button { padding: 6px 9px; } .tabs b { font-size: 16px; } .tabs span { font-size: 11px; } }
 .findings { padding: 0; margin: 8px 0; list-style: none; } .findings li { border-left: 4px solid var(--red); padding: 2px 0 2px 12px; margin: 12px 0; } .findings h3 { margin: 0 0 2px; } .findings .then { font-size: 15px; } .steps { padding-left: 22px; } #injar { font-size: 14.5px; margin-bottom: 8px; }
 .rules h3 { font-size: 20px; margin: 18px 0 4px; } .rules ul { list-style: disc; padding-left: 22px; } .rules li { margin: 4px 0; } .rules { margin-bottom: 18px; }
+/* One job per tab. Buying stays beside them, and the way on to next year stays at the bottom. */
+main.desk { padding: 10px 12px 84px; grid-template-columns: minmax(0, 1fr) 380px; gap: 10px 14px; }
+.tabs { grid-column: 1 / -1; grid-template-columns: repeat(5, 1fr); } .tabs [data-tab=buy] { display: none; } .tabs button { padding: 5px 12px; } .tabs b { font-size: 17px; } .tabs .hot span { color: var(--red); font-weight: 700; }
+.buying { position: sticky; top: calc(var(--head, 100px) + 10px); } .quiet { padding: 0; }
+.gobar { position: fixed; inset: auto 0 0; z-index: 6; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 64px; padding: 7px max(12px, calc((100vw - 1216px) / 2)); background: var(--ink); color: var(--paper); font-size: 18px; } .gobar .undo { margin: 0; background: none; color: var(--paper); border-color: #8d9a9c; } .gobar .undo:hover { background: #33444f !important; } .toast { bottom: 78px; }
+.look { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; align-items: center; } .look .bloat svg { width: 100%; }
+.stats { gap: 5px; margin: 6px 0; } .stats div { padding: 3px 7px; border-width: 1px; } .stats b { font-size: 19px; } .stats span { display: block; font-size: 11.5px; }
+.choose .bloat svg { max-width: 260px; } .choose .sheetbox { padding: 14px 24px; margin-bottom: 0; } .choose .two { margin-top: 10px; }
+.ledger { padding: 10px 16px 12px; } .ledger .acts button { min-height: 34px; padding: 3px 11px; } .ledger summary { padding: 4px 0; min-height: 0; font-size: 15px; } .ledger h3 { margin-top: 8px; }
+@media (min-width: 900px) { .intro.first { max-width: 1240px; } .intro.first .rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 28px; } .workshop .rowbtns, .body > .panel:not(.clean) > .rowbtns { grid-template-columns: 1fr 1fr; } .body > .panel details .rowbtns { grid-template-columns: 1fr 1fr; } .body .panel > .rowbtns .cells, .body details .rowbtns .cells { gap: 0 9px; } .body .panel > .rowbtns .cell, .body details .cell { font-size: 12.5px; } }
+@media (max-width: 899px) {
+  main.desk { grid-template-columns: minmax(0, 1fr); padding: 6px 6px 76px; } .tabs { grid-template-columns: repeat(3, 1fr); gap: 4px; } .tabs [data-tab=buy] { display: block; } .tabs button { padding: 3px 7px; } .tabs b { font-size: 14px; } .tabs span { font-size: 10.5px; }
+  .desk:not(.on-buy) .buying, .on-buy .body { display: none; } .buying { position: static; }
+  .look { grid-template-columns: minmax(0, 1fr); gap: 0; } .look .bloat svg { width: 170px; } .choose .bloat svg { width: 150px; } .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; } .stats div { padding: 2px 4px; } .stats b { font-size: 15px; } .stats span { font-size: 9.5px; }
+  .gobar { padding: 6px 8px; min-height: 56px; font-size: 15px; } .gobar button { font-size: 14px; padding: 6px 10px; }
+}
+.slide { display: grid; grid-template-columns: minmax(90px, 1fr) auto; gap: 10px; align-items: center; } .slide .acts { margin: 0; gap: 4px; flex-wrap: nowrap; } .ledger .slide .acts button { padding: 2px 8px; min-height: 32px; font-size: 14px; } .ledger input[type=range] { height: 32px; }
+.ledger h3 { font-size: 15.5px; margin: 6px 0 2px; } .ledger .coming { margin-bottom: 6px; padding-bottom: 6px; } .ledger .fact { font-size: 12px; } .kind > p { margin-top: 3px; } .kind .outbar { height: 15px; } .kind .outbar .need { height: 23px; } .ledger #wanted, .ledger #injar { font-size: 14px; line-height: 1.3; margin-bottom: 4px; } .ledger .left { font-size: 18px; } .ledger .hint { font-size: 14px; line-height: 1.3; margin-top: 4px; }
+.feature .what.fact { font-size: 12px; line-height: 1.35; }
+@media (min-width: 900px) { .only-phone { display: none; } }
+@media (max-width: 899px) { .rowbtns .cells.jobs.n2 { grid-template-columns: 1.4fr 1fr; } header .pinrow.now, header .pinrow.nxt { display: none; } header.on-plane .now, header.on-buy .now, header.on-next .nxt { display: flex; } .feature .what { font-size: 13px; } .rowbtns button { padding: 5px 8px; } }
+.body .chart { display: block; max-width: 460px; margin: 0 auto; }
+@media (min-width: 900px) { .buying { max-height: calc(100vh - var(--head, 100px) - 84px); overflow-y: auto; } }

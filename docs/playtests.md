@@ -15,6 +15,25 @@ The browser saves every decision, so a whole campaign can be replayed.
 - It replays only on the rules it was played with. Raise `RULES` in `src/core/rules.ts` when a change breaks old logs, and note the commit here.
 - `2-owner-act-one.json` is from rules 1. Replay it from commit `c7268c0`, using the script from the commit after it.
 
+## 13. A playtester and the owner, v0.1
+
+No log.
+
+**What they said**
+
+- The playtester found "Somebody is still standing in your doorway" unintelligible.
+- The playtester said there's too much scrolling. The owner agrees that the interface isn't good.
+- The owner found light fighters always better than heavy ones: better performance, and cheaper.
+
+**What the measurements showed**
+
+- The desk was 2 to 3 screens long on a computer, and 4 to 5 on a phone.
+- Heavy clean sheets were worth less per dollar in every war but the Long Way. A bot that always built light won 83% of campaigns, and one that always built heavy won 52%.
+
+**What changed:** see [the changelog](../CHANGELOG.md).
+
+**Lesson:** a message that stops the player has to say what to do, in plain words. Jokes go somewhere else.
+
 ## 5. The owner, first spiral prototype
 
 [Log](playtests/5-owner-spiral.json). A costly peace in 1955: a force worth 37 of their 70, after holding both crises.

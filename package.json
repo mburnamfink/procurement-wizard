@@ -18,7 +18,8 @@
     "sim": "node tools/sim.ts",
     "sim:spiral": "node tools/sim-spiral.ts",
     "replay": "node tools/replay.ts",
-    "e2e": "node e2e/smoke.mjs"
+    "e2e": "node e2e/smoke.mjs",
+    "e2e:spiral": "npm run build:spiral && node e2e/spiral.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

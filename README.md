@@ -12,7 +12,11 @@ The current version is the **spiral prototype**, in [`prototype/spiral/`](protot
 npm install
 npm run prototype      # play the spiral prototype on your own computer
 npm run build:spiral   # writes dist/spiral-prototype.html, a single file you can open or share
+npm run e2e:spiral     # plays it in Chrome, screenshots go to captures/
+npm run sim:spiral     # bots play it with light and heavy planes
 ```
+
+[CHANGELOG.md](CHANGELOG.md) says what players will notice in each version, starting from v0.1.
 
 ## The older game
 
