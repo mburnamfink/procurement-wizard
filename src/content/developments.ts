@@ -1,6 +1,6 @@
 /** Everything that can be invented, fitted or skipped: breakthroughs, engines, equipment and cut corners.
- *  To add equipment, add one entry to ITEMS. The rules, the page, the inquiry and the bots all read what it does from here. Only its picture is elsewhere, in art-pixel.ts.
- *  Then run `npm run sim`, and raise RULES. */
+ *  To add equipment, add one entry to ITEMS. The rules, the page, the inquiry and the bots all read what it does from here. Only its picture is elsewhere, in src/page/art.ts.
+ *  Then run `npm run sim`, and raise RULES in src/rules/types.ts. */
 import type { Lab, Need, Who } from '../rules/types.ts';
 
 /** What a design can have at each level of technology: engine thrust in pounds, how fast the wing can go in mph, and what a pound of plane costs. */

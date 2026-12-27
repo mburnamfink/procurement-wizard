@@ -17,11 +17,14 @@ Browser game about buying fighters for the Air Force from 1949, while everybody 
 
 ## Where things are
 
-- To add or change equipment, engines, breakthroughs or cut corners, edit `src/developments.ts`. Each entry says everything it does, and only its picture is elsewhere, in `art-pixel.ts`. `docs/reorganization.md` has the plan for the rest.
+- `src/content/` has the numbers and words: `developments.ts` (equipment, engines, breakthroughs), `services.ts`, `wars.ts`, `economy.ts` and `words.ts`. Start there.
+- `src/rules/` is the rules, `src/page/` is the page with one file for each tab, and `src/inquiry.ts` is the report at the end. `docs/reorganization.md` says what's in each file.
+- Import the rules from `src/rules/model.ts` outside `src/rules/`. Raise `RULES` in `src/rules/types.ts` when a change breaks old logs.
+- `npm run format` before committing.
 
 ## Architecture rules
 
-- The rules are pure and deterministic: no DOM, clock or `Math.random`. Everything hidden is fixed by the seed in `newGame`.
+- `src/rules/` and `src/content/` are pure and deterministic: no DOM, clock or `Math.random`. Everything hidden is fixed by the seed in `newGame`.
 - The page, the inquiry and the bots change a campaign only through `act`, and ask `refuse` first. The page never shows a hidden value.
 - Read `docs/playtests.md` before changing rules or numbers.
 - Every bad outcome must name a decision that caused it.
