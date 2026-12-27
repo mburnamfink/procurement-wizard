@@ -13,42 +13,97 @@ const LIMIT = { desktop: 1.5, laptop: 1.8, phone: 2.6 };
 
 async function play(name, viewport, seed, stance) {
   let met = false;
-  const page = await browser.newPage({ viewport }), has = (sel) => page.locator(sel).count(), longest = {};
+  const page = await browser.newPage({ viewport }),
+    has = (sel) => page.locator(sel).count(),
+    longest = {};
   page.setDefaultTimeout(5000);
   page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
   const look = async (what) => {
-    const [tall, wide] = await page.evaluate(() => [document.documentElement.scrollHeight / innerHeight, document.documentElement.scrollWidth > innerWidth + 1]);
-    if (wide) errors.push(`${name}: ${what} scrolls sideways, because of ${await page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1).slice(0, 3).map((e) => `${e.tagName}.${e.className}`).join(', '))}`);
-    if (tall > (longest[what] ?? 0)) { longest[what] = tall; await page.screenshot({ path: `captures/${name}-${what}.png`, fullPage: true }); }
+    const [tall, wide] = await page.evaluate(() => [
+      document.documentElement.scrollHeight / innerHeight,
+      document.documentElement.scrollWidth > innerWidth + 1,
+    ]);
+    if (wide)
+      errors.push(
+        `${name}: ${what} scrolls sideways, because of ${await page.evaluate(() =>
+          [...document.querySelectorAll('main *')]
+            .filter((e) => e.getBoundingClientRect().right > innerWidth + 1)
+            .slice(0, 3)
+            .map((e) => `${e.tagName}.${e.className}`)
+            .join(', '),
+        )}`,
+      );
+    if (tall > (longest[what] ?? 0)) {
+      longest[what] = tall;
+      await page.screenshot({ path: `captures/${name}-${what}.png`, fullPage: true });
+    }
   };
-  await page.goto(`${file}?seed=${seed}`); await look('start');
-  await page.click('[data-new]'); await look('choice');
+  await page.goto(`${file}?seed=${seed}`);
+  await look('start');
+  await page.click('[data-new]');
+  await look('choice');
   await page.click('[data-act*=choose]');
   for (let i = 0; i < 40 && !(await has('[data-copy]')); i++) {
-    if (await has('[data-act*=read]')) { await look('news'); await page.click('[data-act*=read]'); continue; }
-    for (const tab of ['plane', 'next', 'lab', 'fleet', 'buy', 'door']) if (await page.locator(`.tabs [data-tab=${tab}]`).isVisible()) { await page.click(`.tabs [data-tab=${tab}]`); await look(tab); }
+    if (await has('[data-act*=read]')) {
+      await look('news');
+      await page.click('[data-act*=read]');
+      continue;
+    }
+    for (const tab of ['plane', 'next', 'lab', 'fleet', 'buy', 'door'])
+      if (await page.locator(`.tabs [data-tab=${tab}]`).isVisible()) {
+        await page.click(`.tabs [data-tab=${tab}]`);
+        await look(tab);
+      }
     // With a visitor waiting, the bar must say so and lead to them.
     if (await has('.visitor:not(.done)')) {
       if (await has('#go')) errors.push(`${name}: could leave without answering`);
-      await page.click('.tabs [data-tab=plane]'); await page.getByRole('button', { name: 'You still have a decision to make' }).click();
+      await page.click('.tabs [data-tab=plane]');
+      await page.getByRole('button', { name: 'You still have a decision to make' }).click();
       if (await has('[data-act*=poach]')) {
         // Another service wants one of the fights. Each screen size gives a different answer.
-        met = true; await look('service'); await page.click(`[data-act*='"${stance}"']`); await look(`service-${stance}`);
-        await page.click('.tabs [data-tab=next]'); await look(`next-${stance}`); await page.screenshot({ path: `captures/${name}-after-${stance}.png`, fullPage: true });
-      } else { const fit = page.locator('.visitor [data-act*=answer]:not([disabled])'); await (i % 2 ? fit.first() : fit.last()).click(); }
+        met = true;
+        await look('service');
+        await page.click(`[data-act*='"${stance}"']`);
+        await look(`service-${stance}`);
+        await page.click('.tabs [data-tab=next]');
+        await look(`next-${stance}`);
+        await page.screenshot({ path: `captures/${name}-after-${stance}.png`, fullPage: true });
+      } else {
+        const fit = page.locator('.visitor [data-act*=answer]:not([disabled])');
+        await (i % 2 ? fit.first() : fit.last()).click();
+      }
     }
-    if (i % 3 === 1) { await page.click('.tabs [data-tab=next]'); const b = page.locator('[data-act*=\'"t":"clean"\']:not([disabled])'); if (await b.count()) await b.click(); }
+    if (i % 3 === 1) {
+      await page.click('.tabs [data-tab=next]');
+      const b = page.locator('[data-act*=\'"t":"clean"\']:not([disabled])');
+      if (await b.count()) await b.click();
+    }
     if (await page.locator('.tabs [data-tab=buy]').isVisible()) await page.click('.tabs [data-tab=buy]');
-    const all = page.locator('[data-act*=\'"t":"order"\']').last(); if (await all.count() && await all.isEnabled()) await all.click();
+    const all = page.locator('[data-act*=\'"t":"order"\']').last();
+    if ((await all.count()) && (await all.isEnabled())) await all.click();
     await page.click('#go');
   }
   if (!met) errors.push(`${name}: no other service ever turned up, so that page wasn’t tested`);
   if (!(await has('[data-copy]'))) errors.push(`${name}: the campaign never ended`);
-  for (const [what, tall] of Object.entries(longest)) if (!['news'].includes(what) && tall > LIMIT[name]) errors.push(`${name}: ${what} is ${tall.toFixed(1)} screens long`);
-  console.log(name, Object.entries(longest).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(', '));
-  await look('ending'); await page.close();
+  for (const [what, tall] of Object.entries(longest))
+    if (!['news'].includes(what) && tall > LIMIT[name]) errors.push(`${name}: ${what} is ${tall.toFixed(1)} screens long`);
+  console.log(
+    name,
+    Object.entries(longest)
+      .map(([k, v]) => `${k} ${v.toFixed(1)}`)
+      .join(', '),
+  );
+  await look('ending');
+  await page.close();
 }
-await Promise.all([play('desktop', { width: 1440, height: 900 }, 4, 'assist'), play('laptop', { width: 1366, height: 768 }, 7, 'let'), play('phone', { width: 390, height: 844 }, 4, 'sabotage')]);
+await Promise.all([
+  play('desktop', { width: 1440, height: 900 }, 4, 'assist'),
+  play('laptop', { width: 1366, height: 768 }, 7, 'let'),
+  play('phone', { width: 390, height: 844 }, 4, 'sabotage'),
+]);
 await browser.close();
-if (errors.length) { console.error([...new Set(errors)].join('\n')); process.exit(1); }
+if (errors.length) {
+  console.error([...new Set(errors)].join('\n'));
+  process.exit(1);
+}
 console.log('ok');

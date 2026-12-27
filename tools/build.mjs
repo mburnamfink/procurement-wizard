@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { build } from 'vite';
 
-const dir = path.resolve('dist/site'), out = 'dist/procurement-wizard.html';
+const dir = path.resolve('dist/site'),
+  out = 'dist/procurement-wizard.html';
 await build({
   configFile: false,
   base: './',
@@ -12,7 +13,10 @@ await build({
 });
 const read = (file) => fs.readFileSync(path.join(dir, file), 'utf8');
 const html = read('index.html')
-  .replace(/<script type="module" crossorigin src="\.\/(assets\/[^"]+)"><\/script>/, (_, f) => `<script type="module">${read(f).replace(/<\/script/gi, '<\\/script')}</script>`)
+  .replace(
+    /<script type="module" crossorigin src="\.\/(assets\/[^"]+)"><\/script>/,
+    (_, f) => `<script type="module">${read(f).replace(/<\/script/gi, '<\\/script')}</script>`,
+  )
   .replace(/<link rel="stylesheet"[^>]*href="\.\/(assets\/[^"]+)"[^>]*>/, (_, f) => `<style>${read(f)}</style>`);
 if (/\.\/assets\//.test(html)) throw new Error('unresolved asset reference left in single-file build');
 fs.writeFileSync(out, html);

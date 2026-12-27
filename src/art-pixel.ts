@@ -1,6 +1,6 @@
 /** Planes and people as pixel art. Everything is drawn on a small grid of colored squares, then written out as SVG, so it stays sharp at any size. */
-import * as M from './model.ts';
-import type { Design, Who } from './model.ts';
+import * as M from './rules/model.ts';
+import type { Design, Who } from './rules/model.ts';
 
 const LINE = '#3b2f5c', WHITE = '#fffdf2', RED = '#e4474f', STEEL = '#9aa3bd', DARK = '#5d6485', GLASS = '#8fe3f5', GOLD = '#f7c948', WOOD = '#c98b4a';
 type Pt = [number, number];

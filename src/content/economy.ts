@@ -1,6 +1,7 @@
 /** Money, prices and time. docs/economy.md has these as formulas, and `npm run economy` prints what they add up to. */
 /** The year the game starts, and how many years a clean sheet takes. */
-export const FIRST = 1949, YEARS = 2;
+export const FIRST = 1949,
+  YEARS = 2;
 /** What each new plane is called. */
 export const NAMES = ['Lancer', 'Halberd', 'Partisan', 'Glaive', 'Poleaxe'];
 
@@ -26,7 +27,8 @@ export const JAR = 1;
 export const DEPOT = 1.5;
 
 /** How many planes Congress will buy, then after each cut, and how many times the expected price it puts up with at each. */
-export const PLANS = [800, 600, 400, 250, 120], OVER = [1.35, 1.75, 2.3, 3.2, 99];
+export const PLANS = [800, 600, 400, 250, 120],
+  OVER = [1.35, 1.75, 2.3, 3.2, 99];
 /** What a heavy plane is for: a bigger engine, more on its racks, a radar in the nose that sees further, and room to get at the gadgets. */
 export const HEAVY = { thrust: 1.2, hangar: 0.5 };
 /** How many planes in 100 each fault keeps on the ground. */

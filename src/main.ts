@@ -1,10 +1,10 @@
 /** The page around the rules in model.ts. */
 import './style.css';
 import './pixel.css';
-import * as M from './model.ts';
+import * as M from './rules/model.ts';
 import { pixelPlane, pixelPortrait } from './art-pixel.ts';
 import { lessons, type Lessons, type Result } from './inquiry.ts';
-import type { Act, Design, Fix, Need, State } from './model.ts';
+import type { Act, Design, Fix, Need, State } from './rules/model.ts';
 
 const app = document.getElementById('app')!;
 /** `begin` is the desk as it was on 1 January, and `today` is everything decided since. Undoing replays the year without one of them. */

@@ -1,5 +1,5 @@
 /** The five kinds of war, how big each fight is, and what the Rival flies. */
-import type { Need } from '../model.ts';
+import type { Need } from '../rules/types.ts';
 import { FIRST } from './economy.ts';
 
 /** Where each is fought, and what it asks for. */
@@ -11,7 +11,13 @@ export const NEED: Record<Need, { where: string; ask: string }> = {
   small: { where: 'as a small war that won’t end', ask: 'needs planes that fly every day, and doesn’t care which' },
 };
 /** Each one's name in the middle of a sentence. */
-export const FIGHT: Record<Need, string> = { pole: 'intercepting bombers', dogfight: 'the dogfight', long: 'the long way', front: 'the crowded front', small: 'the small war' };
+export const FIGHT: Record<Need, string> = {
+  pole: 'intercepting bombers',
+  dogfight: 'the dogfight',
+  long: 'the long way',
+  front: 'the crowded front',
+  small: 'the small war',
+};
 
 /** The chance of a crisis in each quiet year, in 100. It starts again after each one. */
 export const ODDS = [10, 25, 45, 70, 100];
@@ -19,10 +25,15 @@ export const ODDS = [10, 25, 45, 70, 100];
 export const PLACES = ['the Eastern corridor', 'the Gulf', 'the front'] as const;
 
 /** The Rival is building too, so a later war is a bigger one, and so is a later crisis: planes in the first year it could come, and more for each year after. */
-export const WAR = [820, 50] as const, CRISES = [[150, 40], [260, 60]] as const;
+export const WAR = [820, 50] as const,
+  CRISES = [
+    [150, 40],
+    [260, 60],
+  ] as const;
 /** Next to the usual fight, a claimed one is a quarter of the size. If it was coming anyway, it's a quarter bigger.
  *  Give half of the war away, and half of the planes that would have come to it go to the other half. */
-export const EXTRA = 0.25, MOVE = 0.5;
+export const EXTRA = 0.25,
+  MOVE = 0.5;
 /** How the war goes: match them and you win, manage half and nobody does. */
 export const HALF = 0.5;
 
@@ -37,7 +48,10 @@ export const RIVALS: { name: string; from?: number; speed: number; climb: number
 /** How far away the Long Way is, in miles. */
 export const FAR = 450;
 /** Bombers get higher and faster every year. */
-export const climbNeeded = (year: number) => { const y = year - FIRST; return Math.min(36000, 10000 + 1000 * y + 140 * y * y); };
+export const climbNeeded = (year: number) => {
+  const y = year - FIRST;
+  return Math.min(36000, 10000 + 1000 * y + 140 * y * y);
+};
 /** What a load worth sending weighs. */
 export const loadNeeded = (year: number) => 2000 + 400 * (year - FIRST);
 /** Keeps the five wars about as hard as each other. Bombers don't shoot back much, and a crowded front is crowded for you too. */

@@ -16,12 +16,14 @@
     "sim": "node tools/sim.ts",
     "same": "node tools/same.ts",
     "economy": "node tools/economy.ts",
-    "e2e": "npm run build && node e2e/play.mjs"
+    "e2e": "npm run build && node e2e/play.mjs",
+    "format": "prettier --write src/**/*.ts tools tests e2e"
   },
   "devDependencies": {
     "@fontsource/dotgothic16": "^5.3.2",
     "@types/node": "^22.20.8",
     "playwright-core": "^1.66.1",
+    "prettier": "3.10.3",
     "typescript": "5.9",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"
