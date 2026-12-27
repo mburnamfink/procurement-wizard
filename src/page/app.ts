@@ -2,7 +2,7 @@
 import './style.css';
 import { type Tab, ui, unfolded } from './state.ts';
 import { choice, start } from './start.ts';
-import { $, chart, n0, pips } from './parts.ts';
+import { $, n0, pips } from './parts.ts';
 import { newsPage } from './news.ts';
 import { ending, studied } from './ending.ts';
 import { visitor } from './desk/visitor.ts';
@@ -10,6 +10,7 @@ import { research } from './desk/research.ts';
 import { workshop } from './desk/plane.ts';
 import { outlook, pins, wanted } from './desk/outlook.ts';
 import { clean } from './desk/next.ts';
+import { history } from './desk/history.ts';
 import { fleet } from './desk/fleet.ts';
 import { goBar, injar, ledger, money } from './desk/buying.ts';
 import type { Act, State } from '../rules/types.ts';
@@ -130,6 +131,7 @@ function tabs(g: State): string {
     ['next', g.next ? `The ${g.next.name}` : 'Next plane', g.next ? `Ready ${g.ready}` : 'Not started', closed && !g.next],
     ['lab', 'Research', g.lab ? 'Paid for' : M.rumors(g).length ? 'A rumor' : 'Quiet'],
     ['fleet', 'In service', `${n0(n)} planes`],
+    ['past', 'History', ['No crises yet', 'One crisis so far', 'Two crises so far'][g.past]!],
     ['buy', 'Buy planes', `${$(M.left(g))} left`],
   ];
   return all
@@ -153,7 +155,8 @@ function body(g: State, now: number): string {
   if (ui.tab === 'plane') return workshop(g);
   if (ui.tab === 'next') return clean(g);
   if (ui.tab === 'lab') return research(g);
-  if (ui.tab === 'fleet') return `${fleet(g)}${g.trail.length > 1 ? `<section class="panel"><h2>So far</h2>${chart(g)}</section>` : ''}`;
+  if (ui.tab === 'fleet') return fleet(g);
+  if (ui.tab === 'past') return history(g);
   return `${g.quiet ? `<p class="quiet">${['', 'A quiet year. Whitlock says he didn’t care for it.', 'Another quiet year. People have started to whistle.', 'A third quiet year. The whistling has stopped.', 'Four quiet years. Whitlock has bought a boat.'][now]}</p>` : ''}${visitor(g)}${nextLine(g)}`;
 }
 function render(): void {

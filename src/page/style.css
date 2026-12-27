@@ -858,7 +858,7 @@ main.desk {
 }
 .tabs {
   grid-column: 1 / -1;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
 }
 .tabs [data-tab='buy'] {
   display: none;
@@ -980,7 +980,7 @@ main.desk {
     padding: 6px 6px 76px;
   }
   .tabs {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
   }
   .tabs [data-tab='buy'] {
     display: block;
@@ -1519,5 +1519,86 @@ header .year b {
   }
   .rowbtns .feature .what {
     line-height: 1.22;
+  }
+}
+
+/* The history tab */
+.road {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.road > li {
+  background: var(--sheet);
+  border: 3px solid var(--line);
+  padding: 8px 10px;
+}
+.road > li.good {
+  border-color: var(--green);
+}
+.road > li.bad {
+  border-color: var(--red);
+}
+/* The border says how it went. The words stay in ink. */
+.road > li.good,
+.road > li.bad {
+  color: var(--ink);
+}
+.road > li.wait {
+  border-style: dashed;
+}
+.road > li.war {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.road h3 {
+  margin: 0 0 4px;
+}
+.road p {
+  margin-top: 4px;
+}
+.road .when {
+  margin: 0;
+  font-size: 14px;
+}
+.road ul li + li {
+  margin-top: 6px;
+}
+.found li {
+  margin-top: 4px;
+}
+.kit {
+  margin: 6px 0 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 12px;
+}
+.kit dt {
+  font-weight: 700;
+}
+.kit dd {
+  margin: 0;
+}
+.kit ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.kit li {
+  padding: 1px 8px;
+  background: var(--sheet);
+  border: 2px solid var(--line);
+}
+.kit li.on {
+  border-color: var(--ink);
+  background: var(--gold);
+}
+@media (max-width: 899px) {
+  .road {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

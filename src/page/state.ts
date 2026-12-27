@@ -27,6 +27,6 @@ export const ui = {
   orderWas: 0,
 };
 /** Which part of the desk is showing. Buying has a tab only on a phone; on anything wider it's always beside the others. */
-export type Tab = 'door' | 'plane' | 'next' | 'lab' | 'fleet' | 'buy';
+export type Tab = 'door' | 'plane' | 'next' | 'lab' | 'fleet' | 'past' | 'buy';
 /** The folded lists that are open, so that redrawing the page doesn't shut them. */
 export const unfolded = new Set<string>();
