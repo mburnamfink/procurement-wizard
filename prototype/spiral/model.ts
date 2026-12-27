@@ -186,7 +186,7 @@ export const mostEarly = (s: State) => (canEarly(s) ? Math.max(0, Math.min(s.nex
 export const left = (s: State) => cash(s) - (s.order * price(s.plane)) / 1e6 - earlyCost(s);
 export const most = (s: State) => Math.max(0, Math.min(s.plane.plan - s.plane.built, Math.floor(((cash(s) - earlyCost(s)) * 1e6) / price(s.plane) + 1e-9)));
 /** The Rival is building too, so a later war is a bigger one. */
-export const WAR = [640, 55] as const;
+export const WAR = [620, 40] as const;
 export const sentIn = (s: State, year: number) => (s.past === 2 ? WAR[0] + WAR[1] * Math.max(0, year - 1953) : s.crises[s.past]!.sent);
 export const crisis = (s: State) => ({ ...s.crises[s.past]!, sent: sentIn(s, s.year) });
 export const isWar = (s: State) => s.past === 2;
@@ -475,7 +475,7 @@ export function fight(s: State, needs: Need[], r: number, withOrder = false): Re
   worth[worth[0]! < worth[1]! ? 0 : 1]! += navy; // The Navy turns up where it's most noticeable.
   // Winning one half twice over doesn't win the other.
   const both = worth.every((w) => w >= half), total = both ? Math.round(worth[0]! + worth[1]!) : Math.min(sent - 1, Math.round(worth.reduce((t, w) => t + Math.min(w, half), 0)));
-  return { ...base, halves: needs.map((kind, k) => ({ kind, sent: Math.round(half), worth: Math.round(worth[k]!) })), total };
+  return { ...base, halves: needs.map((kind, k) => ({ kind, sent: Math.round(half), worth: Math.floor(worth[k]! + 1e-6) })), total };
 }
 /** Fills in who shot down whom. Planes in the front line are lost more often the worse they are. Behind it, few are.
  *  Theirs grow with how well you did, and are only for the record: what they send next time doesn't change. */
@@ -508,6 +508,25 @@ function mustered(s: State): Batch[] {
 export const force = (s: State, withOrder = false): Batch[] => [...(withOrder ? mustered(s) : s.fleet), ...(isWar(s) ? s.guard : [])];
 export const TRAP = 0.25;
 export const batch = (s: State, d = s.plane, n = s.order): Batch => ({ ...stats(d), name: d.name, mark: mark(d), year: s.year, n, items: [...d.items], faults: [...d.faults], keep: price(d) / 10, friends: d.friends.filter((i, k, l) => d.items.includes(i) && l.indexOf(i) === k), d: { ...d, items: [...d.items], faults: [...d.faults] } });
+/** What a war's two kinds mean for what you buy. */
+export function hint(needs: Need[]): string {
+  const crowd = needs.filter((n) => n === 'front' || n === 'small'), fine = needs.filter((n) => n !== 'front' && n !== 'small');
+  if (!fine.length) return 'Both are about numbers, so it wants a lot of cheap planes. Nobody will ask how fast they were.';
+  if (!crowd.length) return 'Neither is about numbers. A few good planes will do more than a crowd of old ones.';
+  return `It’ll take cheap planes ${NEED[crowd[0]!].where}, and good ones ${NEED[fine[0]!].where}.`;
+}
+/** How each kind of fight would go this year: what's there already, the least and most with this year's order, and what's needed. */
+export function bars(s: State): { kind: Need; have: number; lo: number; hi: number; need: number }[] {
+  const kinds = maybe(s), rs = guess(s), sent = crisis(s).sent, bare = { ...s, order: 0, ahead: 0 };
+  const worth = (g: State) => kinds.map((n, k) => rs.map((r) => (isWar(s) ? fight(g, kinds, r, true).halves![k]!.worth : fight(g, [n], r, true).total)));
+  const now = worth(s), was = worth(bare);
+  return kinds.map((kind, k) => { const lo = Math.round(Math.min(...now[k]!)), hi = Math.round(Math.max(...now[k]!)); return { kind, have: Math.min(lo, ...was[k]!), lo, hi, need: isWar(s) ? Math.round(sent / 2) : sent }; });
+}
+/** The smallest order, with the fleet you have, that might be enough, and that would be enough whatever comes. Null if no number would do. */
+export function wanted(s: State): { chance: number | null; sure: number | null } {
+  const least = (ok: (o: { lo: number; hi: number; sent: number }) => boolean) => { const at = (n: number) => ok(outlook({ ...s, order: n })); if (!at(4000)) return null; let lo = 0, hi = 4000; while (lo < hi) { const n = (lo + hi) >> 1; if (at(n)) hi = n; else lo = n + 1; } return lo; };
+  return { chance: least((o) => o.hi >= o.sent), sure: least((o) => o.lo >= o.sent) };
+}
 /** If it came this year: the worst and best it could go, given what isn't known. */
 export function outlook(s: State): { lo: number; hi: number; sent: number } {
   const sets = isWar(s) ? [maybe(s)] : maybe(s).map((n) => [n]), [a, b] = guess(s);
@@ -558,7 +577,7 @@ function submit(s: State): void {
       note(s, s.old.find((d) => d.name === trap.b.name) ?? s.plane, `Sent to the front at ${c.place}, because there was nothing better to send.`);
     }
     const w = maybe(s).map((n) => NEED[n]);
-    news.push({ head: isWar(s) ? 'THE NEXT ONE IS THE WAR' : 'WHITLOCK HAS BEEN LISTENING', body: isWar(s) ? `Everyone agrees there’ll be one more. It’ll be fought **${w[0]!.where} and ${w[1]!.where}**, against **${crisis(s).sent}** of theirs if it comes this year, and ${WAR[1]} more for every year it doesn’t. Half of them will go to each, and yours will go wherever they’re most use. **You have to win both.** Nobody will say when. Whitlock says it like a man reading out a menu.` : `The next one will be fought **${w[0]!.where} or ${w[1]!.where}**. Whitlock couldn’t hear which. Somebody was running a bath.` });
+    news.push({ head: isWar(s) ? 'THE NEXT ONE IS THE WAR' : 'WHITLOCK HAS BEEN LISTENING', body: isWar(s) ? `Everyone agrees there’ll be one more. It’ll be fought **${w[0]!.where} and ${w[1]!.where}**, against **${crisis(s).sent}** of theirs if it comes this year, and ${WAR[1]} more for every year it doesn’t. Half of them will go to each, and yours will go wherever they’re most use. **You have to win both.** ${hint(maybe(s))} Nobody will say when. Whitlock says it like a man reading out a menu.` : `The next one will be fought **${w[0]!.where} or ${w[1]!.where}**. Whitlock couldn’t hear which. Somebody was running a bath.` });
   } else s.quiet++;
   for (const b of [...s.fleet, ...s.guard]) delete b.away;
   if (!has(p, 'hook')) s.navy = Math.max(0, s.navy + (s.order || s.ahead || s.spent || s.lab ? -3 : 3));

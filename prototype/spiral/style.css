@@ -77,3 +77,14 @@ html { scroll-padding-top: calc(var(--head, 56px) + 12px); }
 .send button { min-height: 34px; padding: 3px 10px; } .send .picked { background: var(--ink); color: var(--paper); } .away { border-left: 4px solid var(--red); padding-left: 10px; margin: 8px 0; }
 .stats { grid-template-columns: repeat(4, 1fr); }
 @media (max-width: 899px) { .stats { grid-template-columns: 1fr 1fr; } }
+/* The buying box: bars first, then the slider. */
+.ledger .coming { border: 0; border-bottom: 1.5px solid var(--ink); padding: 0 0 10px; margin-bottom: 10px; } .coming h3 { margin-top: 6px; } .verdict { font-size: 21px; font-weight: 700; line-height: 1.2; } .how, .join { font-size: 14px; } .join { font-style: italic; margin: 2px 0 -2px; }
+.kind > p { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 6px; } .kind .ask { font-size: 13px; line-height: 1.3; color: #4d5650; margin: 0; } .kind .num { font: 700 14px/1.4 ui-monospace, monospace; white-space: nowrap; }
+.kind .outbar { height: 20px; margin: 5px 0 6px; } .kind .outbar .need { height: 28px; top: -4px; } .outbar .add, .k.add { background: var(--blue); }
+.key { text-align: left; margin: 6px 0; } .key .k:first-child { margin-left: 0; } .k.sure { background: var(--ink); } .k.maybe { background: repeating-linear-gradient(45deg, var(--ink) 0 3px, #8d9a9c 3px 6px); } .k.need { width: 4px; height: 13px; background: var(--red); vertical-align: -2px; }
+.hint { border-left: 4px solid var(--gold); padding-left: 10px; margin-top: 8px; font-size: 15px; } #wanted { font-size: 15px; margin-bottom: 8px; }
+.owed { border: 1.5px solid var(--line); background: var(--sheet); margin: 10px 0; } .owed.late { border-color: var(--red); } .owed h3 { margin: 0 0 2px; } .owed li { padding: 3px 0; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 5px; } .owed .when { margin-left: auto; font: 13px/1.7 ui-monospace, monospace; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .tabs button { background: #d3cbb4; border-color: transparent; border-bottom: 4px solid transparent; padding: 7px 12px; } .tabs button.on { background: var(--paper); border-bottom-color: var(--red); } .tabs b { display: block; font-size: 18px; } .tabs span { font: 12.5px/1.3 ui-monospace, monospace; }
+.nextline { display: flex; justify-content: space-between; align-items: center; gap: 14px; border-left: 6px solid var(--blue); } .nextline button { flex: none; } .nextline.alarmed { border-left-color: var(--red); }
+.side { min-width: 0; }
+@media (max-width: 899px) { .nextline { flex-wrap: wrap; } .tabs button { padding: 6px 9px; } .tabs b { font-size: 16px; } .tabs span { font-size: 11px; } }
