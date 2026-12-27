@@ -88,7 +88,7 @@ export interface State {
   /** When each breakthrough would have come with no research. Congress goes by these. And how many years each lab has been paid for. */
   due: number[]; funded: Record<Lab, number>; lab: Lab | null; labBill: number;
   support: number; navy: number; carry: number; extra: number;
-  plane: Design; old: Design[]; next: Design | null; ready: number; rushed: boolean; fleet: Batch[]; guard: Batch[];
+  plane: Design; old: Design[]; next: Design | null; ready: number; fleet: Batch[]; guard: Batch[];
   visitor: string | null; answer: string | null; owed: { id: string; due: number }[]; fixed: string | null; corner: string; order: number;
   /** The depot's one job this year, what it cost in $M, and how many of the next plane are bought before it's finished. */
   refit: string | null; spent: number; ahead: number;
@@ -96,10 +96,10 @@ export interface State {
   report: Report | null; end: { country: string; line: string; you: string; youLine: string } | null;
 }
 export type Act = { t: 'choose'; heavy: boolean } | { t: 'answer'; a: 'fit' | 'later' | 'no' | 'legs' | 'climb' } | { t: 'fix'; f: Fix } | { t: 'order'; n: number } | { t: 'scrap'; v: string; no: string[] } | { t: 'guard'; v: string }
-  | { t: 'clean'; long: boolean; items: string[] } | { t: 'rush' } | { t: 'refit'; id: string; v?: string } | { t: 'early'; n: number } | { t: 'research'; lab: Lab } | { t: 'submit' } | { t: 'read' };
+  | { t: 'clean'; long: boolean; items: string[] } | { t: 'refit'; id: string; v?: string } | { t: 'early'; n: number } | { t: 'research'; lab: Lab } | { t: 'submit' } | { t: 'read' };
 
 // ---- Numbers
-export const ODDS = [10, 25, 45, 70, 100], FIRST = 1949, YEARS = 3, FAULT = 8, PLANS = [800, 600, 400, 250, 120], OVER = [1.35, 1.75, 2.3, 3.2, 99], FAR = 450;
+export const ODDS = [10, 25, 45, 70, 100], FIRST = 1949, YEARS = 2, FAULT = 8, PLANS = [800, 600, 400, 250, 120], OVER = [1.35, 1.75, 2.3, 3.2, 99], FAR = 450;
 export const odds = (s: State) => ODDS[Math.min(s.quiet, 4)]!;
 /** What a gadget adds to the price. The same gadget costs far more on a later, faster plane. */
 const dearer = (d: Design, id: string) => Math.max(1, at(POUND, d.tech) / at(POUND, item(id).from - FIRST)) ** 0.75;
@@ -186,7 +186,7 @@ export const mostEarly = (s: State) => (canEarly(s) ? Math.max(0, Math.min(s.nex
 export const left = (s: State) => cash(s) - (s.order * price(s.plane)) / 1e6 - earlyCost(s);
 export const most = (s: State) => Math.max(0, Math.min(s.plane.plan - s.plane.built, Math.floor(((cash(s) - earlyCost(s)) * 1e6) / price(s.plane) + 1e-9)));
 /** The Rival is building too, so a later war is a bigger one. */
-export const WAR = [560, 50] as const;
+export const WAR = [640, 55] as const;
 export const sentIn = (s: State, year: number) => (s.past === 2 ? WAR[0] + WAR[1] * Math.max(0, year - 1953) : s.crises[s.past]!.sent);
 export const crisis = (s: State) => ({ ...s.crises[s.past]!, sent: sentIn(s, s.year) });
 export const isWar = (s: State) => s.past === 2;
@@ -231,7 +231,7 @@ export function newGame(seed: number): State {
     crises: [{ year: y1, need: a, maybe: flip([a, x]), place: 'the Eastern corridor', sent: 170 }, { year: y2, need: b, maybe: flip([b, y]), place: 'the Gulf', sent: 300 }, { year: y3, need: a, maybe: [a, b], place: 'the front', sent: 320 }],
     arrive, early: [1951, 1954, 1958], late: [1953, 1956, 1960], breaks, heard, due: [...breaks], funded: { engines: 0, wings: 0 }, lab: null, labBill: 0,
     support: 6, navy: 0, carry: 0, extra: 0,
-    plane: lancer(false), old: [], next: null, ready: 0, rushed: false,
+    plane: lancer(false), old: [], next: null, ready: 0,
     fleet: [], guard: [], visitor: null, answer: null, owed: [], fixed: null, corner: '', order: 0, refit: null, spent: 0, ahead: 0,
     news: [], card: [], trail: [], report: null, end: null,
   };
@@ -259,6 +259,11 @@ export function fixes(s: State): Fix[] {
   const d = s.plane;
   return [...(d.engines < ENGINES.length ? ['engine' as Fix] : []), ...(d.weight >= d.frame - 800 ? ['stretch' as Fix] : []), ...(s.corner ? ['corner' as Fix] : []),
     ...possible(s, d).map((i) => `fit:${i.id}` as Fix), ...d.items.filter((i) => i !== 'tooling' && i !== 'climb' && i !== 'legs').map((i) => `drop:${i}` as Fix), ...d.faults.map((i) => `mend:${i}` as Fix)];
+}
+/** Whether somebody's idea, or a better gun, is on this design already. Rocket packs do a different job, so no gun is a better one. */
+export function aboard(d: Design, id: string): boolean {
+  const rank = ['fifty', 'rockets', 'cannon', 'gatling'];
+  return d.items.includes(id) || (!!ITEMS.find((i) => i.id === id)?.gun && id !== 'rockets' && rank.indexOf(gunOf(d.items)) > rank.indexOf(id));
 }
 /** Bolts something on, wherever it goes. A new gun takes the place of the old one. */
 function fit(s: State, d: Design, id: string): void {
@@ -297,7 +302,7 @@ export const returned = (s: State): State => ({ ...s, fleet: s.fleet.map((b) => 
 export function refuse(s: State, a: Act): string | null {
   switch (a.t) {
     case 'choose': return s.phase === 'choice' ? null : 'Already chosen';
-    case 'answer': return !s.visitor || s.answer ? 'Already answered' : (s.visitor === 'contest') !== ['legs', 'climb', 'no'].includes(a.a) && a.a !== 'no' ? 'Not on offer' : a.a !== 'no' && a.a !== 'later' && closed(s) ? 'Nobody is building any more of them, and they’ve noticed' : null;
+    case 'answer': return !s.visitor || s.answer ? 'Already answered' : a.a === 'later' && s.visitor !== 'contest' && aboard(drawing(s), s.visitor) ? 'It’s in this version' : (s.visitor === 'contest') !== ['legs', 'climb', 'no'].includes(a.a) && a.a !== 'no' ? 'Not on offer' : a.a !== 'no' && a.a !== 'later' && closed(s) ? 'Nobody is building any more of them, and they’ve noticed' : null;
     case 'fix': return s.next ? 'Your engineers are busy with the clean sheet' : s.fixed ? 'One change a year' : fixes(s).includes(a.f) ? null : 'Not possible';
     case 'scrap': return s.fleet.some((b) => titled(b) === a.v) ? null : 'There aren’t any';
     case 'guard': return isWar(s) && s.quiet < 0 ? 'Too late' : s.fleet.some((b) => titled(b) === a.v) ? null : 'There aren’t any';
@@ -306,7 +311,6 @@ export function refuse(s: State, a: Act): string | null {
     case 'refit': { const r = refits(s, a.v).find((x) => x.id === a.id); return s.refit ? 'The depot does one job a year' : !r ? 'Not possible' : r.cost > left(s) ? `It would cost $${r.cost}M, and you have $${Math.floor(left(s))}M left` : null; }
     case 'research': { const i = nextBreak(s, a.lab), c = labCost(s); return s.lab ? 'Congress will only pay for one mystery a year' : i === undefined ? `The ${a.lab === 'engines' ? 'engine' : 'wing'} people have found everything they were looking for` : certain(s, i) ? 'It’s coming next year, whatever you pay' : c > left(s) ? `It would cost $${c}M, and you have $${Math.floor(left(s))}M left` : null; }
     case 'early': return !canEarly(s) ? 'Not yet' : a.n > mostEarly(s) ? `You can have ${mostEarly(s)} at most` : null;
-    case 'rush': return !s.next ? 'Nothing to rush' : s.rushed ? 'Already rushed' : s.ready - s.year < 2 ? 'It’s nearly done' : null;
     case 'submit': return s.visitor && !s.answer ? 'Somebody is still standing in your doorway' : null;
     default: return null;
   }
@@ -315,13 +319,13 @@ const support = (s: State, n: number) => { s.support = Math.max(0, Math.min(10, 
 export function act(prev: State, a: Act): State {
   if (prev.phase === 'end' || (a.t === 'choose' ? prev.phase !== 'choice' : a.t !== 'read' && prev.phase !== 'desk') || (a.t === 'read' && prev.phase !== 'news') || refuse(prev, a)) return prev;
   const s = structuredClone(prev), d = drawing(s);
-  const tooled = !s.next && has(d, 'tooling'), changes = a.t === 'fix' || (a.t === 'answer' && a.a !== 'no' && a.a !== 'later');
+  const tooled = !s.next && has(d, 'tooling'), changes = a.t === 'fix' || (a.t === 'answer' && a.a !== 'no' && a.a !== 'later' && !(a.a === 'fit' && aboard(d, s.visitor!)));
   if (tooled && changes) d.retool++;
   switch (a.t) {
     case 'choose': s.plane = lancer(a.heavy); s.phase = 'desk'; note(s, s.plane, a.heavy ? 'Designed as a large, sensible fighter, with room to grow. This was heard as an invitation.' : 'Designed as a small, sensible fighter. It was finished on time, and nobody could account for it.'); break;
     case 'answer': {
       const v = s.visitor!; s.answer = a.a; d.asked.push(...(v === 'contest' ? CONTEST : [v]));
-      if (a.a === 'fit') { d.friends.push(v); fit(s, d, v); support(s, item(v).likes ?? 1); }
+      if (a.a === 'fit') { d.friends.push(v); if (!aboard(d, v)) fit(s, d, v); support(s, item(v).likes ?? 1); }
       else if (a.a === 'legs' || a.a === 'climb') { d.friends.push(a.a); fit(s, d, a.a); support(s, 1); }
       else if (a.a === 'later') { s.owed.push({ id: v, due: s.year + 3 }); note(s, d, `${item(v).by} was promised ${low(item(v).name)}, in the next version. There’s always a next version.`); }
       else support(s, -1);
@@ -362,14 +366,13 @@ export function act(prev: State, a: Act): State {
       const was = s.plane;
       support(s, -CLEAN);
       s.next = { ...blank(s.year, a.long, techAt(s.breaks, s.year)), name: NAMES[NAMES.indexOf(was.name) + 1] ?? 'Last' };
-      s.ready = s.year + YEARS; s.rushed = false;
+      s.ready = s.year + YEARS;
       note(s, was, `Its engineers were moved to a new drawing, the ${s.next.name}. They took the kettle.`);
       note(s, s.next, `Begun as a sensible replacement for the ${was.name}, which had also been sensible.`);
       for (const id of a.items) fit(s, s.next, id);
       s.next.asked = [...a.items];
       break;
     }
-    case 'rush': s.ready--; s.rushed = true; s.next!.faults.push(s.corner); s.next!.bill += 5; s.next!.thrust = Math.round((s.next!.thrust * 0.88) / 50) * 50; note(s, s.next!, `Finished a year early. ${corner(s.corner).card}`); break;
     case 'refit': {
       const r = refits(s, a.v).find((x) => x.id === a.id)!, name = a.id === 'engine' ? 'a new engine' : low(item(a.id).name);
       s.refit = a.id; s.spent = r.cost;

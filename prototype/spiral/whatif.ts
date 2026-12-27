@@ -62,10 +62,10 @@ function changes(seed: number, plan: Plan): Change[] {
     about = `drawing ${s.year}`;
     const begun = y?.acts.find((a) => a.t === 'clean'), fix = y?.acts.find((a) => a.t === 'fix');
     if (s.next && s.next.begun === s.year && begun) {
-      const move = (to: number, text: string) => { if (to >= 0 && to < seen.length) alter(text, (ys) => { ys[i]!.acts = ys[i]!.acts.filter((a) => a.t !== 'clean' && a.t !== 'rush'); if (to < i) ys[to]!.acts = ys[to]!.acts.filter((a) => a.t !== 'fix'); for (let j = Math.min(i, to); j <= Math.max(i, to); j++) if (j !== i) ys[j]!.acts = ys[j]!.acts.filter((a) => a.t !== 'clean'); ys[to]!.acts.push(begun); const r = plan.years.findIndex((q, j) => j >= i && j < i + 3 && q.acts.some((a) => a.t === 'rush')); if (r >= 0) { for (const q of ys.slice(i, i + 3)) q.acts = q.acts.filter((a) => a.t !== 'rush'); ys[to]!.acts.push({ t: 'rush' }); } }); };
+      const move = (to: number, text: string) => { if (to >= 0 && to < seen.length) alter(text, (ys) => { ys[i]!.acts = ys[i]!.acts.filter((a) => a.t !== 'clean'); if (to < i) ys[to]!.acts = ys[to]!.acts.filter((a) => a.t !== 'fix'); for (let j = Math.min(i, to); j <= Math.max(i, to); j++) if (j !== i) ys[j]!.acts = ys[j]!.acts.filter((a) => a.t !== 'clean'); ys[to]!.acts.push(begun); }); };
       const nm = s.next.name;
       move(i - 1, `you’d started the ${nm} a year sooner, in ${s.year - 1}`); move(i - 2, `you’d started the ${nm} two years sooner, in ${s.year - 2}`); move(i + 1, `you’d started the ${nm} a year later, in ${s.year + 1}`);
-      alter(`you’d never started the ${nm}`, (ys) => { ys[i]!.acts = ys[i]!.acts.filter((a) => a.t !== 'clean' && a.t !== 'rush'); });
+      alter(`you’d never started the ${nm}`, (ys) => { ys[i]!.acts = ys[i]!.acts.filter((a) => a.t !== 'clean'); });
       if (begun.t === 'clean') {
         alter(`you’d made the ${nm} ${begun.long ? 'light' : 'long'}`, (ys) => { ys[i]!.acts = ys[i]!.acts.map((a) => (a.t === 'clean' ? { ...a, long: !a.long } : a)); });
         for (const id of ['radar', 'tanks', 'hardy', 'bombs', 'cannon', 'gatling', 'missiles', 'tail', 'tooling']) if (!begun.items.includes(id) && M.item(id).from <= s.year) alter(`you’d designed ${M.low(M.item(id).name)} into the ${nm}`, (ys) => { ys[i]!.acts = ys[i]!.acts.map((a) => (a.t === 'clean' ? { ...a, items: [...a.items, id] } : a)); });
@@ -90,9 +90,6 @@ function changes(seed: number, plan: Plan): Change[] {
     about = `research ${s.year}`;
     if (s.lab) alter(`you hadn’t paid for research into ${s.lab} ${in_}`, (ys) => { ys[i]!.acts = ys[i]!.acts.filter((a) => a.t !== 'research'); });
     else for (const lab of ['engines', 'wings'] as const) if (!M.refuse({ ...s, order: 0, ahead: 0 }, { t: 'research', lab })) alter(`you’d paid for research into ${lab} ${in_}`, (ys) => { ys[i]!.acts.push({ t: 'research', lab }); });
-    about = 'rushing';
-    if (s.next && !s.rushed && s.ready - s.year >= 2) alter(`you’d finished the ${s.next.name} a year early`, (ys) => { ys[i]!.acts.push({ t: 'rush' }); });
-    if (y?.acts.some((a) => a.t === 'rush')) alter(`you hadn’t rushed the ${s.next?.name ?? name}`, (ys) => { ys[i]!.acts = ys[i]!.acts.filter((a) => a.t !== 'rush'); });
   });
   return out;
 }

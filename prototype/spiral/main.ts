@@ -40,7 +40,7 @@ function go(a: Act): void {
   render();
   if (a.t === 'submit' || a.t === 'read') scrollTo(0, 0);
 }
-const TOLD: Record<string, string> = { answer: 'your answer at the door', fix: 'this year’s fix', clean: 'the clean sheet', rush: 'the hurry', order: 'the order', choose: 'the choice of Lancer', scrap: 'the scrapping', guard: 'the move to the Guard', refit: 'the depot’s job', early: 'the unfinished planes', research: 'the research' };
+const TOLD: Record<string, string> = { answer: 'your answer at the door', fix: 'this year’s fix', clean: 'the clean sheet', order: 'the order', choose: 'the choice of Lancer', scrap: 'the scrapping', guard: 'the move to the Guard', refit: 'the depot’s job', early: 'the unfinished planes', research: 'the research' };
 /** Takes back one decision made this year, and anything that only made sense because of it. */
 function undo(i: number): void {
   if (!begin || !today[i]) return;
@@ -87,7 +87,7 @@ function start(): string {
     <li><b>Every gadget keeps a few more in the hangar.</b> “Ready” is how many of every 100 can fly on a given day. The best plane in the world can’t fight from a hangar.</li>
     <li><b>There are five kinds of war.</b> Bombers over the Pole need climb and radar. A dogfight needs turning and speed. A war a long way from home needs range and a load. A crowded front needs numbers. A small war doesn’t care what you fly, as long as it flies every day. The last war is two of them at once: your planes go where they’re most use, and you have to win both.</li>
     <li><b>The price can run away.</b> If a plane gets too expensive, Congress orders fewer, and then each costs more.</li>
-    <li><b>You can always start again.</b> A clean sheet uses today’s technology. It takes three years, and the old plane gets no more fixes, but the depot can refit the ones you have. They’re away for the year, and can’t fight. In the last year you can buy the new one unfinished.</li>
+    <li><b>You can always start again.</b> A clean sheet uses today’s technology. It takes two years, and the old plane gets no more fixes, but the depot can refit the ones you have. They’re away for the year, and can’t fight. The year before it’s ready, you can buy it unfinished.</li>
     <li><b>Breakthroughs make new planes better, and dearer.</b> They come without warning, or with a rumor, and Congress pays more after each. Research brings one closer. It does nothing for a plane that’s already drawn, and Congress won’t pay more until the year it would have come anyway.</li>
     <li><b>There’ll be three crises, and the third is the war.</b> Nobody knows when. The odds go up every quiet year. Having something there beats having nothing, even if it loses. The longer the war takes to come, the more planes the Rival brings. Its new planes arrive a third at a time.</li>
     <li><b>The war ends in Victory, a Costly Stalemate or a Humiliating Defeat.</b> What becomes of you depends on that, and on how Congress feels about you by then.</li></ul>
@@ -191,8 +191,8 @@ function visitor(g: State): string {
   const v = M.item(g.visitor), a = g.answer, d = M.drawing(g);
   return `<section class="panel"><h2>At the door</h2><div class="visitor ${a ? 'done' : ''}"><div class="face">${portrait(v.who, !!a)}</div><div><h3>${v.by}</h3><p class="say">${md(v.say)}</p>
     ${a ? `<p class="reply">${md(a === 'fit' ? v.card : a === 'later' ? v.later : v.no)}</p>${undoBtn('answer')}` : `<p><b>Wants: ${v.name[0]!.toLowerCase() === '2' ? v.name : v.name.replace(/^[A-Z](?=[a-z ])/, (c) => c.toLowerCase())} on the ${d.name}.</b> ${about(v.id)}.${useful(g, v.id)}</p><div class="rowbtns">
-      ${feature(g, { t: 'answer', a: 'fit' }, 'Fit it', '')}
-      ${btn({ t: 'answer', a: 'later' }, `<span>“It’ll be in the next version”</span><span class="fact">A study: <b class="bad">$${M.studies(g, 1) - M.studies(g)}M a year</b>, from now until it’s aboard. If it isn’t by ${g.year + 3}: support −3, or ${less(g, 3)}</span>`)}
+      ${M.aboard(d, v.id) ? btn({ t: 'answer', a: 'fit' }, `<span>Tell them ${d.items.includes(v.id) ? 'it’s already aboard' : 'it already has something better'}</span><span class="fact good">Costs nothing. Support +${v.likes ?? 1}</span>`) : feature(g, { t: 'answer', a: 'fit' }, 'Fit it', '')}
+      ${M.aboard(d, v.id) ? '' : btn({ t: 'answer', a: 'later' }, `<span>“It’ll be in the next version”</span><span class="fact">A study: <b class="bad">$${M.studies(g, 1) - M.studies(g)}M a year</b>, from now until it’s aboard. If it isn’t by ${g.year + 3}: support −3, or ${less(g, 3)}</span>`)}
       ${btn({ t: 'answer', a: 'no' }, `<span>Say no</span><span class="fact">${costs(g, 1)}</span>`)}</div>`}</div></div>
     ${owed(g)}</section>`;
 }
@@ -257,8 +257,7 @@ function afford(g: State): string {
 }
 function clean(g: State): string {
   const n = g.next;
-  if (n) return `<section class="panel clean"><div class="chead"><h2>The ${n.name}</h2><span class="fact">A clean sheet from ${n.begun}. Ready in ${g.ready}</span></div><div class="bloat">${draw(n)}</div>${stats(n)}${afford(g)}${undoBtn('clean', `Undo: don’t start the ${n.name}`)}
-    <div class="rowbtns">${btn({ t: 'rush' }, `<span>Finish it a year early</span><span class="fact">12% less thrust, and a fault: ${M.corner(g.corner)?.fault.toLowerCase() ?? ''}</span>`)}</div>${g.rushed ? '<p class="fact">Already rushed. It can’t be rushed any faster than that.</p>' : ''}${undoBtn('rush', 'Undo the hurry')}</section>`;
+  if (n) return `<section class="panel clean"><div class="chead"><h2>The ${n.name}</h2><span class="fact">A clean sheet from ${n.begun}. Ready in ${g.ready}</span></div><div class="bloat">${draw(n)}</div>${stats(n)}${afford(g)}${undoBtn('clean', `Undo: don’t start the ${n.name}`)}</section>`;
   const can = M.possible(g, M.blank(g.year, false)).map((i) => i.id), all = [...new Set(['radar', 'crew', ...can])].filter((i) => M.item(i).from <= g.year);
   picks ??= all.filter((i) => g.owed.some((o) => o.id === i));
   const a: Act = { t: 'clean', long, items: picks }, no = M.refuse(g, a), t = no ? null : M.act(g, a).next!, q = t && M.stats(t);
@@ -373,7 +372,7 @@ app.addEventListener('click', (e) => {
   else if (b.dataset.snub) { const id = b.dataset.snub; snub = snub.includes(id) ? snub.filter((x) => x !== id) : [...snub, id]; render(); }
   else if (b.dataset.undo) undo(Number(b.dataset.undo));
   else if ('reset' in b.dataset) { s = begin; retiring = null; today = []; msg = ''; picks = null; long = false; render(); scrollTo(0, 0); }
-  else if ('copy' in b.dataset) { const t = JSON.stringify({ prototype: 'spiral', rules: 17, seed: s!.seed, log }); navigator.clipboard.writeText(t).catch(() => prompt('Copy this:', t)); copied = true; render(); }
+  else if ('copy' in b.dataset) { const t = JSON.stringify({ prototype: 'spiral', rules: 18, seed: s!.seed, log }); navigator.clipboard.writeText(t).catch(() => prompt('Copy this:', t)); copied = true; render(); }
   else if (b.dataset.act) go(JSON.parse(b.dataset.act) as Act);
 });
 app.addEventListener('change', (e) => {

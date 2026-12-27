@@ -14,7 +14,7 @@ In playtest 11 the war came one year before the third plane was ready. The playe
 
 - No war in the year after a crisis. It would make crises predictable, which we decided against in [0025](0025-crises-are-not-announced.md).
 - Letting Congress reopen a closed line. It weakens "cut and run", and buys more of a plane that's already behind.
-- Shorter clean sheets. Rushing already does this, for a price.
+- Shorter clean sheets. Rushing already did this, for a price. Reversed by [0031](0031-clean-sheets-take-two-years.md).
 
 ## Consequences
 
