@@ -2005,3 +2005,15 @@ line.web.hot {
     margin-left: auto;
   }
 }
+/* What kind of plane it is, and not something fitted to one. */
+.partlist .seg button {
+  background: #c9c6d1;
+}
+.partlist .seg button.on,
+.partlist .seg button.on:hover:not(:disabled):not(.main) {
+  background: #3f3d49;
+  color: #fff;
+}
+.partlist .seg button:hover:not(.on):not(:disabled):not(.main) {
+  background: #dedbe6;
+}
