@@ -84,8 +84,9 @@ function start(): string {
     <p>The Lancer is finished, on time, and does what it’s supposed to. You’re the civilian at the Pentagon who buys planes for the Air Force, and everybody has had an idea.</p>
     <div class="rules"><h3>Winning and Losing</h3>
     <ul><li>There are five kinds of war. Different planes are good at different wars.</li>
-    <li>There will be two crises and then a war. A crisis will be one of two predicted conflicts. The war will test two at the same time.</li>
+    <li>There will be two crises and then a war. A crisis will be one of two predicted conflicts. The war will test two at the same time, and you have to win both.</li>
     <li>No one knows when a crisis will hit, but the odds rise every quiet year.</li>
+    <li>The Rival gets stronger every year.</li>
     <li>Only planes in the air can fight. Planes on the drawing board or in the depot don’t count.</li></ul>
     <h3>Plane Design</h3>
     <ul><li>Every pound costs you speed, climb and range.</li>
