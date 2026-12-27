@@ -56,6 +56,8 @@ Bot results and their limits are in [rules.md](rules.md#10-how-well-its-balanced
 
 ## Next
 
+[roadmap.md](roadmap.md) proposes the way from here to 1991.
+
 1. Play the spiral prototype and record it in [playtests.md](playtests.md).
 2. Decide whether it replaces Act One's core. Don't extend Act One until then.
 
