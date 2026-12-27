@@ -1,7 +1,7 @@
 /** Everything that can be invented, fitted or skipped: breakthroughs, engines, equipment and cut corners.
  *  To add equipment, add one entry to ITEMS. The rules, the page, the inquiry and the bots all read what it does from here. Only its picture is elsewhere, in art-pixel.ts.
- *  Then run `npm run sim`, and raise RULES in model.ts. */
-import type { Lab, Need, Who } from './model.ts';
+ *  Then run `npm run sim`, and raise RULES. */
+import type { Lab, Need, Who } from '../model.ts';
 
 /** What a design can have at each level of technology: engine thrust in pounds, how fast the wing can go in mph, and what a pound of plane costs. */
 export const LEVELS = {
@@ -11,8 +11,10 @@ export const LEVELS = {
 };
 /** Technology creeps up this much every year, and jumps this much with each breakthrough. */
 export const CREEP = 0.35, JUMP = 1.73;
+/** How many different years each breakthrough, and each other service, might turn up in. */
+export const SPREAD = 3;
 
-/** In the order they come. Each arrives in `from` or one of the two years after it, and `lab` is the research that brings it closer. */
+/** In the order they come. Each arrives in `from` or later, within SPREAD years, and `lab` is the research that brings it closer. */
 export const BREAKS: { name: string; lab: Lab; from: number; rumor: string; head: string; body: string }[] = [
   {
     name: 'the big engine', lab: 'engines', from: 1950,
