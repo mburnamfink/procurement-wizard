@@ -2,6 +2,9 @@
  *  Pure rules. Everything hidden, including when the crises come, is fixed by the seed in newGame.
  *  Weights are in pounds, thrust in pounds, speed in mph, climb in feet a minute, prices in dollars, budgets in $M.
  *  FIGURES.md says which numbers are real. */
+import { BREAKS, CORNERS, CREEP, ENGINES, ITEMS, JUMP, LEVELS, PLAIN_GUN, type Gun, type Item } from './developments.ts';
+export * from './developments.ts';
+
 /** Raise this when a change breaks old logs. */
 export const RULES = 25;
 /** The kinds of war. Each is a real one: NORAD, Korea, Vietnam, the German war that never came, and Malaya or Algeria. */
@@ -21,67 +24,22 @@ export const POACHERS: Partial<Record<Need, { from: number; who: Who; by: string
     say: '“Twelve of my people can teach a valley to look after itself. It takes a year, two radios and a goat. Nobody has to buy an *airplane*.”', boast: 'Ranger School is expensive. We already have the planes.',
     assist: 'The Colonel shakes your hand, and takes the small wars with him. They were yours that morning.', let: 'The Colonel says he’ll manage. He gives you the impression that he always has.', sabotage: 'Congress agrees that a school with a goat is hard to defend. The Colonel says he looks forward to watching you do it.' },
 };
-/** Only one main weapon fits. Kills are against fighters, then against bombers, where 1 is the Rival's own cannon. */
-export const GUNS: Record<string, { name: string; kills: [number, number] }> = {
-  fifty: { name: 'six machine guns', kills: [0.8, 0.5] }, rockets: { name: '24 rockets', kills: [0.45, 1.4] },
-  cannon: { name: 'four 20mm cannon', kills: [1.15, 1] }, gatling: { name: 'a Gatling gun', kills: [1.5, 1.4] },
-};
-export interface Item { id: string; name: string; lb: number; each: number; dev: number; from: number; gun?: boolean; good: string; bad?: string; likes?: number; who: Who; by: string; say: string; card: string; no: string; later: string }
-export const ITEMS: Item[] = [
-  { id: 'cannon', name: '20mm cannon', lb: 400, each: 35000, dev: 4, from: 1951, gun: true, good: 'Hits half as hard again as machine guns', who: 'okafor', by: 'Maj. Okafor', say: '“We hit one forty times last week. It went home. I’d like whatever *they’re* using.”', card: 'Machine guns replaced with 20mm cannon, after a Major showed somebody a photograph of a Sickle with forty holes in it, landing.', no: 'The Major leaves the photograph on your desk.', later: 'The Major asks which month. He has a pencil.' },
-  { id: 'rockets', name: 'Rocket packs', lb: 900, each: 45000, dev: 6, from: 1950, gun: true, good: 'One hit kills a bomber', bad: 'Hopeless against fighters. Replaces the guns', who: 'lyle', by: 'Mr. Lyle', say: '“Twenty-four rockets, all at once. They cover an area the size of a football field. We *don’t* say where in the field.”', card: 'Guns replaced with twenty-four rockets, which go everywhere, and so include the target.', no: 'Mr. Lyle isn’t hurt. Mr. Lyle says the Navy has a very large field.', later: 'Mr. Lyle marks out a football field in your car park.' },
-  { id: 'gatling', name: 'A Gatling gun', lb: 600, each: 130000, dev: 12, from: 1956, gun: true, good: '100 rounds a second. The best gun there is', who: 'thackeray', by: 'Gen. Thackeray', say: '“My grandfather had one of these. On a *cart*. They’ve put a motor on it. I wept, and then I went deaf for a day.”', card: 'Given a Gatling gun, from an idea General Thackeray’s grandfather kept on a cart.', no: 'The General says he didn’t hear you. This may be true.', later: 'The General says he’ll bring the cart.' },
-  { id: 'missiles', name: 'Guided missiles', lb: 500, each: 45000, dev: 8, from: 1955, good: 'A first shot, before the guns. About 1 in 6 hits', who: 'lyle', by: 'Mr. Lyle', say: '“It follows *heat*. In tests it hit two times in three. The test was a flare, on a string, on a nice day.”', card: 'Given missiles that follow heat. They’ve followed the sun, twice.', no: 'Mr. Lyle blows out his match.', later: 'Mr. Lyle leaves you the flare.' },
-  { id: 'sight', name: 'A radar gunsight', lb: 150, each: 18000, dev: 2, from: 1950, good: 'Guns hit 15% more often', who: 'okafor', by: 'Maj. Okafor', say: '“It measures the distance and moves the dot. At the moment we use a bent wire, and *character*.”', card: 'Given a radar gunsight, replacing a bent wire and character.', no: '“We’ll keep bending it,” says the Major.', later: 'The Major sharpens the wire.' },
-  { id: 'radar', name: 'Search radar', lb: 700, each: 50000, dev: 6, from: 1949, good: 'Finds 3 bombers in 4, or all of them with a second crewman. With no radar, you find 1 in 3. Worth far more on a heavy plane', who: 'crandall', by: 'Sen. Crandall', say: '“Fella back home makes ovens. Says it’s the *same thing*, pointed outward. He’s found two bombers and a lovely ham.”', card: 'Fitted with a search radar made by an oven company. It finds bombers, and ham.', no: '“He’ll go back to ovens,” says the Senator. “He was happier, in a way.”', later: 'The Senator tells the oven man, who buys a second building.' },
-  { id: 'crew', name: 'A second crewman', lb: 900, each: 25000, dev: 4, from: 1949, good: 'Works the radar, so everyone finds a bomber', bad: 'Does nothing without a radar', who: 'okafor', by: 'Maj. Okafor', say: '“He’s flying it, looking for them, working a radar and changing the fuses. I’d like to send a *friend*.”', card: 'Given a second seat, so that one person could fly it while the other worked out where they were.', no: '“He’ll manage,” says the Major, not to you.', later: 'The Major has already chosen the friend.' },
-  { id: 'tanks', name: 'Drop tanks', lb: 250, each: 5000, dev: 1, from: 1949, good: 'Half as much fuel again', bad: 'Climbs worse', who: 'oakes', by: 'Gen. Oakes', say: '“My bombers go all the way. Your fighters wave goodbye at the coast. My crews have started waving *back*. I don’t like the tone of it.”', card: 'Given drop tanks, so that it could wave goodbye later.', no: '“Then we’ll go alone,” says the General, delighted.', later: '“Next year,” says the General. He writes *next year* on his hand.' },
-  { id: 'hardy', name: 'Easy maintenance', lb: 700, each: 32000, dev: 3, from: 1949, good: 'Wins back 4 in every 10 days lost to repairs', bad: 'Heavy. Worth little on a simple plane', who: 'okafor', by: 'Maj. Okafor', say: '“To change a light bulb, you take off the wing. We’ve *stopped changing* the light bulb.”', card: 'Given panels that open. The wing now stays on while somebody changes a light bulb.', no: '“We’ll fly in the daytime,” says the Major.', later: 'The Major has been promised panels before, and has kept the letters.' },
-  { id: 'tail', name: 'An all-moving tail', lb: 200, each: 30000, dev: 4, from: 1950, good: 'Turns a fifth tighter above 800 mph', bad: 'Does very little below that', who: 'thackeray', by: 'Gen. Thackeray', say: '“Go fast enough and the stick stops working. You pull, and it’s like asking a *cow*. I’d like the whole tail to move.”', card: 'Given a tail that moves all at once. General Thackeray compared it favorably with a cow.', no: 'The General says that’s what the cow said.', later: 'The General practices pulling.' },
-  { id: 'armor', name: 'Armor', lb: 400, each: 8000, dev: 1, from: 1949, good: 'Wins 1 more fight in 10, and half as many are lost in a crisis', who: 'okafor', by: 'Maj. Okafor', say: '“They shoot from behind. I raised it in a meeting. Everyone in the meeting had their back to a *wall*.”', card: 'Given armor behind the seat, at the request of the people in it.', no: 'The Major folds the paper up very small.', later: 'The Major asks for the date in writing.' },
-  { id: 'seat', name: 'An ejection seat', lb: 150, each: 6000, dev: 1, from: 1949, good: 'Crews get out. Losing a crisis costs 1 slice less', who: 'pruitt', by: 'Miss Pruitt', say: '“A pilot takes two years to train and costs more than the *airplane*. At present we’re leaving them in it.”', card: 'Given an ejection seat, after Miss Pruitt worked out what a pilot cost.', no: 'She writes the pilots under “consumables”. She doesn’t like it either.', later: 'She enters it as “pending”. She has a whole drawer of pending.' },
-  { id: 'tooling', name: 'Proper tooling', lb: 0, each: 0, dev: 5, from: 1949, good: 'Takes a sixth off the cost of building each one', bad: 'Every change after that adds 5% to it', who: 'pruitt', by: 'Miss Pruitt', say: '“They’re making them by *hand*. One of the men has started signing them. It’s charming, and it’s sixteen percent.”', card: 'Built with proper tools, and no longer signed.', no: 'She has one of the signatures framed.', later: 'She says the men will be pleased, and that this is the problem.' },
-  { id: 'bombs', name: 'Racks for the Bomb', lb: 700, each: 30000, dev: 5, from: 1950, likes: 2, good: 'Carries 2,500 lb more, or 5,000 on a heavy plane, and General Oakes adds an eighth to your budget', bad: 'He also borrows 1 in 8 of them', who: 'oakes', by: 'Gen. Oakes', say: '“It can’t carry the Bomb. I’ve nothing against it. I just don’t know how to *talk* to a plane that can’t carry the Bomb.”', card: 'Strengthened to carry the Bomb, so that General Oakes would talk to it.', no: 'The General speaks past the plane, to the wall.', later: 'The General is civil to the drawing. It’s a start.' },
-  { id: 'camera', name: 'Spy cameras', lb: 400, each: 15000, dev: 2, from: 1949, likes: 2, good: 'Once some are in service, you always know what the Rival is flying', who: 'whitehouse', by: 'Mr. Ellery', say: '“The President would like to see their airfields. He’s seen a *drawing*. The drawing was done by a man who’d met a man.”', card: 'Fitted with cameras. The President has seen a great many airfields, and asks who mows them.', no: 'The President goes back to the drawing.', later: 'Mr. Ellery clears a wall.' },
-  { id: 'hook', name: 'An arrestor hook', lb: 100, each: 4000, dev: 1, from: 1949, likes: 1, good: 'The Navy stops taking your money', who: 'admiral', by: 'Adm. Tolliver', say: '“Put a hook on it. You needn’t *use* it. I’d just like to walk past and see it, and feel that we’d *talked*.”', card: 'Carries a hook, for an Admiral to walk past.', no: '“Pity,” says the Admiral, and tells Congress so.', later: 'The Admiral says he’ll picture it for now. He closes his eyes in your office.' },
-  { id: 'earl', name: 'Wings by Earl', lb: 150, each: 20000, dev: 1, from: 1949, likes: 3, good: 'The Senator is very grateful', bad: 'Nothing else', who: 'crandall', by: 'Sen. Crandall', say: '“Earl makes caskets. Slow business, peace. I said, *Earl*, how do you feel about wings? He cried. He’s got a big flat building and very steady hands.”', card: 'Its wings were made by a man called Earl, who builds caskets. The joints are excellent.', no: '“Earl will be fine,” says the Senator. “In his line, folks come round eventually.”', later: 'Earl starts on a small one, for practice.' },
-  { id: 'legs', name: 'Bigger fuel tanks', lb: 250, each: 8000, dev: 2, from: 1949, good: 'Goes a third further, carries 1,500 lb more, and the frame takes 1,500 lb more', bad: 'Climbs and turns worse', who: 'oakes', by: 'Gen. Oakes', say: '', card: 'Won a contest for range, for General Oakes. General Thackeray watched it leave, and went home.', no: '', later: '' },
-  { id: 'climb', name: 'A lighter frame', lb: -400, each: 4000, dev: 2, from: 1949, good: 'Lighter, so it climbs and turns better', bad: 'A quarter less fuel, and the frame takes 1,500 lb less', who: 'thackeray', by: 'Gen. Thackeray', say: '', card: 'Won a contest for climbing, for General Thackeray. It came down again quite soon, for fuel.', no: '', later: '' },
-];
-export const item = (id: string): Item => ITEMS.find((i) => i.id === id)!;
-const CONTEST = ['legs', 'climb'];
-/** What winning a contest does to the frame: one leaves room for everybody's ideas, and the other has none. */
-const ROOM: Record<string, number> = { legs: 1500, climb: -1500 };
-
-export const CORNERS: { id: string; cut: string; lb: number; each: number; fault: string; card: string }[] = [
-  { id: 'starter', cut: 'Fit the small starter motor', lb: 450, each: 4000, fault: 'Won’t start when it’s cold', card: 'Given a smaller starter motor. It prefers the spring.' },
-  { id: 'filter', cut: 'Leave out the air filters', lb: 500, each: 5000, fault: 'The engine eats sand', card: 'Built without air filters. Sand was described as “a foreign issue”.' },
-  { id: 'glue', cut: 'Glue the skin instead of riveting it', lb: 600, each: 14000, fault: 'Peels in the rain', card: 'Had its skin glued on. The rivets were returned for a refund.' },
-  { id: 'radio', cut: 'Run the radio off the gun circuit', lb: 400, each: 8000, fault: 'The radio works or the guns do', card: 'Wired so that the radio works or the guns do.' },
-  { id: 'bearing', cut: 'Use the cheap engine bearings', lb: 100, each: 30000, fault: 'Needs a new engine every ten flights', card: 'Fitted with bearings good for ten flights. The eleventh was called “extended testing”.' },
-  { id: 'spar', cut: 'Drill holes in the wing beam', lb: 900, each: 0, fault: 'The wings hum', card: 'Had holes drilled in the wing beam, to save weight. The wings hum. It’s in a minor key.' },
-];
+const BY_ID = new Map(ITEMS.map((i) => [i.id, i]));
+export const item = (id: string): Item => BY_ID.get(id)!;
+type Fitted = { items: string[] };
+const total = (d: Fitted, f: (i: Item) => number | undefined) => d.items.reduce((t, id) => t + (f(item(id)) ?? 0), 0), times = (d: Fitted, f: (i: Item) => number | undefined) => d.items.reduce((t, id) => t * (f(item(id)) ?? 1), 1);
+const some = (d: Fitted, f: (i: Item) => unknown) => d.items.some((id) => f(item(id)));
+/** Whether something fitted has what it needs to work. */
+const works = (d: Fitted, i: Item) => !i.needs || d.items.includes(i.needs);
+const CONTEST = ITEMS.filter((i) => i.contest).map((i) => i.id);
 export const corner = (id: string) => CORNERS.find((c) => c.id === id)!;
 
-/** What a design can have at each level of technology: engine thrust, how fast the wing can go, and what a pound of it costs.
- *  The level creeps up every year, and jumps with each breakthrough. */
-const THRUST = [5200, 7500, 13000, 15500, 16000, 17000, 19500, 23000, 24500, 26500, 28500], WING = [730, 765, 805, 850, 950, 1080, 1200, 1300, 1380, 1440, 1490], POUND = [10, 12, 16, 21, 26, 32, 38, 44, 50, 57, 64];
 const at = (xs: number[], tech: number) => { const t = Math.max(0, Math.min(xs.length - 1, tech)), i = Math.min(xs.length - 2, Math.floor(t)); return xs[i]! + (xs[i + 1]! - xs[i]!) * (t - i); };
-export const BREAKS = [
-  { name: 'the big engine', rumor: 'The engine people are excited. They won’t say why. One of them has bought a hat.', head: 'THE ENGINE PEOPLE HAVE DONE IT', body: 'The new engine is twice the size of the old one and has broken every window in the building. They’re very happy.' },
-  { name: 'the thin wing', rumor: 'The wind tunnel has been running all night. Somebody inside it is singing.', head: 'THE WING PEOPLE HAVE DONE IT', body: 'The new wing is so thin that a man has cut himself on it. He asked to keep the piece.' },
-  { name: 'the afterburner', rumor: 'The engine people have stopped coming to lunch. The canteen has written to them.', head: 'THE ENGINE PEOPLE HAVE DONE IT AGAIN', body: 'They’ve found that you can pour fuel into the *back* of the engine and set fire to it. Nobody will say how they found out. They’d like some lunch, and a new shed.' },
-];
-export const techAt = (breaks: number[], year: number) => 0.35 * (year - FIRST) + 1.73 * breaks.filter((y) => y <= year).length;
+export const techAt = (breaks: number[], year: number) => CREEP * (year - FIRST) + JUMP * breaks.filter((y) => y <= year).length;
 export const RIVALS = [
   { name: 'Sickle', speed: 670, climb: 10100, kills: 1, turn: 15 }, { name: 'Scythe', speed: 685, climb: 12800, kills: 1, turn: 16 },
   { name: 'Thresher', speed: 900, climb: 35000, kills: 1.2, turn: 16 }, { name: 'Harvester', speed: 1350, climb: 36000, kills: 1.2, turn: 15 },
 ];
-export const ENGINES = [
-  { name: 'A better engine', by: 1.13, lb: 150, dev: 3, card: 'Given a better engine.' }, { name: 'Water injection', by: 1.27, lb: 900, dev: 5, card: 'Given water injection. It carries a tank of water to pour into the engine, which is meant to be on fire.' },
-  { name: 'A bigger engine', by: 1.23, lb: 1300, dev: 8, card: 'Given a bigger engine, to carry the water.' }, { name: 'The engine from a bomber', by: 1.2, lb: 1900, dev: 12, card: 'Given the engine from a bomber. The bomber has asked after it.' },
-];
-
 export interface Design { name: string; begun: number; tech: number; long: boolean; retool: number; marks: number; sold: string; friends: string[]; thrust: number; weight: number; frame: number; fuel: number; engines: number; items: string[]; faults: string[]; gear: number; bill: number; plan: number; built: number; asked: string[]; warned?: boolean }
 /** `turn` is degrees a second, `load` is pounds of bombs, and `ready` is the share that can fly on a given day. */
 export interface Stats { speed: number; climb: number; radius: number; kills: [number, number]; gun: string; turn: number; load: number; ready: number }
@@ -121,45 +79,49 @@ export type Act = { t: 'choose'; heavy: boolean } | { t: 'answer'; a: 'fit' | 'l
 export const ODDS = [10, 25, 45, 70, 100], FIRST = 1949, YEARS = 2, FAULT = 8, PLANS = [800, 600, 400, 250, 120], OVER = [1.35, 1.75, 2.3, 3.2, 99], FAR = 450;
 export const odds = (s: State) => ODDS[Math.min(s.quiet, 4)]!;
 /** What a gadget adds to the price. The same gadget costs far more on a later, faster plane. */
-const dearer = (d: Design, id: string) => Math.max(1, at(POUND, d.tech) / at(POUND, item(id).from - FIRST)) ** 0.75;
+const dearer = (d: Design, id: string) => Math.max(1, at(LEVELS.pound, d.tech) / at(LEVELS.pound, item(id).from - FIRST)) ** 0.75;
 export const each = (d: Design, id: string) => Math.round((item(id).each * dearer(d, id)) / 1000) * 1000;
-const has = (d: { items: string[] }, id: string) => d.items.includes(id);
-export const gunOf = (items: string[]) => ['gatling', 'cannon', 'rockets'].find((g) => items.includes(g)) ?? 'fifty';
+/** Only one main weapon fits. */
+const gunItem = (d: Fitted) => { const id = d.items.find((i) => item(i).gun); return id ? item(id) : undefined; };
+export const gunOf = (d: Fitted): Gun => gunItem(d)?.gun ?? PLAIN_GUN;
+/** The best ordinary gun there is in a year, if there's a better one than machine guns. */
+export const bestGun = (year: number): string | undefined => ITEMS.filter((i) => i.gun && !i.gun.special && i.from <= year).sort((a, b) => b.gun!.rank - a.gun!.rank)[0]?.id;
+/** Whether a better ordinary gun is in the same list. */
+export const outgunned = (id: string, ids: string[]) => { const g = item(id).gun; return !!g && !g.special && ids.some((x) => { const o = item(x).gun; return !!o && !o.special && o.rank > g.rank; }); };
 /** A pound added to a finished plane needs a third of a pound of structure, or a whole one once the frame is full. */
 export function growth(d: Design, lb: number, clean = false): number {
   if (lb <= 0 || clean) return lb;
   const room = Math.max(0, d.frame - d.weight) / 1.3, light = Math.min(lb, room);
   return Math.round((light * 1.3 + (lb - light) * 2) / 10) * 10;
 }
-export const fuel = (d: Design) => d.fuel * (1 + (has(d, 'tanks') ? 0.5 : 0) + (has(d, 'legs') ? 0.35 : 0) - (has(d, 'climb') ? 0.25 : 0));
+export const fuel = (d: Design) => d.fuel * (1 + total(d, (i) => i.fuel));
 export const loaded = (d: Design) => d.weight + fuel(d) + 1000;
-/** How many of every 100 each thing keeps on the ground. */
-const FUSS: Record<string, number> = { radar: 5, missiles: 5, gatling: 4, sight: 3, tail: 3, camera: 3, rockets: 2, bombs: 2, earl: 2, crew: 1, cannon: 1, tanks: 1, armor: 1, seat: 1 }, HOT = [0, 2, 8, 11, 15];
-export const HARDY = 0.6;
 /** Everything that keeps this plane in its hangar, worst first, before easy maintenance wins some of it back. */
 export function downtime(d: Design): [string, number][] {
-  const l: [string, number][] = [['being a plane', 8], ['new technology', Math.round(2 * d.tech)], [ENGINES[d.engines - 1]?.name.toLowerCase() ?? '', HOT[d.engines]!], ['being overloaded', Math.round(Math.max(0, d.weight / d.frame - 1) * 40)],
-    ...d.items.map((i): [string, number] => [item(i).name.toLowerCase().replace(/^an? /, ''), Math.round((FUSS[i] ?? 0) * (d.long ? HEAVY.fuss : 1))]), ...d.faults.map((f): [string, number] => [`“${corner(f).fault.toLowerCase()}”`, FAULT])];
+  const l: [string, number][] = [['being a plane', 8], ['new technology', Math.round(2 * d.tech)], [ENGINES[d.engines - 1]?.name.toLowerCase() ?? '', ENGINES[d.engines - 1]?.hangar ?? 0], ['being overloaded', Math.round(Math.max(0, d.weight / d.frame - 1) * 40)],
+    ...d.items.map((i): [string, number] => [item(i).name.toLowerCase().replace(/^an? /, ''), Math.round(item(i).hangar * (d.long ? HEAVY.hangar : 1) * times(d, (x) => x.gadgets))]), ...d.faults.map((f): [string, number] => [`“${corner(f).fault.toLowerCase()}”`, FAULT])];
   return l.filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
 }
-const readiness = (d: Design) => Math.max(0.1, 1 - (downtime(d).reduce((t, [, n]) => t + n, 0) / 100) * (has(d, 'hardy') ? HARDY : 1));
+const readiness = (d: Design) => Math.max(0.1, 1 - (downtime(d).reduce((t, [, n]) => t + n, 0) / 100) * times(d, (i) => i.repairs));
+/** What a weapon that can't see hits. */
+const BLIND: [number, number] = [0.1, 0.1];
 export function stats(d: Design): Stats {
-  const plain = blank(d.begun, d.long, d.tech), speed0 = at(WING, d.tech) * (d.thrust / loaded(d) / 0.5) ** 0.25;
+  const plain = blank(d.begun, d.long, d.tech), speed0 = at(LEVELS.wing, d.tech) * (d.thrust / loaded(d) / 0.5) ** 0.25;
   // The wing was drawn for the plain plane, so every pound since then makes it turn wider.
-  const turn = Math.round(150 * (plain.weight / d.weight) ** 0.8 * (d.thrust / loaded(d) / 0.38) ** 0.35 * (1 - 0.03 * d.tech) * (d.long ? 0.92 : 1) * (has(d, 'tail') ? (speed0 >= 800 ? 1.2 : 1.03) : 1)) / 10;
-  const load = Math.round(Math.max(500, 2000 * (d.long ? 1.6 : 1) * (d.thrust / 5200) ** 0.7 + (has(d, 'bombs') ? (d.long ? HEAVY.racks : 2500) : 0) + (has(d, 'legs') ? 1500 : 0) - Math.max(0, d.weight - plain.weight) * 0.4) / 100) * 100;
-  const tw = d.thrust / loaded(d), g = gunOf(d.items), k = GUNS[g]!.kills, sight = has(d, 'sight') && g !== 'rockets' ? 1.15 : 1, more = has(d, 'missiles') ? 0.3 : 0;
-  return { speed: Math.round(at(WING, d.tech) * (tw / 0.5) ** 0.25), climb: Math.round((60000 * tw * tw) / 100) * 100, radius: Math.round((1443 * fuel(d)) / loaded(d) * (d.engines > 1 ? 0.92 : 1)), kills: [k[0] * sight + more, k[1] * sight + more], gun: g, turn, load, ready: readiness(d) };
+  const turn = Math.round(150 * (plain.weight / d.weight) ** 0.8 * (d.thrust / loaded(d) / 0.38) ** 0.35 * (1 - 0.03 * d.tech) * (d.long ? 0.92 : 1) * times(d, (i) => i.turn && (speed0 >= i.turn.over ? i.turn.fast : i.turn.slow))) / 10;
+  const load = Math.round(Math.max(500, 2000 * (d.long ? 1.6 : 1) * (d.thrust / 5200) ** 0.7 + total(d, (i) => i.load?.[d.long ? 1 : 0]) - Math.max(0, d.weight - plain.weight) * 0.4) / 100) * 100;
+  const tw = d.thrust / loaded(d), gi = gunItem(d), g = gunOf(d), k = gi && !works(d, gi) ? BLIND : g.kills, aim = g.special ? 1 : times(d, (i) => i.aim), shot = (n: 0 | 1) => total(d, (i) => i.shot?.[n]);
+  return { speed: Math.round(at(LEVELS.wing, d.tech) * (tw / 0.5) ** 0.25), climb: Math.round((60000 * tw * tw) / 100) * 100, radius: Math.round((1443 * fuel(d)) / loaded(d) * (d.engines > 1 ? 0.92 : 1) + total(d, (i) => i.miles)), kills: [k[0] * aim + shot(0), k[1] * aim + shot(1)], gun: g.name, turn, load, ready: readiness(d) };
 }
-const unit = (d: Design) => (d.weight * at(POUND, d.tech) + d.thrust * 11 + 24000 + d.gear) * (has(d, 'tooling') ? 0.84 + 0.05 * d.retool : 1);
+const unit = (d: Design) => (d.weight * at(LEVELS.pound, d.tech) + d.thrust * 11 + 24000 + d.gear) * times(d, (i) => i.tooling && i.tooling.build + i.tooling.change * d.retool);
 export const price = (d: Design) => Math.round((unit(d) + (d.bill * 1e6) / d.plan) / 1000) * 1000;
-/** What a heavy plane is for: a bigger engine, a radar in the nose that sees further, more on its racks, and room to get at the gadgets. */
-export const HEAVY = { thrust: 1.2, radar: 1.6, racks: 5000, fuss: 0.5 };
-export const blank = (begun: number, long: boolean, tech = 0): Design => { const T = Math.round((at(THRUST, tech) * (long ? HEAVY.thrust : 1)) / 50) * 50, w = Math.round((6700 + 0.62 * T) * (long ? 1.15 : 1) / 10) * 10; return { name: '', begun, tech, long, retool: 0, marks: 0, sold: '', friends: [], thrust: T, weight: w, frame: w + (long ? 5000 : 2500), fuel: Math.round(w * (long ? 0.42 : 0.28)), engines: 0, items: [], faults: [], gear: 0, bill: 8, plan: 800, built: 0, asked: [] }; };
+/** What a heavy plane is for: a bigger engine, more on its racks, a radar in the nose that sees further, and room to get at the gadgets. */
+export const HEAVY = { thrust: 1.2, hangar: 0.5 };
+export const blank = (begun: number, long: boolean, tech = 0): Design => { const T = Math.round((at(LEVELS.thrust, tech) * (long ? HEAVY.thrust : 1)) / 50) * 50, w = Math.round((6700 + 0.62 * T) * (long ? 1.15 : 1) / 10) * 10; return { name: '', begun, tech, long, retool: 0, marks: 0, sold: '', friends: [], thrust: T, weight: w, frame: w + (long ? 5000 : 2500), fuel: Math.round(w * (long ? 0.42 : 0.28)), engines: 0, items: [], faults: [], gear: 0, bill: 8, plan: 800, built: 0, asked: [] }; };
 /** What Congress thinks a plane of that year and size should cost: a plain one with that year's best gun and a gunsight, once there are any. */
 export function expected(d: Design): number {
   const e = blank(d.begun, d.long, d.tech);
-  for (const id of [d.begun >= item('gatling').from ? 'gatling' : 'cannon', 'sight']) if (item(id).from <= d.begun) { e.items.push(id); e.weight += item(id).lb; e.gear += each(e, id); }
+  for (const id of [bestGun(d.begun) ?? '', ...ITEMS.filter((i) => i.expected && i.from <= d.begun).map((i) => i.id)]) if (id) { e.items.push(id); e.weight += item(id).lb; e.gear += each(e, id); }
   return price(e);
 }
 /** The most Congress will pay without complaining: so many times what it expected. It warns you first, and cuts the order if you're still over a year later. */
@@ -177,7 +139,7 @@ const BOOM = 0.2;
 export const congress = (s: State, year = s.year) => Math.round(grown({ ...s, year }, 40) * (1 + BOOM * s.due.filter((y) => y <= year).length) + worthOf({ ...s, year }) * s.slices);
 export function income(s: State): [string, number][] {
   const l: [string, number][] = [[`Congress, for ${s.slices} slices of 10`, congress(s)]];
-  if (has(s.plane, 'bombs')) l.push(['General Oakes, for the Bomb', Math.round(l[0]![1] / 8)]);
+  for (const id of s.plane.items) { const p = item(id).pays; if (p) l.push([p.who, Math.round(l[0]![1] * p.share)]); }
   for (const k of sworn(s)) l.push([`What ${POACHERS[k]!.name} used to get`, Math.round(l[0]![1] * GRANT)]);
   if (s.extra) l.push(['Money from fright', s.extra]);
   if (s.saved) l.push([`Saved for the ${s.plane.name}`, s.saved]);
@@ -203,9 +165,9 @@ export const steady = (s: State, year: number) => { const t = { ...s, year, due:
 /** A plane bought before its drawings are finished: what it costs against a finished one, how many of them can fly, and how well those fight. */
 export const EARLY = { cost: 1.25, fly: 0.75, worth: 0.5 };
 /** Research: a share of Congress's budget, for one year, brings the next breakthrough of one kind a year closer. */
-export const LAB = 1 / 3, LABS: Record<Lab, number[]> = { engines: [0, 2], wings: [1] };
+export const LAB = 1 / 3, labs = (lab: Lab) => BREAKS.flatMap((b, i) => (b.lab === lab ? [i] : []));
 export const labCost = (s: State) => Math.round(congress(s) * LAB);
-const nextBreak = (s: State, lab: Lab) => LABS[lab].find((i) => s.breaks[i]! > s.year);
+const nextBreak = (s: State, lab: Lab) => labs(lab).find((i) => s.breaks[i]! > s.year);
 /** Whether people already know it's coming next year, so that money can't hurry it. */
 const certain = (s: State, i: number) => s.year < s.breaks[i]! && s.year > Math.max(FIRST, s.heard[i]!);
 export const earlyPrice = (d: Design) => Math.round((price(d) * EARLY.cost) / 1000) * 1000;
@@ -255,7 +217,7 @@ export const listed = (r: number, n: number) => sends(r, n).map((x) => `${x.n} $
 export function foe(r: number): { speed: number; climb: number; turn: number } { const [i, f] = parts(r), a = RIVALS[i]!, b = RIVALS[i + 1] ?? a; return { speed: a.speed + (b.speed - a.speed) * f, climb: a.climb + (b.climb - a.climb) * f, turn: a.turn + (b.turn - a.turn) * f }; }
 /** The oldest and newest plane the Rival could have in a given year. */
 export const guessAt = (s: State, year: number): [number, number] => [level(s.late, year), level(s.early, year)];
-export const guess = (s: State): [number, number] => (s.fleet.some((b) => b.items.includes('camera')) ? [rival(s), rival(s)] : guessAt(s, s.year));
+export const guess = (s: State): [number, number] => (s.fleet.some((b) => some(b, (i) => i.spies)) ? [rival(s), rival(s)] : guessAt(s, s.year));
 /** How many of a design it would take to match what the Rival sends, if the next crisis came in that year. */
 export function enough(s: State, d: Design, year: number): [number, number] {
   const b = batch(s, d, 100), [a, z] = guessAt(s, year), t: number[] = [];
@@ -270,7 +232,7 @@ const NAMES = ['Lancer', 'Halberd', 'Partisan', 'Glaive', 'Poleaxe'];
 
 export const lancer = (heavy: boolean): Design => ({ ...blank(FIRST, heavy), name: 'Lancer', ...(heavy ? { weight: 12000, frame: 17000, fuel: 4700, thrust: 6400 } : { weight: 10000, frame: 12000, fuel: 2800 }) });
 /** Breakthroughs people are whispering about. `sure` means you heard last year too, so it has to be next year. */
-export const rumors = (s: State) => BREAKS.flatMap((b, i) => (s.year < s.breaks[i]! && s.year >= s.heard[i]! ? [{ ...b, sure: s.year > Math.max(FIRST, s.heard[i]!), now: stats(blank(s.year, false, techAt(s.breaks, s.year))), then: stats(blank(s.year, false, techAt(s.breaks, s.year) + 1.73)) }] : []));
+export const rumors = (s: State) => BREAKS.flatMap((b, i) => (s.year < s.breaks[i]! && s.year >= s.heard[i]! ? [{ ...b, sure: s.year > Math.max(FIRST, s.heard[i]!), now: stats(blank(s.year, false, techAt(s.breaks, s.year))), then: stats(blank(s.year, false, techAt(s.breaks, s.year) + JUMP)) }] : []));
 /** When each Poacher turns up. It has its own dice, so that adding one doesn't change the rest of the campaign. */
 function poachers(seed: number): State['offers'] { const r = rng(seed * 97 + 13); return (Object.keys(POACHERS) as Need[]).map((kind) => ({ kind, year: POACHERS[kind]!.from + Math.floor(r() * 3) })); }
 export function newGame(seed: number): State {
@@ -279,7 +241,7 @@ export function newGame(seed: number): State {
   const y1 = FIRST + gap(), y2 = y1 + 1 + gap(), y3 = y2 + 1 + gap(), flip = <T,>(p: T[]) => (r() < 0.5 ? p : p.reverse()), slip = () => Math.floor(r() * 3) - 1;
   const arrive = [1952 + slip(), 1955 + slip(), 1959 + slip()];
   // One breakthrough every three years or so. Word gets out one or two years before.
-  const breaks = [1950, 1953, 1956].map((y) => y + Math.floor(r() * 3)), heard = breaks.map((y) => y - 1 - Math.floor(r() * 2));
+  const breaks = BREAKS.map((b) => b.from + Math.floor(r() * 3)), heard = breaks.map((y) => y - 1 - Math.floor(r() * 2));
   const s: State = {
     seed, year: FIRST, phase: 'choice', past: 0, quiet: 0,
     crises: [{ year: y1, need: a, maybe: flip([a, x]), place: 'the Eastern corridor' }, { year: y2, need: b, maybe: flip([b, y]), place: 'the Gulf' }, { year: y3, need: a, maybe: [a, b], place: 'the front' }],
@@ -294,11 +256,12 @@ export function newGame(seed: number): State {
 }
 /** Things that could go on this design now. A worse gun is never offered. */
 export function possible(s: State, d: Design): Item[] {
-  const rank = ['fifty', 'rockets', 'cannon', 'gatling'], g = rank.indexOf(gunOf(d.items));
-  return ITEMS.filter((i) => (!CONTEST.includes(i.id) || s.owed.some((o) => o.id === i.id)) && i.from <= s.year && !d.items.includes(i.id) && (!i.gun || rank.indexOf(i.id) > g || (i.id === 'rockets' && kinds(s).includes('pole') && gunOf(d.items) !== 'gatling')) && (i.id !== 'crew' || d.items.includes('radar')));
+  const g = gunOf(d), wanted = (n: Gun) => n.rank > g.rank || (!!n.special && kinds(s).includes('pole') && n.kills[1] > g.kills[1]);
+  return ITEMS.filter((i) => (!i.contest || s.owed.some((o) => o.id === i.id)) && i.from <= s.year && !d.items.includes(i.id) && (!i.gun || wanted(i.gun)) && works(d, i));
 }
-const HELPS: Record<string, Need[]> = { radar: ['pole'], crew: ['pole'], rockets: ['pole'], climb: ['pole', 'dogfight'], tail: ['dogfight'], tanks: ['long'], legs: ['long'], bombs: ['long'], hardy: ['small', 'front'] };
-export const helps = (id: string): Need[] => HELPS[id] ?? [];
+export const helps = (id: string): Need[] => item(id).helps;
+/** Equipment for the fights that may be coming, besides guns. What needs something else comes after it. */
+export const kit = (year: number, needs: Need[]): string[] => ITEMS.filter((i) => !i.gun && !i.contest && i.from <= year && i.helps.some((n) => needs.includes(n))).sort((a, b) => +!!a.needs - +!!b.needs).map((i) => i.id);
 function open(s: State): void {
   const r = rng(s.seed * 31 + s.year * 7919), d = drawing(s), pool = possible(s, d).filter((i) => !d.asked.includes(i.id) && !s.owed.some((o) => o.id === i.id));
   const contest = !CONTEST.some((c) => d.items.includes(c) || d.asked.includes(c)) && r() < (kinds(s).some((n) => n === 'long' || n === 'pole') ? 0.35 : 0.15);
@@ -314,31 +277,30 @@ const note = (s: State, d: Design, text: string) => s.card.push({ year: s.year, 
 export function fixes(s: State): Fix[] {
   const d = s.plane;
   return [...(d.engines < ENGINES.length ? ['engine' as Fix] : []), ...(d.weight >= d.frame - 800 ? ['stretch' as Fix] : []), ...(s.corner ? ['corner' as Fix] : []),
-    ...possible(s, d).map((i) => `fit:${i.id}` as Fix), ...d.items.filter((i) => i !== 'tooling' && i !== 'climb' && i !== 'legs').map((i) => `drop:${i}` as Fix), ...d.faults.map((i) => `mend:${i}` as Fix)];
+    ...possible(s, d).map((i) => `fit:${i.id}` as Fix), ...d.items.filter((i) => !item(i).stays).map((i) => `drop:${i}` as Fix), ...d.faults.map((i) => `mend:${i}` as Fix)];
 }
-/** Whether somebody's idea, or a better gun, is on this design already. Rocket packs do a different job, so no gun is a better one. */
+/** Whether somebody's idea, or a better gun, is on this design already. A special gun does a different job, so no gun is a better one. */
 export function aboard(d: Design, id: string): boolean {
-  const rank = ['fifty', 'rockets', 'cannon', 'gatling'];
-  return d.items.includes(id) || (!!ITEMS.find((i) => i.id === id)?.gun && id !== 'rockets' && rank.indexOf(gunOf(d.items)) > rank.indexOf(id));
+  const g = BY_ID.get(id)?.gun;
+  return d.items.includes(id) || (!!g && !g.special && gunOf(d).rank > g.rank);
 }
 /** Bolts something on, wherever it goes. A new gun takes the place of the old one. */
 function fit(s: State, d: Design, id: string): void {
   const i = item(id), clean = !!s.next;
   if (i.gun) for (const g of d.items.filter((x) => item(x).gun)) { d.items = d.items.filter((x) => x !== g); d.weight -= item(g).lb; d.gear -= each(d, g); }
-  d.frame += ROOM[id] ?? 0;
+  d.frame += i.room ?? 0;
   d.weight += growth(d, i.lb, clean); d.gear += each(d, id); d.items.push(id); d.bill += (clean ? i.dev / 2 : i.dev) * dearer(d, id); note(s, d, i.card);
   s.owed = s.owed.filter((o) => o.id !== id);
 }
 const closed = (s: State) => !s.next && s.plane.built >= s.plane.plan;
 /** When the engineers can't change the plane you're making, the depot can still change the ones you've got: one job a year, on every one of the current type. */
 export const depot = (s: State) => !!s.next || s.plane.built >= s.plane.plan;
-const RETRO = ['tanks', 'hardy', 'radar', 'cannon', 'gatling', 'missiles', 'sight', 'tail', 'armor', 'seat', 'camera'];
 const suits = (s: State, b: Batch, id: string) => b.name === s.plane.name && !b.early && (id === 'engine' ? b.d.engines < ENGINES.length : possible(s, b.d).some((i) => i.id === id));
 const DEPOT = 1.5;
 /** Every job the depot could do, and its cost in $M, for one version or for all of them. */
 export function refits(s: State, v?: string): { id: string; n: number; cost: number }[] {
   if (!depot(s)) return [];
-  return ['engine', ...RETRO].map((id) => {
+  return ['engine', ...ITEMS.filter((i) => i.depot).map((i) => i.id)].map((id) => {
     const bs = s.fleet.filter((b) => (!v || titled(b) === v) && suits(s, b, id));
     return { id, n: bs.reduce((t, b) => t + b.n, 0), cost: Math.ceil(bs.reduce((t, b) => t + (b.n * DEPOT * (id === 'engine' ? b.d.thrust * ENGINES[b.d.engines]!.by * 11 : each(b.d, id))) / 1e6, 0)) };
   }).filter((x) => x.n > 0);
@@ -382,7 +344,7 @@ const slice = (s: State, n: number) => { s.slices = Math.max(0, Math.min(top(s),
 export function act(prev: State, a: Act): State {
   if (prev.phase === 'end' || (a.t === 'choose' ? prev.phase !== 'choice' : a.t !== 'read' && prev.phase !== 'desk') || (a.t === 'read' && prev.phase !== 'news') || refuse(prev, a)) return prev;
   const s = structuredClone(prev), d = drawing(s);
-  const tooled = !s.next && has(d, 'tooling'), changes = a.t === 'fix' || (a.t === 'answer' && a.a !== 'no' && a.a !== 'later' && !(a.a === 'fit' && aboard(d, s.visitor!)));
+  const tooled = !s.next && some(d, (i) => i.tooling), changes = a.t === 'fix' || (a.t === 'answer' && a.a !== 'no' && a.a !== 'later' && !(a.a === 'fit' && aboard(d, s.visitor!)));
   if (tooled && changes) d.retool++;
   switch (a.t) {
     case 'choose': s.plane = lancer(a.heavy); s.phase = 'desk'; note(s, s.plane, a.heavy ? 'Designed as a large, sensible fighter, with room to grow. This was heard as an invitation.' : 'Designed as a small, sensible fighter. It was finished on time, and nobody could account for it.'); break;
@@ -462,11 +424,10 @@ export function act(prev: State, a: Act): State {
   if (s.order > most(s)) s.order = most(s);
   return s;
 }
-const BIG = ['fifty', 'rockets', 'cannon', 'gatling'];
 /** Who got something onto these, and whether they still want it. They don't mind losing the plane if their piece is on one that's still being drawn or built. */
 export function friends(s: State, b: Batch): { id: string; by: string; wants: boolean; why: 'aboard' | 'promised' | 'wants' }[] {
-  const d = drawing(s), gun = BIG.indexOf(gunOf(d.items));
-  return b.friends.map((id) => { const why = !closed(s) && (d.items.includes(id) || (item(id).gun && gun >= BIG.indexOf(id))) ? 'aboard' as const : s.owed.some((o) => o.id === id) ? 'promised' as const : 'wants' as const; return { id, by: item(id).by, wants: why === 'wants', why }; });
+  const d = drawing(s), gun = gunOf(d).rank;
+  return b.friends.map((id) => { const why = !closed(s) && (d.items.includes(id) || (item(id).gun && gun >= item(id).gun!.rank)) ? 'aboard' as const : s.owed.some((o) => o.id === id) ? 'promised' as const : 'wants' as const; return { id, by: item(id).by, wants: why === 'wants', why }; });
 }
 /** One slice for everybody told no, up to 3. */
 export const scrapCost = (s: State, b: Batch, no: string[]) => Math.min(3, friends(s, b).filter((f) => f.wants && no.includes(f.id)).length);
@@ -481,11 +442,11 @@ export function there(b: { items: string[]; radius: number; climb: number; ready
     if (n === 'long') cut(Math.min(1, (b.radius / FAR) ** 2), `had the fuel to stay: it goes ${b.radius} miles, and the fight was ${FAR} away`);
     if (n === 'pole') {
       cut(Math.min(1, b.climb / climbNeeded(year)), `got up in time: it climbs ${b.climb.toLocaleString('en-US')} feet a minute, and needed ${climbNeeded(year).toLocaleString('en-US')}`);
-      cut(b.items.includes('radar') ? (b.items.includes('crew') ? 1 : 0.75) : 0.35, b.items.includes('radar') ? 'found a bomber, with a radar and nobody to work it' : 'found a bomber, with no radar');
+      const found = Math.max(0.35, ...b.items.map((id) => (works(b, item(id)) && item(id).find) || 0)); cut(found, found > 0.35 ? 'found a bomber, with a radar and nobody to work it' : 'found a bomber, with no radar');
     }
     if (n === 'small') cut(b.ready ** 2, `kept up with a war that needed them every day, because ${Math.round(b.ready * 100)} in 100 are ready on any one of them`);
   }
-  if (b.items.includes('bombs')) cut(0.875, 'weren’t off carrying the Bomb');
+  const away = total(b, (i) => i.away); if (away) cut(1 - away, 'weren’t off carrying the Bomb');
   return { share, why };
 }
 /** Bombers get higher and faster every year. */
@@ -500,10 +461,10 @@ export function duel(b: Stats & { items: string[]; d?: Design; early?: boolean }
 /** Keeps the five wars about as hard as each other. Bombers don't shoot back much, and a crowded front is crowded for you too. */
 const EVEN: Record<Need, number> = { pole: 2.3, dogfight: 0.88, long: 1.6, front: 0.8, small: 0.8 };
 function versus(b: Stats & { items: string[]; d?: Design }, needs: Need[], i: number, year: number): number {
-  const e = RIVALS[i]!, speed = b.speed / e.speed, climb = (b.climb / e.climb) ** 0.4, turn = b.turn / e.turn, gun = b.kills[0] / e.kills, tough = b.items.includes('armor') ? 1.1 : 1;
+  const e = RIVALS[i]!, speed = b.speed / e.speed, climb = (b.climb / e.climb) ** 0.4, turn = b.turn / e.turn, gun = b.kills[0] / e.kills, tough = times(b, (i) => i.tough);
   const any = speed ** 2 * climb * turn * gun * tough;
   const each: Record<Need, number> = {
-    pole: speed ** 1.5 * (b.d?.long && b.items.includes('radar') ? HEAVY.radar : 1) * (b.kills[1] / e.kills) * tough,
+    pole: speed ** 1.5 * (b.d?.long ? times(b, (i) => i.onHeavy) : 1) * (b.kills[1] / e.kills) * tough,
     dogfight: speed ** 1.5 * turn ** 2.5 * climb * gun * tough,
     long: any ** 0.5 * Math.max(0.25, Math.min(2, b.load / loadNeeded(year))),
     front: any ** 0.4,
@@ -553,7 +514,7 @@ export function fight(s: State, base: Need[], r: number, withOrder = false): Rep
     let rest = x.b.n; const used = needs.map((_, k) => k).filter((k) => goes[i]![k]! > 0); if (!used.length) used.push(0);
     used.forEach((k, q) => {
       const m = goes[i]![k]!, b = x.b, n = q === used.length - 1 ? rest : Math.round((b.n * m) / x.f); rest -= n;
-      rows.push({ of: x.of, kind: needs[k]!, name: titled(b) + (b.guard ? ' (Guard)' : ''), front: 0, n, flying: m, there: Math.round(m * x.share[k]!), why: b.away ? ['were in pieces at the depot, being improved'] : x.why[k]!, speed: b.speed, climb: b.climb, gun: GUNS[b.gun]!.name, duel: x.duel[k]!, worth: m * x.share[k]! * x.duel[k]!, lost: 0, shot: 0 });
+      rows.push({ of: x.of, kind: needs[k]!, name: titled(b) + (b.guard ? ' (Guard)' : ''), front: 0, n, flying: m, there: Math.round(m * x.share[k]!), why: b.away ? ['were in pieces at the depot, being improved'] : x.why[k]!, speed: b.speed, climb: b.climb, gun: b.gun, duel: x.duel[k]!, worth: m * x.share[k]! * x.duel[k]!, lost: 0, shot: 0 });
     });
   }
   // The best planes that got there take the front line, one against each of theirs. The rest stay behind them.
@@ -573,7 +534,7 @@ function toll(s: State, r: Report, f: number): void {
   const all = force(s), won = r.total >= r.sent, pull = (x: Row) => x.duel * (x.front + 0.3 * (x.there - x.front)), pulls = r.rows.reduce((t, x) => t + pull(x), 0), yours = r.total ? (r.total - r.navy) / r.total : 0;
   r.rows.forEach((x) => {
     const b = all[x.of]!, rate = Math.min(won ? 0.35 : 0.7, f / Math.sqrt(Math.max(0.1, x.duel)));
-    x.lost = b.away ? 0 : f === 1 ? b.n : Math.round((x.front * rate + (x.there - x.front) * f * 0.15) * (b.items.includes('armor') ? 0.5 : 1));
+    x.lost = b.away ? 0 : f === 1 ? b.n : Math.round((x.front * rate + (x.there - x.front) * f * 0.15) * times(b, (i) => i.losses));
     x.shot = pulls ? Math.round((down * yours * pull(x)) / pulls) : 0;
   });
   r.lost = r.rows.reduce((t, x) => t + x.lost, 0); r.shot = r.rows.reduce((t, x) => t + x.shot, 0) + (r.total ? Math.round((down * r.navy) / r.total) : 0);
@@ -657,7 +618,7 @@ function submit(s: State): void {
       news.push({ head: `${last.toUpperCase()} HOLDS ${c.place.toUpperCase()}`, tone: 'good', body: `${scene} You shot down **${rep.shot}** and lost **${n}**. The rest of theirs went home.${sooner ? ` The Rival is hurrying: its next plane, the **${sooner}**, will arrive **a year sooner**.` : ''} Congress is pleased, and would like to be photographed.` });
       note(s, p, `Held ${c.place}. The Rival took notes.`);
     } else if (present) {
-      const seat = s.fleet.every((b) => b.items.includes('seat')), n = lose(0.45); slice(s, seat ? -1 : -2); s.extra = grown(s, 15);
+      const seat = s.fleet.every((b) => some(b, (i) => i.crewsLive)), n = lose(0.45); slice(s, seat ? -1 : -2); s.extra = grown(s, 15);
       news.push({ head: `BEATEN OVER ${c.place.toUpperCase()}`, tone: 'bad', body: `${scene} You shot down **${rep.shot}** and lost **${n}**${seat ? '. Most of the crews got out, because somebody had asked for a seat that let them' : ', and many of the people in them'}. Congress is frightened, and has found $${s.extra}M. It would like the ${p.name} fixed at once.` });
       note(s, p, `Beaten over ${c.place}. ${seat ? 'Most of the crews got out.' : 'Crews were lost.'}`);
     } else {
@@ -666,7 +627,7 @@ function submit(s: State): void {
       note(s, p, `Wasn’t at ${c.place}. Others went, in older planes.`);
     }
     // Keeping a hopeless plane is a decision too.
-    const trap = present ? rep.rows.map((x) => ({ x, b: force0[x.of]! })).filter(({ x, b }) => x.front > 0 && x.duel < TRAP && x.lost >= 15 && !b.items.includes('seat')).sort((p, q) => q.x.lost - p.x.lost)[0] : undefined;
+    const trap = present ? rep.rows.map((x) => ({ x, b: force0[x.of]! })).filter(({ x, b }) => x.front > 0 && x.duel < TRAP && x.lost >= 15 && !some(b, (i) => i.crewsLive)).sort((p, q) => q.x.lost - p.x.lost)[0] : undefined;
     if (trap) {
       slice(s, -1);
       news.push({ head: `THE ${trap.x.name.toUpperCase()} WAS SENT TO THE FRONT`, tone: 'bad', body: `There weren’t enough good planes to go ahead of it. Each was worth ${trap.x.duel.toFixed(2)} of a ${them.join(' or ')}, and **${trap.x.lost} didn’t come back**. You’d kept it in service since ${trap.b.year}. Congress has read their names aloud, and then yours. That’s 1 slice, or **$${Math.round(worthOf(s))}M a year**.` });
@@ -677,7 +638,7 @@ function submit(s: State): void {
     news.push({ head: isWar(s) ? 'THE NEXT ONE IS THE WAR' : 'WHITLOCK HAS BEEN LISTENING', body: isWar(s) ? `Everyone agrees there’ll be one more. It’ll be fought **${also.join(' and ')}**, ${size}. Yours will go wherever they’re most use.${also.length > 1 ? ` **You have to win ${also.length > 2 ? 'all of it' : 'both'}.**` : ''} ${hint(kinds(s))} Nobody will say when. Whitlock says it like a man reading out a menu.` : `The next one will be fought **${w.join(' or ')}**, ${size}.${w.length > 1 ? ' Whitlock couldn’t hear which kind. Somebody was running a bath.' : ''}${extra}` });
   } else s.quiet++;
   for (const b of [...s.fleet, ...s.guard]) delete b.away;
-  if (!has(p, 'hook')) s.navy = Math.max(0, s.navy + (s.order || s.ahead || s.spent || s.lab ? -3 : 3));
+  if (!some(p, (i) => i.navyLeaves)) s.navy = Math.max(0, s.navy + (s.order || s.ahead || s.spent || s.lab ? -3 : 3));
   if (s.lab) {
     // Both move together, so a rumor stays true. Nothing can come in a year that's already over.
     const i = nextBreak(s, s.lab)!; s.funded[s.lab]++;

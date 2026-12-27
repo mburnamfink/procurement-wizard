@@ -12,7 +12,7 @@ function drawn(year: number, long: boolean, items: string[]): Design {
   for (const id of items.filter((i) => M.item(i).from <= year)) { const i = M.item(id); d.weight += i.lb; d.gear += M.each(d, id); d.items.push(id); d.bill += (i.dev / 2) * (i.each ? M.each(d, id) / i.each : 1); }
   return d;
 }
-const kit = (year: number) => [year >= 1956 ? 'gatling' : 'cannon', 'tooling', 'hardy', 'tail', 'sight'];
+const kit = (year: number) => [M.bestGun(year) ?? 'cannon', 'tooling', 'hardy', 'tail', 'sight'];
 const rows = YEARS.map((year) => {
   const s = at(year), light = drawn(year, false, []), full = drawn(year, false, kit(year)), rival = M.foe(M.rival(s));
   const war = M.sentIn({ ...s, past: 2 }, year), first = M.sentIn({ ...s, past: 0 }, year), second = M.sentIn({ ...s, past: 1 }, year);

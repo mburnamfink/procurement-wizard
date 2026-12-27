@@ -51,3 +51,12 @@ it('adds a fight that has to be won too when the player undercuts them, or makes
   // Plenty of planes, but none that can reach it: winning the other fight isn't enough.
   const r = M.fight({ ...s, order: 0, fleet: [] }, ['pole'], 1); expect(r.total).toBeLessThan(r.sent);
 });
+it('describes every development completely', () => {
+  const ids = M.ITEMS.map((i) => i.id); expect(new Set(ids).size).toBe(ids.length);
+  for (const i of M.ITEMS) {
+    if (i.needs) expect(ids).toContain(i.needs);
+    expect(i.good && i.card && i.by, i.id).toBeTruthy(); if (!i.contest) expect(i.say && i.no && i.later, i.id).toBeTruthy();
+    // The page adds the full stop.
+    expect(`${i.good}${i.bad ?? ''}`, i.id).not.toMatch(/\.$/);
+  }
+});

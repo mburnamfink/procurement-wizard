@@ -89,13 +89,13 @@ function changes(seed: number, plan: Plan): Change[] {
       alter(`you’d never started the ${nm}`, (ys) => { ys[i]!.acts = ys[i]!.acts.filter((a) => a.t !== 'clean'); }, `Starting it cost $${M.DRAW}M a year and ${M.CLEAN} slices, or about ${usd(M.CLEAN * M.worthOf(s))} more. ${s.ready > end.year ? `The war came in ${end.year}, before it was finished. ${s.year === end.year ? `The chance that year was ${M.odds(s)}%.` : ''}` : `It was ready in ${s.ready}.`}`);
       if (begun.t === 'clean') {
         alter(`you’d made the ${nm} ${begun.long ? 'light' : 'heavy'}`, (ys) => { ys[i]!.acts = ys[i]!.acts.map((a) => (a.t === 'clean' ? { ...a, long: !a.long } : a)); });
-        for (const id of ['radar', 'tanks', 'hardy', 'bombs', 'cannon', 'gatling', 'missiles', 'tail', 'tooling']) if (!begun.items.includes(id) && M.item(id).from <= s.year) alter(`you’d designed ${M.low(M.item(id).name)} into the ${nm}`, (ys) => { ys[i]!.acts = ys[i]!.acts.map((a) => (a.t === 'clean' ? { ...a, items: [...a.items, id] } : a)); });
+        for (const { id } of M.ITEMS.filter((x) => x.inquiry)) if (!begun.items.includes(id) && M.item(id).from <= s.year) alter(`you’d designed ${M.low(M.item(id).name)} into the ${nm}`, (ys) => { ys[i]!.acts = ys[i]!.acts.map((a) => (a.t === 'clean' ? { ...a, items: [...a.items, id] } : a)); });
       }
     } else if (!s.next && !begun) {
       about = 'starting again';
-      if (s.year > M.FIRST) for (const long of [false, true]) { const b = M.kinds(s), items = [...new Set([...s.plane.items.filter((x) => x !== 'legs' && x !== 'climb'), ...['radar', 'crew', 'tanks', 'bombs', 'hardy'].filter((x) => M.helps(x).some((n) => b.includes(n)))])]; alter(`you’d started a new ${long ? 'heavy' : 'light'} plane ${in_}`, (ys) => { ys[i]!.acts = [...ys[i]!.acts.filter((a) => a.t !== 'fix'), { t: 'clean', long, items }]; }, `Nothing was being drawn that year. The ${name} dated from ${s.plane.begun}.`); }
+      if (s.year > M.FIRST) for (const long of [false, true]) { const b = M.kinds(s), items = [...new Set([...s.plane.items.filter((x) => !M.item(x).contest), ...M.kit(s.year, b)])]; alter(`you’d started a new ${long ? 'heavy' : 'light'} plane ${in_}`, (ys) => { ys[i]!.acts = [...ys[i]!.acts.filter((a) => a.t !== 'fix'), { t: 'clean', long, items }]; }, `Nothing was being drawn that year. The ${name} dated from ${s.plane.begun}.`); }
       const before = structuredClone(s); before.fixed = null;
-      for (const f of M.fixes(before)) { about = `${f} ${name}`; if (/^(engine|stretch|fit:(hardy|bombs|tanks|radar|cannon|gatling|tail|sight|tooling))$/.test(f) && !(fix?.t === 'fix' && fix.f === f)) alter(`you’d ${f === 'engine' ? `given the ${name} another engine` : f === 'stretch' ? `made the ${name} longer` : `fitted ${M.low(M.item(f.slice(4)).name)} to the ${name}`} ${in_}`, (ys) => { ys[i]!.acts = [...ys[i]!.acts.filter((a) => a.t !== 'fix'), { t: 'fix', f }]; }, s.fixed ? 'You spent that year’s fix on something else.' : 'You didn’t change it at all that year.'); }
+      for (const f of M.fixes(before)) { about = `${f} ${name}`; if ((f === 'engine' || f === 'stretch' || (f.startsWith('fit:') && M.item(f.slice(4)).inquiry)) && !(fix?.t === 'fix' && fix.f === f)) alter(`you’d ${f === 'engine' ? `given the ${name} another engine` : f === 'stretch' ? `made the ${name} longer` : `fitted ${M.low(M.item(f.slice(4)).name)} to the ${name}`} ${in_}`, (ys) => { ys[i]!.acts = [...ys[i]!.acts.filter((a) => a.t !== 'fix'), { t: 'fix', f }]; }, s.fixed ? 'You spent that year’s fix on something else.' : 'You didn’t change it at all that year.'); }
     }
     for (const a of y?.acts ?? []) if (a.t === 'scrap' || a.t === 'guard') {
       about = `retiring ${a.v}`;
@@ -159,10 +159,10 @@ function spending(seed: number, plan: Plan): Spent[] {
 }
 /** Sixty-four plain campaigns: the same Lancer and the same answers, no extras, and one or two new planes begun in different years. */
 function hindsight(seed: number, plan: Plan): Plan[] {
-  const war = M.newGame(seed).crises[2]!, years = war.year - M.FIRST + 1, out: Plan[] = [], useful = ['radar', 'crew', 'tanks', 'hardy'].filter((i) => M.helps(i).some((n) => war.maybe.includes(n)));
+  const war = M.newGame(seed).crises[2]!, years = war.year - M.FIRST + 1, out: Plan[] = [], useful = M.kit(war.year, war.maybe);
   for (const first of [1, 2, 3, 4]) for (const gap of [0, 2, 3, 4]) for (const long of [false, true]) for (const extra of [[], useful]) {
     const ys: Year[] = Array.from({ length: years }, (_, i) => ({ acts: (plan.years[i]?.acts ?? []).filter((a) => a.t === 'choose' || a.t === 'answer' || a.t === 'poach'), order: 0, all: true, early: 0, save: 0 }));
-    for (const at of gap ? [first, first + gap] : [first]) if (ys[at]) { const y = M.FIRST + at, gun = y >= M.item('gatling').from ? 'gatling' : 'cannon'; ys[at]!.acts.push({ t: 'clean', long, items: [gun, 'tooling', ...extra].filter((i) => M.item(i).from <= y) }); }
+    for (const at of gap ? [first, first + gap] : [first]) if (ys[at]) { const y = M.FIRST + at, gun = M.bestGun(y) ?? 'cannon'; ys[at]!.acts.push({ t: 'clean', long, items: [gun, 'tooling', ...extra].filter((i) => M.item(i).from <= y) }); }
     out.push({ years: ys });
   }
   return out;

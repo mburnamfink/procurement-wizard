@@ -251,7 +251,7 @@ function stats(d: Design): string {
     <div><span>Load</span><b>${n0(s.load)}</b><span>lb of bombs</span></div><div><span>Ready</span><b class="${s.ready < 0.6 ? 'bad' : ''}">${Math.round(s.ready * 100)}</b><span>of 100 can fly</span></div>
     <div><span>Price each</span><b class="${p > lim ? 'bad' : ''}">${usd(p)}</b><span>${d.plan > M.PLANS.at(-1)! ? `limit ${usd(lim)}` : 'can’t be cut further'}</span></div></div>
     <p class="fact">In the hangar because of: ${M.downtime(d).slice(0, 5).map(([w, n]) => `${w} (${n})`).join(', ')}.${d.items.includes('hardy') ? ' Easy maintenance wins back 4 in 10.' : ''}</p>
-    <p class="fact">Armed with ${M.GUNS[s.gun]!.name}.${d.items.length ? ` Aboard: ${d.items.filter((i) => !M.item(i).gun).map((i) => M.item(i).name.toLowerCase()).join(', ') || 'nothing else'}.` : ''}</p>`;
+    <p class="fact">Armed with ${s.gun}.${d.items.length ? ` Aboard: ${d.items.filter((i) => !M.item(i).gun).map((i) => M.item(i).name.toLowerCase()).join(', ') || 'nothing else'}.` : ''}</p>`;
 }
 function fixLabel(g: State, f: Fix): [string, string, string?] {
   const [k, id] = f.split(':') as [string, string], d = g.plane, c = M.corner(id ?? ''), now = M.corner(g.corner), promised = g.owed.find((o) => o.id === id);
@@ -283,7 +283,7 @@ function depot(g: State): string {
 function workshop(g: State): string {
   const d = g.plane, closed = d.built >= d.plan;
   const list = (fs: Fix[]) => `<div class="rowbtns">${fs.map((f) => feature(g, { t: 'fix', f }, ...fixLabel(g, f))).join('')}</div>`;
-  const fs = M.fixes(g), want = (f: string) => !(f === 'fit:cannon' && fs.includes('fit:gatling') && !g.owed.some((o) => o.id === 'cannon')) && (/^(engine|stretch)/.test(f) || (f.startsWith('fit:') && (M.helps(f.slice(4)).some((n) => M.kinds(g).includes(n)) || M.item(f.slice(4)).gun || g.owed.some((o) => o.id === f.slice(4)))));
+  const fs = M.fixes(g), offered = fs.filter((f) => f.startsWith('fit:')).map((f) => f.slice(4)), want = (f: string) => !(f.startsWith('fit:') && M.outgunned(f.slice(4), offered) && !g.owed.some((o) => o.id === f.slice(4))) && (/^(engine|stretch)/.test(f) || (f.startsWith('fit:') && (M.helps(f.slice(4)).some((n) => M.kinds(g).includes(n)) || M.item(f.slice(4)).gun || g.owed.some((o) => o.id === f.slice(4)))));
   const add = fs.filter(want), more = fs.filter((f) => f.startsWith('fit:') && !want(f)), off = fs.filter((f) => /^(corner|drop|mend)/.test(f)), folded = (id: string, title: string, x: Fix[]) => (x.length && !g.fixed ? fold(id, title, list(x)) : '');
   return `<section class="panel"><div class="chead"><h2>The ${d.name}${closed ? '' : ` ${M.mark(d)}`}</h2><span class="fact">Designed in ${d.begun}. ${d.built} bought, of ${Math.max(d.plan, d.built)} ordered</span></div>
     ${g.year === M.FIRST ? undoBtn('choose', 'Undo: pick a Lancer again') : ''}<div class="look"><div class="bloat">${draw(d)}</div><div>${stats(d)}</div></div>
@@ -298,16 +298,16 @@ function afford(g: State): string {
 function clean(g: State): string {
   const n = g.next;
   if (n) return `<section class="panel clean"><div class="chead"><h2>The ${n.name}</h2><span class="fact">A clean sheet from ${n.begun}. Ready in ${g.ready}</span></div><div class="look"><div class="bloat">${draw(n)}</div><div>${stats(n)}</div></div>${afford(g)}${undoBtn('clean', `Undo: don’t start the ${n.name}`)}</section>`;
-  const can = M.possible(g, M.blank(g.year, false)).map((i) => i.id), all = [...new Set(['radar', 'crew', ...can])].filter((i) => M.item(i).from <= g.year);
+  const can = M.possible(g, M.blank(g.year, false)).map((i) => i.id), all = [...new Set([...M.ITEMS.flatMap((i) => (i.needs ? [i.needs, i.id] : [])), ...can])].filter((i) => M.item(i).from <= g.year);
   picks ??= all.filter((i) => g.owed.some((o) => o.id === i));
   const a: Act = { t: 'clean', long, items: picks }, no = M.refuse(g, a), t = no ? null : M.act(g, a).next!, q = t && M.stats(t);
   const row = (id: string) => {
-    const it = M.item(id), o = g.owed.find((x) => x.id === id), rest = picks!.filter((i) => i !== id && !(id === 'radar' && i === 'crew'));
+    const it = M.item(id), o = g.owed.find((x) => x.id === id), rest = picks!.filter((i) => i !== id && M.item(i).needs !== id);
     const base = M.act(g, { t: 'clean', long, items: rest }).next, more = M.act(g, { t: 'clean', long, items: [...rest, id] }).next;
     return `<label class="feature pickrow"><input type="checkbox" data-pick="${id}" ${picks!.includes(id) ? 'checked' : ''}><span class="body"><span class="line"><b>${it.name}</b>${o ? `<span class="to">Promised to ${it.by} by ${o.due}</span>` : ''}</span>${base && more ? cells(g, base, more, g.year + M.YEARS) : ''}<span class="what">${about(id)}. <span class="fact weigh">${it.lb || it.each ? `${n0(it.lb)} lb, ${usd(more ? M.each(more, id) : it.each)}` : ''}</span></span></span></label>`;
   };
   // What the coming fight wants, guns, promises and anything chosen. The rest is folded away.
-  const main = (id: string) => picks!.includes(id) || g.owed.some((o) => o.id === id) || (!(id === 'crew' && !picks!.includes('radar')) && !(id === 'cannon' && all.includes('gatling')) && (id === 'tooling' || !!M.item(id).gun || M.helps(id).some((n) => M.kinds(g).includes(n)))), rest = all.filter((id) => !main(id));
+  const main = (id: string) => picks!.includes(id) || g.owed.some((o) => o.id === id) || ((!M.item(id).needs || picks!.includes(M.item(id).needs!)) && !M.outgunned(id, all) && (id === 'tooling' || !!M.item(id).gun || M.helps(id).some((n) => M.kinds(g).includes(n)))), rest = all.filter((id) => !main(id));
   return `<section class="panel clean"><h2>Start again</h2><p>${g.year > g.plane.begun ? `Engines and wings have moved on since you began the ${g.plane.name}. A clean sheet begun now` : 'Next year’s engines will be better than this year’s. A clean sheet begun now'} will be ready in <b>${g.year + M.YEARS}</b>. Until then it costs <b>${$(M.DRAW)} a year</b>, and the ${g.plane.name} gets no more fixes.</p>
     ${M.rumors(g).map((r) => `<div class="rumor"><p><b>${r.rumor}</b></p><p>A breakthrough is coming ${r.sure ? `in <b>${g.year + 1}</b>` : `in <b>${g.year + 1} or ${g.year + 2}</b>`}. A plain light plane begun now would do ${r.now.speed} mph. Begun after it, <b>about ${r.then.speed} mph</b>, and it would cost more.</p></div>`).join('')}
     <div class="acts"><label class="pick"><input type="radio" name="size" data-long="0" ${long ? '' : 'checked'}> Light, for dogfights and numbers</label><label class="pick"><input type="radio" name="size" data-long="1" ${long ? 'checked' : ''}> Heavy, for bombers and long distances</label></div>
@@ -358,7 +358,7 @@ function ledger(g: State): string {
     ${ahead(g)}
     ${jar(g)}
     <div id="money">${money(g)}</div>
-    ${fold('money', `This year’s money: ${$(M.cash(g))}`, `<ul class="money">${M.income(g).map(([n, x]) => `<li><span>${n}</span><b class="${x < 0 ? 'bad' : ''}">${$(x)}</b></li>`).join('')}</ul><p class="fact">${g.plane.items.includes('hook') ? 'The Navy is leaving your money alone, because of the hook.' : 'Buy nothing, and the Navy gets $3M a year more of what was yours.'}</p>`)}
+    ${fold('money', `This year’s money: ${$(M.cash(g))}`, `<ul class="money">${M.income(g).map(([n, x]) => `<li><span>${n}</span><b class="${x < 0 ? 'bad' : ''}">${$(x)}</b></li>`).join('')}</ul><p class="fact">${g.plane.items.some((i) => M.item(i).navyLeaves) ? 'The Navy is leaving your money alone, because of the hook.' : 'Buy nothing, and the Navy gets $3M a year more of what was yours.'}</p>`)}
     ${g.owed.length ? owed(g) : ''}</aside>`;
 }
 /** Always at the bottom of the screen: on to next year, or whatever has to be decided first. */
