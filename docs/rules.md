@@ -1,4 +1,6 @@
-# Rules and assumptions
+# Rules and assumptions of the first game
+
+**This game has been retired.** Act One, 1947 to 1960, was replaced by the one in `src/`. To play or read it, run `git checkout first-game`.
 
 How Act One works, with the real numbers, and what we assumed to get there. It matches rules version 2 (`RULES` in `src/core/rules.ts`). If this page and the code disagree, the code is right and this page needs fixing.
 

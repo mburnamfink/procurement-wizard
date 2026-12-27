@@ -1,4 +1,4 @@
-/** PROTOTYPE. Planes and people as pixel art. Everything is drawn on a small grid of colored squares, then written out as SVG, so it stays sharp at any size. */
+/** Planes and people as pixel art. Everything is drawn on a small grid of colored squares, then written out as SVG, so it stays sharp at any size. */
 import * as M from './model.ts';
 import type { Design, Who } from './model.ts';
 

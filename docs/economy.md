@@ -1,6 +1,6 @@
 # The economy, as formulas
 
-What planes cost, what Congress pays and what has to be matched, for planning a campaign and for balancing. The tables come from the rules: `npm run economy` prints them again, and `npm run economy -- --csv` gives one row a year for plotting. If this page and `prototype/spiral/model.ts` disagree, the code is right.
+What planes cost, what Congress pays and what has to be matched, for planning a campaign and for balancing. The tables come from the rules: `npm run economy` prints them again, and `npm run economy -- --csv` gives one row a year for plotting. If this page and the code in `src/` disagree, the code is right.
 
 This page has spoilers.
 

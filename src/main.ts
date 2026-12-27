@@ -1,9 +1,9 @@
-/** PROTOTYPE, throwaway. The page around model.ts. */
+/** The page around the rules in model.ts. */
 import './style.css';
 import './pixel.css';
 import * as M from './model.ts';
 import { pixelPlane, pixelPortrait } from './art-pixel.ts';
-import { lessons, type Lessons, type Result } from './whatif.ts';
+import { lessons, type Lessons, type Result } from './inquiry.ts';
 import type { Act, Design, Fix, Need, State } from './model.ts';
 
 const app = document.getElementById('app')!;

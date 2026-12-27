@@ -1,7 +1,7 @@
-/** PROTOTYPE, throwaway. Question: is "one more fix, ship it, or start again?" a hard choice every year?
+/** The question the game asks: is "one more fix, ship it, or start again?" a hard choice every year?
  *  Pure rules. Everything hidden, including when the crises come, is fixed by the seed in newGame.
  *  Weights are in pounds, thrust in pounds, speed in mph, climb in feet a minute, prices in dollars, budgets in $M.
- *  FIGURES.md says which numbers are real. */
+ *  docs/figures.md says which numbers are real. */
 import { BREAKS, CORNERS, CREEP, ENGINES, ITEMS, JUMP, LEVELS, PLAIN_GUN, type Gun, type Item } from './developments.ts';
 export * from './developments.ts';
 

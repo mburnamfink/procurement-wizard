@@ -8,20 +8,15 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "dev": "vite",
-    "prototype": "vite --open /prototype/spiral/",
-    "build": "tsc --noEmit && vite build && node tools/build-single.mjs",
-    "build:spiral": "node tools/build-spiral.mjs",
+    "dev": "vite --open",
+    "build": "tsc --noEmit && node tools/build.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check": "npm test && npm run build",
     "sim": "node tools/sim.ts",
-    "sim:spiral": "node tools/sim-spiral.ts",
     "same": "node tools/same.ts",
     "economy": "node tools/economy.ts",
-    "replay": "node tools/replay.ts",
-    "e2e": "node e2e/smoke.mjs",
-    "e2e:spiral": "npm run build:spiral && node e2e/spiral.mjs"
+    "e2e": "npm run build && node e2e/play.mjs"
   },
   "devDependencies": {
     "@fontsource/dotgothic16": "^5.3.2",

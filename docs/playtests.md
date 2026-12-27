@@ -8,12 +8,10 @@ The browser saves every decision, so a whole campaign can be replayed.
 
 1. On the ending screen, press **Copy the log of this campaign**.
 2. Paste it into a file in `docs/playtests/`.
-3. Run `npm run replay -- docs/playtests/<file>.json`. It prints each budget, answer and deal, with the true gaps and the Rival's beliefs beside them.
 
-- For an unfinished campaign, open the browser console on the game page and run `copy(localStorage['procurement-wizard-act-one'])`. The last 20 finished ones are in `procurement-wizard-past`.
-- The log is `{ rules, seed, log }`, where `log` is the list of `Decision`s given to `decide`.
-- It replays only on the rules it was played with. Raise `RULES` in `src/core/rules.ts` when a change breaks old logs, and note the commit here.
-- `2-owner-act-one.json` is from rules 1. Replay it from commit `c7268c0`, using the script from the commit after it.
+- The log is `{ rules, seed, log }`, where `log` is the list of `Act`s given to `act`. To replay it, start from `newGame(seed)` and give them to `act` in order.
+- It replays only on the rules it was played with. Raise `RULES` when a change breaks old logs.
+- The `act-one` logs are from the first game, which has its own replay script: `git checkout first-game`, then `npm run replay -- docs/playtests/3-owner-act-one.json`. `2-owner-act-one.json` is older still, from rules 1: replay it from commit `c7268c0`, using the script from the commit after it.
 
 ## 15. The owner, v0.2 again
 

@@ -1,14 +1,14 @@
-# Prototype: the death spiral
+# Every version of the rules
 
-Throwaway. Run `npm run prototype`. Rules are in `model.ts`, the page is in `main.ts`, and sources are in `FIGURES.md`.
+The balance numbers behind each change, newest first. The game began as a prototype called the death spiral. What players will notice is in [CHANGELOG.md](../CHANGELOG.md), and where the numbers come from is in [figures.md](figures.md).
 
 **Question:** is "one more fix, ship it, or start again?" a hard choice every year?
 
 **Left out on purpose:** a second plane, the Army and Missiles, attacking the Navy, inspections, and saving between visits.
 
-**First version:** played by the owner ([playtest 5](../../docs/playtests.md)). More fun, but silly requests were easy to refuse and the numbers felt arbitrary.
+**First version:** played by the owner ([playtest 5](playtests.md)). More fun, but silly requests were easy to refuse and the numbers felt arbitrary.
 
-**Art:** `art-pixel.ts` draws the planes and people. Two older drawings of the plane were deleted after v0.2, and are in git.
+**Art:** two older drawings of the plane were deleted after v0.2, and are in git.
 
 **Twenty-sixth version (rules 26):** four pieces of equipment for the late 1950s. What each does to a plane begun in 1957, against a Gatling gun for the weapons:
 
@@ -21,7 +21,7 @@ Throwaway. Run `npm run prototype`. Rules are in `model.ts`, the page is in `mai
 
 The probe first went 250 miles and carried 1,500 lb more on light planes too. That made light planes nearly as good as heavy ones on the Long Way, so it was cut. The bots can now choose special weapons for bombers. With that change alone the best one wins 55% of 240 campaigns, and with the new equipment it still wins 55%. Not played yet.
 
-**Twenty-fifth version (rules 25):** slices replace support, and Special Forces turn up between 1952 and 1954 and ask for the small wars ([ADR 0033](../../docs/adr/0033-slices-and-poachers.md)). The same bot, building whatever suits, in the 232 of 240 campaigns where they appeared before the war:
+**Twenty-fifth version (rules 25):** slices replace support, and Special Forces turn up between 1952 and 1954 and ask for the small wars ([ADR 0033](adr/0033-slices-and-poachers.md)). The same bot, building whatever suits, in the 232 of 240 campaigns where they appeared before the war:
 
 | Answer | Wins | If a small war was half of the war | If not | Slices at the end | Won with 7 or more |
 |---|---|---|---|---|---|
@@ -40,7 +40,7 @@ In 16% of campaigns, only one of the three answers won: help 6%, leave alone 3%,
 | Partisan | 56% | 0% | 56% | 23% |
 | Glaive | 55% | 0% | 57% | 12% |
 
-Technology goes up to level 10 (was 8, reached in 1957). The best bot wins 53% (was 52%). All the numbers for each year are in [economy.md](../../docs/economy.md). The art is in `art-pixel.ts` and `pixel.css`. Not played yet.
+Technology goes up to level 10 (was 8, reached in 1957). The best bot wins 53% (was 52%). All the numbers for each year are in [economy.md](economy.md). The art is in `art-pixel.ts` and `pixel.css`. Not played yet.
 
 **Twenty-third version (rules 23):** harder. The war is 820 planes in 1953 and 50 more a year (was 620 and 40). The first crisis is 150 planes in 1949 and 40 more a year (was always 170), and the second is 260 in 1950 and 60 more a year (was always 300). `EVEN` was retuned to bring the kinds of war closer together. Over 240 campaigns:
 
@@ -73,29 +73,29 @@ In wars that include the Long Way, always heavy now beats always light, 87% to 7
 
 Without a radar, 35% of planes find a bomber (was half). Range also carries 1,500 lb more and gives the frame 1,500 lb more room; climb takes that room away. The best bot wins 73% (was 71%), and 68 to 77% of each kind of war. It holds a first crisis over the Pole 68% of the time (was 87%). Not played yet.
 
-**Twentieth version (rules 20):** money can be saved for a plane that's being drawn ([ADR 0032](../../docs/adr/0032-saving-for-the-next-plane.md)), and the campaign ends with the report of an inquiry. The report replays the campaign with one decision changed and gives the facts behind the three that cost most. It also shows what each type cost and was worth, and tries 64 simple plans to say whether the war could have been won. Played: a victory, 1,067 to 740. The owner saved in four of eight years, because the next plane would be much better.
+**Twentieth version (rules 20):** money can be saved for a plane that's being drawn ([ADR 0032](adr/0032-saving-for-the-next-plane.md)), and the campaign ends with the report of an inquiry. The report replays the campaign with one decision changed and gives the facts behind the three that cost most. It also shows what each type cost and was worth, and tries 64 simple plans to say whether the war could have been won. Played: a victory, 1,067 to 740. The owner saved in four of eight years, because the next plane would be much better.
 
 **Nineteenth version (rules 19):** the forecast is now a bar for each kind of fight, in the box where planes are bought, and moves with the slider. The same box says how many more planes it would take, and lists every promise. The clean sheet and research have their own tab. Once the war's two kinds are known, the game says what they mean for buying. The war is 620 planes in 1953 and 40 more a year. Over 240 campaigns the best bot wins 69% with two years of research, 59% with none and 52% if it pays every year. It wins 64 to 75% of each kind of war, and 60 to 94% of each pair. Always yes wins 40%. Played: a costly stalemate, 730 to 740. It felt about fair. The owner bought every plane they could in all eight years, so the slider wasn't yet a decision.
 
-**Eighteenth version (rules 18):** a clean sheet takes two years, was three, and can't be rushed ([ADR 0031](../../docs/adr/0031-clean-sheets-take-two-years.md)). Saying yes to something already designed in no longer fits it twice. The war is 640 planes in 1953 and 55 more a year. Over 240 campaigns the best bot wins 40% with no research, 52% with two years of it, and 35% if it pays every year. It wins 44 to 59% of each kind of war. Always yes wins 24 to 28%, always no 9 to 11%. Played twice: a humiliating defeat (282 to 695, war in 1954) and a costly stalemate (632 to 970, war in 1959). In the second, none of about 80 other plans won, so the war was too big.
+**Eighteenth version (rules 18):** a clean sheet takes two years, was three, and can't be rushed ([ADR 0031](adr/0031-clean-sheets-take-two-years.md)). Saying yes to something already designed in no longer fits it twice. The war is 640 planes in 1953 and 55 more a year. Over 240 campaigns the best bot wins 40% with no research, 52% with two years of it, and 35% if it pays every year. It wins 44 to 59% of each kind of war. Always yes wins 24 to 28%, always no 9 to 11%. Played twice: a humiliating defeat (282 to 695, war in 1954) and a costly stalemate (632 to 970, war in 1959). In the second, none of about 80 other plans won, so the war was too big.
 
-**Seventeenth version (rules 17):** a third of Congress's budget buys a year of research, which brings the next engine or wing breakthrough a year closer ([ADR 0030](../../docs/adr/0030-research-hurries-breakthroughs.md)). Unfinished planes fight half as well as finished ones. The war is 560 planes in 1953 and 50 more a year. Over 240 campaigns the best bot wins 40% with no research, 48% with two years of it, and 30% if it pays every year. Always yes wins 17 to 18%, always no 5 to 8%. The best bot does slightly better if it never buys unfinished planes. Played: a costly stalemate, 813 to 860. The owner loaded up a plane that was about to be replaced, to win support, and liked it. Three years to design a plane felt too long.
+**Seventeenth version (rules 17):** a third of Congress's budget buys a year of research, which brings the next engine or wing breakthrough a year closer ([ADR 0030](adr/0030-research-hurries-breakthroughs.md)). Unfinished planes fight half as well as finished ones. The war is 560 planes in 1953 and 50 more a year. Over 240 campaigns the best bot wins 40% with no research, 48% with two years of it, and 30% if it pays every year. Always yes wins 17 to 18%, always no 5 to 8%. The best bot does slightly better if it never buys unfinished planes. Played: a costly stalemate, 813 to 860. The owner loaded up a plane that was about to be replaced, to win support, and liked it. Three years to design a plane felt too long.
 
 **Sixteenth version (rules 16):** the last war has two halves, one of each kind. Half the Rival's force goes to each, and the player's planes are split for them in the best way. Both halves have to be won. The war is 500 planes in 1953 and 55 more a year. Over 240 campaigns the best bot wins 55%, and between 38% (dogfight) and 74% (small war) of each kind. Always yes wins 39%, always no 16%. The bots almost never end in a Humiliating Defeat. Played: an easy victory, 878 to 720. Years with nothing to buy made unfinished planes an automatic yes.
 
-**Fifteenth version (rules 15):** five kinds of war, each based on a real one, replace range, night, bombers and dirt strips ([ADR 0029](../../docs/adr/0029-five-kinds-of-war.md)). Planes have Turn, Load and Ready. Over 240 campaigns the best bot wins 46%, holds a stalemate or better in 89%, and wins between 21% (Pole) and 66% (dogfight) of each kind. Always yes wins 30%. Not played yet.
+**Fifteenth version (rules 15):** five kinds of war, each based on a real one, replace range, night, bombers and dirt strips ([ADR 0029](adr/0029-five-kinds-of-war.md)). Planes have Turn, Load and Ready. Over 240 campaigns the best bot wins 46%, holds a stalemate or better in 89%, and wins between 21% (Pole) and 66% (dogfight) of each kind. Always yes wins 30%. Not played yet.
 
 **Twelfth version (rules 12):** the war has three outcomes. Matching the Rival is a Victory, half is a Costly Stalemate, and less is a Humiliating Defeat. That and Congress's support pick one of nine fates. The player is a Pentagon civilian, so the best are Secretary of Defense and Secretary of the Navy (rules 13).
 
 **Eleventh version (rules 11):** planes being refitted are away for the year, and you choose which version goes. The best bot now wins 61% with refits or without. It refits 71% of the time at 10% odds, 21% at 25%, and 5% or less above that. Not played yet.
 
-**Tenth version (rules 10):** no more dead years. When the engineers can't change the plane, the depot can refit the ones in service, one job a year. The next plane can be bought unfinished in its last year of drawing. The Rival's new planes arrive a third at a time, so the war is bigger to make up for it: 300, and 30 more each year after 1953. Over 200 campaigns the best bot wins 68%, about equally in every year after 1954. Always yes wins 43%, always no 10%. Played: the line held ([playtest 12](../../docs/playtests.md)).
+**Tenth version (rules 10):** no more dead years. When the engineers can't change the plane, the depot can refit the ones in service, one job a year. The next plane can be bought unfinished in its last year of drawing. The Rival's new planes arrive a third at a time, so the war is bigger to make up for it: 300, and 30 more each year after 1953. Over 200 campaigns the best bot wins 68%, about equally in every year after 1954. Always yes wins 43%, always no 10%. Played: the line held ([playtest 12](playtests.md)).
 
-**Ninth version (rules 9):** each breakthrough adds 20% to Congress's base budget. The war starts at 215 and grows by 25 a year after 1953, where it was always 320. A clean sheet owes nothing for what was on the last plane. The Guard swaps old types for newer ones. Every feature has the same layout. Over 400 campaigns the best bot wins 57% (was 32 to 36%), and 37% with only two planes (was 23%). Always yes wins 32%, always no 4%. Played and lost ([playtest 11](../../docs/playtests.md)).
+**Ninth version (rules 9):** each breakthrough adds 20% to Congress's base budget. The war starts at 215 and grows by 25 a year after 1953, where it was always 320. A clean sheet owes nothing for what was on the last plane. The Guard swaps old types for newer ones. Every feature has the same layout. Over 400 campaigns the best bot wins 57% (was 32 to 36%), and 37% with only two planes (was 23%). Always yes wins 32%, always no 4%. Played and lost ([playtest 11](playtests.md)).
 
-**Eighth version (rules 8):** promises need a yearly study, because near the war they were free. Played: too punishing ([playtest 10](../../docs/playtests.md)).
+**Eighth version (rules 8):** promises need a yearly study, because near the war they were free. Played: too punishing ([playtest 10](playtests.md)).
 
-**Seventh version (rules 7):** versions have letters, and old planes have friends, a Guard and a second line ([ADR 0027](../../docs/adr/0027-old-planes-have-friends.md)). Over 300 campaigns, a bot that keeps old planes wins 29 to 32%, and one that sends them to the Guard wins 29 to 36%. Played and won ([playtest 9](../../docs/playtests.md)).
+**Seventh version (rules 7):** versions have letters, and old planes have friends, a Guard and a second line ([ADR 0027](adr/0027-old-planes-have-friends.md)). Over 300 campaigns, a bot that keeps old planes wins 29 to 32%, and one that sends them to the Guard wins 29 to 36%. Played and won ([playtest 9](playtests.md)).
 
 **Fourth version (rules 4):** breakthroughs move, the Lancer is light or heavy, add-ons are rebalanced, options show their effect on worth, and the ending says why.
 
@@ -107,10 +107,10 @@ Without a radar, 35% of planes find a bomber (was half). Range also carries 1,50
 
 **Bots, third version:** always yes wins 10%, always no 0 to 1%, choosing 22 to 34%. One fixed restart year (1953) still wins 31%, which is a worry.
 
-**Verdict on the second version:** played by the owner ([playtest 6](../../docs/playtests.md)). It hid that support is money.
+**Verdict on the second version:** played by the owner ([playtest 6](playtests.md)). It hid that support is money.
 
-**Verdict on the third version:** played ([playtest 7](../../docs/playtests.md)). The ending said what to change, not why.
+**Verdict on the third version:** played ([playtest 7](playtests.md)). The ending said what to change, not why.
 
 **Bots, fourth version:** starting again at each breakthrough wins 38 to 40%, always in 1953 28 to 31%, always yes 12%, always no 0%. Light and heavy come out even.
 
-**Verdict on the fourth version:** "I think that one worked!" ([playtest 8](../../docs/playtests.md)). Won once, against an early war and a late Thresher, so difficulty isn't settled.
+**Verdict on the fourth version:** "I think that one worked!" ([playtest 8](playtests.md)). Won once, against an early war and a late Thresher, so difficulty isn't settled.

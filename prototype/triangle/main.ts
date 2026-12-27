@@ -1,6 +1,6 @@
 /** PROTOTYPE, throwaway. The page around model.ts. */
 import './style.css';
-import { plane, portrait } from '../../src/ui/art.ts';
+import { plane, portrait } from './art.ts';
 import * as M from './model.ts';
 import type { Act, Ax, State, V } from './model.ts';
 

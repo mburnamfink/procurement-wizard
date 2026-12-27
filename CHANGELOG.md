@@ -1,8 +1,8 @@
 # Changelog
 
-What changed in each version of the published game, newest first, and why. `prototype/spiral/NOTES.md` has the balance numbers, and `docs/playtests.md` has what players said.
+What changed in each version of the published game, newest first, and why. `docs/versions.md` has the balance numbers, and `docs/playtests.md` has what players said.
 
-Each version is a git tag, so an old one can always be played: `git checkout v0.1`, then `npm run prototype`.
+Each version is a git tag, so an old one can always be played: `git checkout v0.1`, then `npm install` and `npm run prototype`.
 
 ## Unreleased
 

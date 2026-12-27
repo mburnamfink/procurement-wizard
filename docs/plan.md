@@ -24,9 +24,9 @@ After playtest 3 the owner named the fun: **"how much of a janky program can I g
 | 1951 | Army | Close Support or transport | Needing a friend |
 | 1955 | Missiles | None, they want one of yours | Giving something up |
 
-**The prototype** (`npm run prototype`, in `prototype/spiral/`) is one fighter and its replacements, from 1949 to a war on an unknown date. It asks whether "one more fix, ship it, or start again?" is a hard choice every year. The Navy only takes money when nothing is bought. The earlier triangle prototype was played and rejected ([playtest 4](playtests.md)).
+**The game in `src/`** (`npm run dev`), which began as the spiral prototype, is one fighter and its replacements, from 1949 to a war on an unknown date. It asks whether "one more fix, ship it, or start again?" is a hard choice every year. The Navy only takes money when nothing is bought. The earlier triangle prototype was played and rejected ([playtest 4](playtests.md)).
 
-Everything below describes the game as built, which this may replace.
+Everything below, down to "Next", describes the first game, Act One. It's retired, and is kept under the git tag `first-game`.
 
 The rules, numbers and assumptions are in [rules.md](rules.md). Terms are in [CONTEXT.md](../CONTEXT.md). The whole campaign is in [campaign.md](campaign.md) and the reasons are in [adr/](adr/). The first game, about one Requirement and four Bids, was replaced; it's in git history before the `act-one` branch. [design.md](design.md), [attributes.md](attributes.md), [contractors.md](contractors.md) and [generations.md](generations.md) describe that version.
 
@@ -58,21 +58,12 @@ Bot results and their limits are in [rules.md](rules.md#10-how-well-its-balanced
 
 [roadmap.md](roadmap.md) proposes the way from here to 1991.
 
-1. Play the spiral prototype and record it in [playtests.md](playtests.md).
-2. Decide whether it replaces Act One's core. Don't extend Act One until then.
+1. Play it and record it in [playtests.md](playtests.md).
 
 ## Code layout
 
-```
-src/core/      rules: pure and deterministic
-src/content/   people, demands, questions and places, as typed data
-src/ui/        the interface and drawings; reads only the filtered view
-tools/sim.ts   bot campaigns from the command line
-tests/  e2e/
-```
-
-The core exposes `newCampaign(seed)`, `decide(state, decision)`, `viewOf(state)` and `assess(state, plan)` for the live ledger. The interface and bots use the same four, plus `warnings`, `afterDeal` and `forecast`, which say what a draft would do.
+[reorganization.md](reorganization.md) has it.
 
 ## Decisions for the owner
 
-ADRs 0001, 0004, 0007, 0015 to 0018 and 0023 are still proposed. Act One is built as if they were accepted.
+ADRs 0001, 0004, 0007, 0015 to 0018 and 0023 are still proposed. Act One was built as if they were accepted.

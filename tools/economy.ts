@@ -1,8 +1,8 @@
-// Prints what everything costs, and what there is to pay for it, in every year of the spiral prototype. Read from the rules, so it can't go out of date.
+// Prints what everything costs, and what there is to pay for it, in every year. Read from the rules, so it can't go out of date.
 // Usage: npm run economy             the tables in docs/economy.md
 //        npm run economy -- --csv    one row a year, for plotting
-import * as M from '../prototype/spiral/model.ts';
-import type { Design, State } from '../prototype/spiral/model.ts';
+import * as M from '../src/model.ts';
+import type { Design, State } from '../src/model.ts';
 
 /** The average campaign: each breakthrough comes in one of three years, and the Rival's planes within a year either side of these. */
 const BREAKS = [1951, 1954, 1957], ARRIVE = [1952, 1955, 1959], YEARS = Array.from({ length: 13 }, (_, i) => M.FIRST + i);

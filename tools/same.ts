@@ -5,12 +5,12 @@ import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type * as Model from '../prototype/spiral/model.ts';
-import type { Act, State } from '../prototype/spiral/model.ts';
+import type * as Model from '../src/model.ts';
+import type { Act, State } from '../src/model.ts';
 
 type Rules = typeof Model;
 /** Where the rules and the inquiry have lived, newest first. */
-const HOMES = [['src/rules/model.ts', 'src/inquiry.ts'], ['prototype/spiral/model.ts', 'prototype/spiral/whatif.ts']] as const;
+const HOMES = [['src/rules/model.ts', 'src/inquiry.ts'], ['src/model.ts', 'src/inquiry.ts'], ['prototype/spiral/model.ts', 'prototype/spiral/whatif.ts']] as const;
 const load = async (root: string) => {
   const home = HOMES.find(([m]) => fs.existsSync(path.join(root, m))); if (!home) throw new Error(`No rules in ${root}`);
   return { M: (await import(path.join(root, home[0]))) as Rules, lessons: (await import(path.join(root, home[1]))).lessons as (seed: number, log: Act[]) => Generator<number, unknown> };

@@ -1,5 +1,17 @@
 /** Planes and people, drawn as flat SVG from the state of the game (ADR 0018). */
-import type { PersonId, Look } from '../core/types.ts';
+// Copied from the first game, which had these drawings. See the git tag first-game.
+const BLOCS = ['thackeray', 'oakes', 'pruitt', 'crandall', 'whitehouse'] as const;
+type Bloc = (typeof BLOCS)[number];
+type PersonId = Bloc | 'whitlock' | 'okafor' | 'lyle' | 'admiral';
+interface Look {
+  shape: 'jet' | 'delta' | 'big' | 'prop' | 'bigprop' | 'icbm';
+  gun: 'none' | 'internal' | 'pod';
+  hook: boolean;
+  tanks: boolean;
+  hump: boolean;
+  rockets: boolean;
+  nose: 0 | 1 | 2;
+}
 
 const INK = '#22303c', PAPER = '#efe6d0', RED = '#a8321f', MID = '#8d9a9c', PALE = '#c9cdbf';
 const roundel = (x: number, y: number, r = 8) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${PAPER}"/><circle cx="${x}" cy="${y}" r="${r * 0.45}" fill="${RED}"/>`;

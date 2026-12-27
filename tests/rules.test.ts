@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import * as M from '../prototype/spiral/model.ts';
+import * as M from '../src/model.ts';
 
 /** What a dollar of a heavy plane does in one kind of war, against a dollar of a light one with the same equipment. */
 function heavy(kind: M.Need, items: string[], begun: number): number {
