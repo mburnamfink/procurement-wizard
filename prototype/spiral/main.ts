@@ -82,18 +82,23 @@ const draw = (new URLSearchParams(location.search).get('art') ?? ART) === 'side'
 function start(): string {
   return `<main class="intro"><section class="sheetbox"><p class="stamp">Prototype</p><h1>It’s 1949. You have a sensible plane.</h1>
     <p>The Lancer is finished, on time, and does what it’s supposed to. You’re the civilian at the Pentagon who buys planes for the Air Force, and everybody has had an idea.</p>
-    <ul><li><b>Every pound costs you.</b> Weight takes away speed, climb and range. A bigger engine helps, and is also heavy.</li>
-    <li><b>Only planes you’ve bought can fight.</b> They stay as they were on the day you bought them. Change the design and the next ones get a new letter: Lancer A, Lancer B.</li>
-    <li><b>Support is money.</b> Every point of Congress’s support is worth $3M a year now, and twice that by 1960. Saying no costs support. So does starting again.</li>
-    <li><b>A promise isn’t free.</b> “It’ll be in the next version” needs a study, every year, until it is. A yes lasts for one plane. The next one starts with nobody’s ideas on it.</li>
-    <li><b>Every gadget keeps a few more in the hangar.</b> “Ready” is how many of every 100 can fly on a given day. The best plane in the world can’t fight from a hangar.</li>
-    <li><b>There are five kinds of war.</b> Bomber interception needs climb and radar. A dogfight needs turning and speed. A war a long way from home needs range and a load. A crowded front needs numbers. A small war doesn’t care what you fly, as long as it flies every day. The last war is two of them at once: your planes go where they’re most use, and you have to win both.</li>
-    <li><b>The price can run away.</b> If a plane gets too expensive, Congress orders fewer, and then each costs more.</li>
-    <li><b>You can always start again.</b> A clean sheet uses today’s technology. It takes two years, and the old plane gets no more fixes, but the depot can refit the ones you have. They’re away for the year, and can’t fight. The year before it’s ready, you can buy it unfinished.</li>
-    <li><b>Breakthroughs make new planes better, and dearer.</b> They come without warning, or with a rumor, and Congress pays more after each. Research brings one closer. It does nothing for a plane that’s already drawn, and Congress won’t pay more until the year it would have come anyway.</li>
-    <li><b>You can save for a plane that’s being drawn.</b> The money keeps its full value until the plane’s ready, but it can’t fight if a crisis comes first. Money you neither spend nor save loses half.</li>
-    <li><b>There’ll be three crises, and the third is the war.</b> Nobody knows when. The odds go up every quiet year. Having something there beats having nothing, even if it loses. The longer the war takes to come, the more planes the Rival brings. Its new planes arrive a third at a time.</li>
-    <li><b>The war ends in Victory, a Costly Stalemate or a Humiliating Defeat.</b> What becomes of you depends on that, and on how Congress feels about you by then.</li></ul>
+    <div class="rules"><h3>Winning and Losing</h3>
+    <ul><li>There are five kinds of war. Different planes are good at different wars.</li>
+    <li>There will be two crises and then a war. A crisis will be one of two predicted conflicts. The war will test two at the same time.</li>
+    <li>No one knows when a crisis will hit, but the odds rise every quiet year.</li>
+    <li>Only planes in the air can fight. Planes on the drawing board or in the depot don’t count.</li></ul>
+    <h3>Plane Design</h3>
+    <ul><li>Every pound costs you speed, climb and range.</li>
+    <li>Gadgets reduce reliability.</li>
+    <li>You get one engineering choice a year.</li>
+    <li>There will be breakthroughs in engines and aerodynamics. You can fund research to bring them sooner. You need a clean sheet design to use them.</li>
+    <li>You can retire old planes, or send them to the National Guard. The Guard costs half as much to run, and only fights in the war.</li></ul>
+    <h3>Politics</h3>
+    <ul><li>Support is your budget. Run out and you lose the game.</li>
+    <li>People will come to you with their own ideas for planes. Sometimes they’re bad.</li>
+    <li>You can defer an idea by promising to study it. Studies cost money every year, and breaking a promise really hurts.</li>
+    <li>Each plane has a maximum price. Exceed it and Congress will cut the number you can buy.</li>
+    <li>You can save money for a plane on the drawing board.</li></ul></div>
     <p class="fact">The weights, speeds and prices are based on real American fighters of the 1950s. The light Lancer is very nearly an F-86A.</p>
     <div class="acts"><button class="main big" data-new>Go to work</button></div></section></main>`;
 }

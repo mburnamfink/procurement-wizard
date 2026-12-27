@@ -89,3 +89,4 @@ html { scroll-padding-top: calc(var(--head, 56px) + 12px); }
 .side { min-width: 0; }
 @media (max-width: 899px) { .nextline { flex-wrap: wrap; } .tabs button { padding: 6px 9px; } .tabs b { font-size: 16px; } .tabs span { font-size: 11px; } }
 .findings { padding: 0; margin: 8px 0; list-style: none; } .findings li { border-left: 4px solid var(--red); padding: 2px 0 2px 12px; margin: 12px 0; } .findings h3 { margin: 0 0 2px; } .findings .then { font-size: 15px; } .steps { padding-left: 22px; } #injar { font-size: 14.5px; margin-bottom: 8px; }
+.rules h3 { font-size: 20px; margin: 18px 0 4px; } .rules ul { list-style: disc; padding-left: 22px; } .rules li { margin: 4px 0; } .rules { margin-bottom: 18px; }
