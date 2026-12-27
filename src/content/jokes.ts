@@ -62,10 +62,10 @@ export const JOKES: Record<string, Event> = {
     often: 'most campaigns',
     lines: [
       'Entered service.',
-      'Entered service. There was a band. The band had been booked for something else.',
-      'Entered service, and was handed a manual. The manual was for the last one.',
+      'Entered service. There was a band. They played the Rival’s national anthem.',
+      'Entered service with a manual. The manual came in several trucks.',
       'Entered service at a ceremony. The ribbon was cut on the third try, by a committee.',
-      'Entered service. The squadrons said it was lovely, and asked where the rest of it was.',
+      'Entered service. The squadrons said it was great, and asked where the rest of it was.',
     ],
   },
   'entered:faults': {
@@ -176,15 +176,15 @@ export const JOKES: Record<string, Event> = {
     lines: [
       'Sent to the front at {place}, because there was nothing better to send.',
       'Sent to the front at {place}. On the chart in Washington, it was still marked “new”.',
-      'Sent to the front at {place}, years after somebody should have said stop. Several people had a memo that nearly did.',
+      'Sent to the front at {place}, years after somebody should have said stop. Memos saying so were later found in a sealed-up restroom.',
     ],
   },
   'end:0': {
     when: 'The war is a humiliating defeat',
     often: 'some campaigns',
     lines: [
-      'Was there for the war, and so were the people in it.',
-      'Was there for the war. The people who flew it did everything that could be done with it.',
+      'Was there for the war. Pilots earned a lot of medals. Survivors don’t talk much.',
+      'Was there for the war. The people who flew it did everything that could be done with it. They needed more.',
       'Was there for the war. Afterwards, nobody could remember who’d approved it. There were forty signatures.',
       'Was there for the war it got, having been built for several others.',
     ],
@@ -321,7 +321,7 @@ export const JOKES: Record<string, Event> = {
     lines: [
       'Fixed: “{fault}.” It cost more than doing it properly would have.',
       'Fixed: “{fault}.” The man who’d suggested the saving was promoted, for suggesting the repair.',
-      'Fixed: “{fault}.” Several crews said they’d got used to it, and several said they hadn’t.',
+      'Fixed: “{fault}.” Several crews said they’d got used to it, and asked for it back.',
     ],
   },
   'engine:0': {
@@ -330,8 +330,8 @@ export const JOKES: Record<string, Event> = {
     lines: [
       'Given a better engine.',
       'Given a better engine. The old one had been described the same way.',
-      'Given a better engine. It’s the same engine, tried harder.',
-      'Given a better engine, after somebody turned the last one up and it didn’t mind.',
+      'Given a better engine. It’s the same engine, run faster.',
+      'Given a better engine. The last one was installed backwards.',
     ],
   },
   'engine:1': {
@@ -339,7 +339,7 @@ export const JOKES: Record<string, Event> = {
     often: 'few campaigns',
     lines: [
       'Given water injection. It carries a tank of water to pour into the engine, which is meant to be on fire.',
-      'Given water injection. The engine drinks more than the crew, and complains less.',
+      'Given water injection. It was easier than figuring out the proper way to keep the engine from melting.',
       'Given water injection. It leaves a long black cloud behind it, pointing to where it is.',
     ],
   },
@@ -347,7 +347,7 @@ export const JOKES: Record<string, Event> = {
     when: 'The fix: a bigger engine',
     often: 'few campaigns',
     lines: [
-      'Given a bigger engine, to carry the water.',
+      'Given a bigger engine. Definitely louder. Possibly more thrust.',
       'Given a bigger engine. The plane was let out at the sides, like trousers.',
       'Given a bigger engine, which needed more fuel, which needed a bigger engine.',
     ],
@@ -357,7 +357,7 @@ export const JOKES: Record<string, Event> = {
     often: 'few campaigns',
     lines: [
       'Given the engine from a bomber. The bomber has asked after it.',
-      'Given the engine from a bomber. It’s now mostly engine, with a chair.',
+      'Given the engine from a bomber. On a failure, bombers face the dreaded seven engine landing. Fighter pilots hit the silk.',
       'Given the engine from a bomber. General Oakes has asked for a receipt.',
     ],
   },
@@ -403,7 +403,7 @@ export const JOKES: Record<string, Event> = {
     lines: [
       'Fitted with bearings good for ten flights. The eleventh was called “extended testing”.',
       'Fitted with cheaper bearings, and more expensive mechanics.',
-      'Fitted with bearings good for ten flights. The accounts only went up to nine.',
+      'Fitted with bearings good for ten flights. The logbook only went up to nine.',
     ],
   },
   'corner:spar': {
@@ -422,7 +422,7 @@ export const JOKES: Record<string, Event> = {
       'Machine guns replaced with 20mm cannon, after a Major showed somebody a photograph of a Sickle with forty holes in it, landing.',
       'Given 20mm cannon. There are fewer shells, and each one is taken more seriously.',
       'Given 20mm cannon, once it was pointed out that the Rival’s planes weren’t reading the hit reports.',
-      'Given four 20mm cannon. Major Okafor was seen to smile. It’s in the minutes.',
+      'Given four 20mm cannon. Major Okafor laughed for five minutes before he ran out of breath.',
     ],
   },
   'fit:rockets': {
@@ -441,8 +441,8 @@ export const JOKES: Record<string, Event> = {
     lines: [
       'Given flaps that blow engine air over the wing, so that it could slow down and look at a bridge.',
       'Given blown flaps. After ten years spent making it faster, it was a large bill for making it slower.',
-      'Given blown flaps. The bridge has been informed.',
-      'Given flaps that let it fly slowly. General Thackeray left the room during the presentation.',
+      'Given blown flaps. They run on the mechanics’ curses.',
+      'Given flaps that let it fly slowly. Major Okafor left the room during the presentation.',
     ],
   },
   'fit:gatling': {
@@ -452,7 +452,7 @@ export const JOKES: Record<string, Event> = {
       'Given a Gatling gun, from an idea General Thackeray’s grandfather kept on a cart.',
       'Given a Gatling gun. It fires a hundred rounds a second, and carries enough for about six seconds.',
       'Given a Gatling gun, which was new in 1862. The research took eight years.',
-      'Given a Gatling gun. General Thackeray was invited to fire it, and had to be asked for it back.',
+      'Given a Gatling gun. General Thackeray was invited to fire it, and refused to give it back.',
     ],
   },
   'fit:missiles': {
@@ -480,7 +480,7 @@ export const JOKES: Record<string, Event> = {
     lines: [
       'Fitted with a search radar made by an oven company. It finds bombers, and ham.',
       'Fitted with a search radar. The nose was made bigger to hold it, and the rest was made bigger to hold the nose.',
-      'Fitted with a search radar. It warms up in three minutes, or forty at gas mark four.',
+      'Fitted with a search radar. It warms up in three minutes, and cooks a turkey in forty-five.',
       'Fitted with a search radar, from Senator Crandall’s state. So is the plug.',
       'Fitted with a search radar. It can see a bomber through cloud, and has made the crew’s lunch hot.',
     ],
@@ -536,7 +536,7 @@ export const JOKES: Record<string, Event> = {
       'Given armor. The meeting that approved it was held with everybody’s back to a wall.',
       'Given armor behind the seat. It was the first request anybody could remember that explained itself.',
       'Given armor. An economist proposed putting it only where the holes had been. The planes with the other holes couldn’t comment.',
-      'Given armor behind the seat. It weighs as much as a piano, and nobody has complained.',
+      'Given armor behind the seat. It weighs as much as a piano and sounds better when bullets ricochet off it.',
     ],
   },
   'fit:seat': {
@@ -553,7 +553,7 @@ export const JOKES: Record<string, Event> = {
     when: 'Proper tooling',
     often: 'some campaigns',
     lines: [
-      'Built with proper tools, and no longer signed.',
+      'Built with proper tools. The union rep had a fit. The union rep also fit in the press.',
       'Built with proper tools. For the first time, a door from one fitted another.',
       'Built with proper tools. The man who’d been signing them has been given a pen, and a watch.',
       'Built with proper tools, which made each one cheaper, and each change of mind dearer.',
@@ -567,7 +567,7 @@ export const JOKES: Record<string, Event> = {
       'Strengthened to carry the Bomb. The Bomb was then made smaller, and the strength was kept.',
       'Given racks for the Bomb. Nobody has asked a small war what it thinks of this.',
       'Given racks for the Bomb. General Oakes has introduced it to his bombers, who were polite.',
-      'Strengthened to carry the Bomb. The manual has a chapter on dropping it, and a paragraph on afterwards.',
+      'Strengthened to carry the Bomb. The manual has a chapter on dropping it, and one word for afterwards.',
     ],
   },
   'fit:camera': {
