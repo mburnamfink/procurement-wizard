@@ -56,7 +56,7 @@ Bot results and their limits are in [rules.md](rules.md#10-how-well-its-balanced
 
 ## Next
 
-[roadmap.md](roadmap.md) proposes the way from here to 1991.
+[roadmap.md](roadmap.md) has the way from here to 1995, starting with a pause to play Era 1.
 
 1. Play it and record it in [playtests.md](playtests.md).
 
