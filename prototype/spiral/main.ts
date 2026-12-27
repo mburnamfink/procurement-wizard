@@ -34,7 +34,7 @@ function go(a: Act): void {
   if (no) { msg = no; render(); return; }
   const next = M.act(s, a);
   if (next === s) return;
-  if (a.t === 'order' || a.t === 'early') today = today.filter((x) => x.t !== a.t);
+  if (a.t === 'order' || a.t === 'early' || a.t === 'save') today = today.filter((x) => x.t !== a.t);
   if (a.t === 'scrap' || a.t === 'guard') { retiring = null; snub = []; }
   today.push(a); s = next; msg = '';
   if (a.t === 'submit' || a.t === 'read') { log.push(...today); today = []; begin = s; retiring = null; sending = null; picks = null; long = false; tab = 'now'; }
@@ -42,15 +42,15 @@ function go(a: Act): void {
   render();
   if (a.t === 'submit' || a.t === 'read') scrollTo(0, 0);
 }
-const TOLD: Record<string, string> = { answer: 'your answer at the door', fix: 'this year’s fix', clean: 'the clean sheet', order: 'the order', choose: 'the choice of Lancer', scrap: 'the scrapping', guard: 'the move to the Guard', refit: 'the depot’s job', early: 'the unfinished planes', research: 'the research' };
+const TOLD: Record<string, string> = { answer: 'your answer at the door', fix: 'this year’s fix', clean: 'the clean sheet', order: 'the order', choose: 'the choice of Lancer', scrap: 'the scrapping', guard: 'the move to the Guard', refit: 'the depot’s job', early: 'the unfinished planes', research: 'the research', save: 'the saving' };
 /** Takes back one decision made this year, and anything that only made sense because of it. */
 function undo(i: number): void {
   if (!begin || !today[i]) return;
   const rest = today.filter((_, j) => j !== i), kept: Act[] = [], lost: string[] = [], gone = today[i]!;
   let g = begin;
   for (const a of rest) {
-    const n = M.act(g, a.t === 'order' ? { ...a, n: Math.min(a.n, M.most(g)) } : a.t === 'early' ? { ...a, n: Math.min(a.n, M.mostEarly(g)) } : a);
-    if (n === g) lost.push(TOLD[a.t]!); else { g = n; kept.push(a.t === 'order' ? { ...a, n: g.order } : a.t === 'early' ? { ...a, n: g.ahead } : a); }
+    const n = M.act(g, a.t === 'order' ? { ...a, n: Math.min(a.n, M.most(g)) } : a.t === 'early' ? { ...a, n: Math.min(a.n, M.mostEarly(g)) } : a.t === 'save' ? { ...a, n: Math.min(a.n, M.mostSave(g)) } : a);
+    if (n === g) lost.push(TOLD[a.t]!); else { g = n; kept.push(a.t === 'order' ? { ...a, n: g.order } : a.t === 'early' ? { ...a, n: g.ahead } : a.t === 'save' ? { ...a, n: g.save } : a); }
   }
   if (g.order < (s?.order ?? 0) && gone.t !== 'order') lost.push(`${s!.order - g.order} of the planes you were buying`);
   s = g; today = kept; msg = lost.length ? `Undone. That also undid ${lost.join(' and ')}.` : ''; render();
@@ -91,6 +91,7 @@ function start(): string {
     <li><b>The price can run away.</b> If a plane gets too expensive, Congress orders fewer, and then each costs more.</li>
     <li><b>You can always start again.</b> A clean sheet uses today’s technology. It takes two years, and the old plane gets no more fixes, but the depot can refit the ones you have. They’re away for the year, and can’t fight. The year before it’s ready, you can buy it unfinished.</li>
     <li><b>Breakthroughs make new planes better, and dearer.</b> They come without warning, or with a rumor, and Congress pays more after each. Research brings one closer. It does nothing for a plane that’s already drawn, and Congress won’t pay more until the year it would have come anyway.</li>
+    <li><b>You can save for a plane that’s being drawn.</b> The money keeps its full value until the plane’s ready, but it can’t fight if a crisis comes first. Money you neither spend nor save loses half.</li>
     <li><b>There’ll be three crises, and the third is the war.</b> Nobody knows when. The odds go up every quiet year. Having something there beats having nothing, even if it loses. The longer the war takes to come, the more planes the Rival brings. Its new planes arrive a third at a time.</li>
     <li><b>The war ends in Victory, a Costly Stalemate or a Humiliating Defeat.</b> What becomes of you depends on that, and on how Congress feels about you by then.</li></ul>
     <p class="fact">The weights, speeds and prices are based on real American fighters of the 1950s. The light Lancer is very nearly an F-86A.</p>
@@ -262,8 +263,8 @@ function workshop(g: State): string {
 }
 /** How far today's money would go on the plane being drawn, against how many it would take. */
 function afford(g: State): string {
-  const n = g.next!, y = g.ready, [a, b] = M.enough(g, n, y), many = Math.min(n.plan, Math.floor((M.steady(g, y) * 1e6) / M.price(n)));
-  return `<p class="afford">By ${y}, a year’s budget would buy about <b>${n0(many)}</b> of these. On their own, it would take <b>${span(a, b)}</b> to match the Rival in ${M.isWar(g) ? 'the war' : 'the next crisis'}.</p>`;
+  const n = g.next!, y = g.ready, [a, b] = M.enough(g, n, y), many = Math.min(n.plan, Math.floor(((M.steady(g, y) + M.jarred(g).jar) * 1e6) / M.price(n)));
+  return `<p class="afford">By ${y}, a year’s budget${g.jar + g.save ? ' and the jar' : ''} would buy about <b>${n0(many)}</b> of these. On their own, it would take <b>${span(a, b)}</b> to match the Rival in ${M.isWar(g) ? 'the war' : 'the next crisis'}.</p>`;
 }
 function clean(g: State): string {
   const n = g.next;
@@ -285,7 +286,7 @@ function clean(g: State): string {
 }
 function money(g: State): string {
   const l = M.left(g);
-  return `<p class="left"><span>Left</span><b>${$(l)}</b></p><p class="fact">You can hide half of what’s left until next year.</p>`;
+  return `<p class="left"><span>Left</span><b>${$(l)}</b></p><p class="fact">Half of what’s left disappears. You can hide the other half until next year.</p>`;
 }
 /** The people who find things out. They can't say when. */
 function research(g: State): string {
@@ -296,7 +297,7 @@ function research(g: State): string {
     ${g.lab ? `<p class="reply">You’ve paid the ${g.lab === 'engines' ? 'engine' : 'wing'} people for ${g.year}. They’ve closed the door.</p>${undoBtn('research')}` : `<div class="rowbtns">${row('engines')}${row('wings')}</div>`}
     <p class="fact">A breakthrough makes new planes better and dearer. If you’ve hurried it, Congress pays no more until the year it would have come anyway.</p></section>`;
 }
-const goLabel = (g: State) => `${g.order || g.ahead ? `Buy ${g.order + g.ahead} and go` : 'Buy nothing and go'} on to ${g.year + 1}`;
+const goLabel = (g: State) => `${g.order || g.ahead ? `Buy ${g.order + g.ahead}${g.save ? `, save ${$(g.save)},` : ''} and go` : g.save ? `Save ${$(g.save)} and go` : 'Buy nothing and go'} on to ${g.year + 1}`;
 /** The next plane, bought while people are still drawing it. */
 function ahead(g: State): string {
   const n = g.next; if (!n) return '';
@@ -307,6 +308,19 @@ function ahead(g: State): string {
     <input type="range" min="0" max="${m}" value="${g.ahead}" id="early" aria-label="How many to buy before it’s finished" ${m ? '' : 'disabled'}>
     <div class="acts">${btn({ t: 'early', n: 0 }, 'None')}${btn({ t: 'early', n: Math.floor(m / 2) }, 'Half')}${btn({ t: 'early', n: m }, `All ${m}`)}${undoBtn('early')}</div>`;
 }
+/** The jar: money for the plane that's still being drawn. */
+function jar(g: State): string {
+  const n = g.next; if (!n) return '';
+  const m = M.mostSave(g);
+  return `<h3>Save for the ${n.name} <span class="fact" id="many3">${$(g.save)} of ${$(m)} possible</span></h3>
+    <input type="range" min="0" max="${m}" value="${g.save}" id="save" aria-label="How much to save, in millions" ${m ? '' : 'disabled'}>
+    <div class="acts">${btn({ t: 'save', n: 0 }, 'None')}${btn({ t: 'save', n: Math.floor(m / 2) }, 'Half')}${btn({ t: 'save', n: m }, `All ${$(m)}`)}${undoBtn('save')}</div>
+    <p id="injar">${injar(g)}</p>`;
+}
+function injar(g: State): string {
+  const n = g.next!, j = M.jarred(g), many = (x: number) => Math.min(n.plan, Math.floor(((M.steady(g, g.ready) + x) * 1e6) / M.price(n)));
+  return `${j.jar ? `<b>${$(j.jar)}</b> in the jar. ` : 'It goes in a jar, and you get all of it back. '}In ${g.ready} you could buy about <b>${n0(many(j.jar))}</b> ${n.name}s${j.jar ? `, not ${n0(many(0))}` : ''}. A jar can’t fight if something comes first.${j.navy ? ` <b class="bad">It’s more than a year’s budget, so the Navy will take ${$(j.navy)}.</b>` : ''}`;
+}
 function ledger(g: State): string {
   const m = M.most(g), d = g.plane;
   return `<aside class="panel ledger"><h2>Buy planes</h2>${outlook(g)}<ul class="money">${M.income(g).map(([n, x]) => `<li><span>${n}</span><b class="${x < 0 ? 'bad' : ''}">${$(x)}</b></li>`).join('')}</ul>
@@ -315,6 +329,7 @@ function ledger(g: State): string {
     <div class="acts">${btn({ t: 'order', n: 0 }, 'None')}${btn({ t: 'order', n: Math.floor(m / 2) }, 'Half')}${btn({ t: 'order', n: m }, `All ${m}`)}${undoBtn('order')}</div>
     <p id="wanted">${wanted(g)}</p>`}
     ${ahead(g)}
+    ${jar(g)}
     <div id="money">${money(g)}</div>
     ${owed(g)}
     <button class="main big wide" id="go" data-act='{"t":"submit"}' ${M.refuse(g, { t: 'submit' }) ? 'disabled' : ''}>${goLabel(g)}</button>${M.refuse(g, { t: 'submit' }) ? `<p class="bad">${M.refuse(g, { t: 'submit' })}.</p>` : ''}<p class="fact">${g.plane.items.includes('hook') ? 'The Navy is leaving your money alone, because of the hook.' : 'Buy nothing, and the Navy gets $3M a year more of what was yours.'}</p>${today.length ? `<button class="undo wide" data-reset>Start ${g.year} again</button>` : ''}</aside>`;
@@ -348,13 +363,18 @@ function chart(g: State): string {
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weight and price of the plane on sale, by year">${line((p) => p.weight / wmax, INK)}${line((p) => p.price / top, RED)}${t.map((p, i) => (t.length < 9 || i % 2 === 0 ? `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${p.year}</text>` : '')).join('')}<text x="4" y="13">Weight, up to ${n0(wmax)} lb</text><text x="${W - 4}" y="13" text-anchor="end" style="fill:${RED}">Price, up to ${usd(top)}</text></svg>`;
 }
 const ended = (r: Result) => (r.country === 'NO VERDICT' ? '<b>Removed before the war</b>' : `<b>${r.country[0]}${r.country.slice(1).toLowerCase()}</b>, worth ${r.total} of their ${r.sent}`);
-/** There are no dice, so the same campaign can be run again with one thing changed. */
+/** The report of the inquiry. There are no dice, so the same campaign can be run again with one thing changed. */
 function studied(): string {
-  const l = lesson; if (!l) return '<h2>What would have changed it</h2><p class="fact" role="status">Running your campaign again, with one thing different each time…</p>';
-  const rows = (xs: Lessons['best']) => `<table><tr><th>If</th><th>Then</th></tr>${xs.map((x) => `<tr><td>${x.text}</td><td>${ended(x.r)}</td></tr>`).join('')}</table>`;
-  if (l.base.country === 'VICTORY') return l.worst.length ? `<h2>What would have lost it</h2><p>The same campaign, with one thing changed.</p>${rows(l.worst)}` : '<h2>What would have lost it</h2><p>Nothing. No single change would have lost it. Nobody will ever believe you.</p>';
-  if (!l.best.length) return '<h2>What would have changed it</h2><p>No single decision would have made much difference. It took all of them.</p>';
-  return `<h2>What would have changed it</h2><p>The same campaign, with one thing changed. Yours: ${ended(l.base)}.</p>${rows(l.best)}${l.together.length ? `<h3>${l.together.at(-1)!.r.country === 'VICTORY' ? 'How you could have won' : 'All together'}</h3><ol>${l.together.map((x) => `<li>If ${x.text}: ${ended(x.r)}.</li>`).join('')}</ol><p class="fact">Each one is added to those above it.</p>` : ''}`;
+  const l = lesson, head = '<p class="stamp">Report of the inquiry</p>'; if (!l) return `${head}<h2>Findings</h2><p class="fact" role="status">The inquiry is running your campaign again, with one thing different each time…</p>`;
+  const won = l.base.country === 'VICTORY', cap = (x: string) => x[0]!.toUpperCase() + x.slice(1);
+  const finding = (x: Lessons['best'][0], i: number) => `<li><h3>${i + 1}. If ${x.text}</h3>${x.why ? `<p>${x.why}</p>` : ''}<p class="then">${ended(x.r)}</p></li>`;
+  const list = won ? l.worst : l.best, last = l.together.at(-1);
+  const dear = l.spent.filter((x) => x.cost > 5), rate = (x: (typeof dear)[0]) => (x.worth / x.cost) * 10, order = [...dear].sort((a, b) => rate(b) - rate(a));
+  return `${head}<h2>${won ? 'How it nearly went wrong' : 'What it would have taken'}</h2><p class="fact">Finished eleven years later, and delivered to the wrong building. Yours: ${ended(l.base)}.</p>
+    ${list.length ? `<ol class="findings">${list.map(finding).join('')}</ol>` : `<p>${won ? 'No single change would have lost it. Nobody will ever believe you.' : 'No single decision would have made much difference. It took all of them.'}</p>`}
+    ${last && l.together.length > 1 ? `<h3>${last.r.country === 'VICTORY' ? 'All it would have taken to win' : 'All of these together'}</h3><ol class="steps">${l.together.map((x) => `<li>${cap(x.text)}: ${ended(x.r)}.</li>`).join('')}</ol><p class="fact">Each one is added to those above it.</p>` : ''}
+    ${dear.length > 1 ? `<h3>What the money bought</h3><table><tr><th></th><th>Bought</th><th>Cost</th><th>Worth in the war</th><th>For every $10M</th></tr>${dear.map((x) => `<tr><td>${x.name}</td><td>${n0(x.bought)}</td><td>${$(x.cost)}</td><td>${n0(x.worth)}</td><td><b>${rate(x).toFixed(1)}</b></td></tr>`).join('')}</table><p class="fact">${rate(order[0]!) >= rate(order.at(-1)!) * 1.5 ? `In this war, a dollar of ${order[0]!.name} did ${(rate(order[0]!) / Math.max(0.1, rate(order.at(-1)!))).toFixed(1)} times as much as a dollar of ${order.at(-1)!.name}. ` : ''}Older planes also fought the crises, and lost some there.</p>` : ''}
+    <h3>Could it have been won?</h3><p>${l.wins ? `The inquiry tried ${l.tried} simple plans, knowing what kind of war was coming. <b>${l.wins}</b> of them won it.` : `The inquiry tried ${l.tried} simple plans, knowing what kind of war was coming. <b>None of them won it.</b> ${won ? 'It has asked how you did.' : 'It would like that noted, in your defense.'}`}</p>`;
 }
 function ending(g: State): string {
   const e = g.end!, names = [...new Set(g.card.map((c) => c.name))], cur = [...g.old, g.plane, ...(g.next ? [g.next] : [])];
@@ -391,7 +411,7 @@ app.addEventListener('click', (e) => {
   else if (b.dataset.snub) { const id = b.dataset.snub; snub = snub.includes(id) ? snub.filter((x) => x !== id) : [...snub, id]; render(); }
   else if (b.dataset.undo) undo(Number(b.dataset.undo));
   else if ('reset' in b.dataset) { s = begin; retiring = null; today = []; msg = ''; picks = null; long = false; render(); scrollTo(0, 0); }
-  else if ('copy' in b.dataset) { const t = JSON.stringify({ prototype: 'spiral', rules: 19, seed: s!.seed, log }); navigator.clipboard.writeText(t).catch(() => prompt('Copy this:', t)); copied = true; render(); }
+  else if ('copy' in b.dataset) { const t = JSON.stringify({ prototype: 'spiral', rules: 20, seed: s!.seed, log }); navigator.clipboard.writeText(t).catch(() => prompt('Copy this:', t)); copied = true; render(); }
   else if (b.dataset.act) go(JSON.parse(b.dataset.act) as Act);
 });
 app.addEventListener('change', (e) => {
@@ -400,16 +420,17 @@ app.addEventListener('change', (e) => {
   else if (t.dataset.pick) { const id = t.dataset.pick; picks = picks!.includes(id) ? picks!.filter((x) => x !== id) : [...picks!, id]; render(); }
   else if (t.id === 'order') { s = { ...s!, order: orderWas }; go({ t: 'order', n: Number(t.value) }); }
   else if (t.id === 'early') { s = { ...s!, ahead: orderWas }; go({ t: 'early', n: Number(t.value) }); }
+  else if (t.id === 'save') { s = { ...s!, save: orderWas }; go({ t: 'save', n: Number(t.value) }); }
 });
 // While the slider moves, only the parts it changes are redrawn, so it isn't pulled out from under the finger.
 let orderWas = 0;
-const grab = (e: Event) => { const id = (e.target as Element).id; if (id === 'order') orderWas = s!.order; else if (id === 'early') orderWas = s!.ahead; };
+const grab = (e: Event) => { const id = (e.target as Element).id; if (id === 'order') orderWas = s!.order; else if (id === 'early') orderWas = s!.ahead; else if (id === 'save') orderWas = s!.save; };
 app.addEventListener('pointerdown', grab); app.addEventListener('keydown', grab);
 app.addEventListener('input', (e) => {
-  const t = e.target as HTMLInputElement; if ((t.id !== 'order' && t.id !== 'early') || !s) return;
-  s = t.id === 'order' ? { ...s, order: Number(t.value) } : { ...s, ahead: Number(t.value) };
+  const t = e.target as HTMLInputElement; if (!['order', 'early', 'save'].includes(t.id) || !s) return;
+  s = t.id === 'order' ? { ...s, order: Number(t.value) } : t.id === 'early' ? { ...s, ahead: Number(t.value) } : { ...s, save: Number(t.value) };
   document.getElementById('outlook')!.outerHTML = outlook(s); document.getElementById('money')!.innerHTML = money(s); document.getElementById('pins')!.innerHTML = pins(s);
-  if (t.id === 'order') document.getElementById('many')!.textContent = `${s.order} of ${M.most(s)} possible`; else document.getElementById('many2')!.textContent = `${s.ahead} of ${M.mostEarly(s)} possible`;
+  if (t.id === 'order') document.getElementById('many')!.textContent = `${s.order} of ${M.most(s)} possible`; else if (t.id === 'early') document.getElementById('many2')!.textContent = `${s.ahead} of ${M.mostEarly(s)} possible`; else { document.getElementById('many3')!.textContent = `${$(s.save)} of ${$(M.mostSave(s))} possible`; document.getElementById('injar')!.innerHTML = injar(s); }
   document.getElementById('go')!.textContent = goLabel(s); if (t.id === 'early') { const w = document.getElementById('wanted'); if (w) w.innerHTML = wanted(s); }
 });
 render();

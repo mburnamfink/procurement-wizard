@@ -98,6 +98,14 @@ _Avoid_: Need, scenario, theater
 Money paid for one year to the engine or wing people, to bring their next Breakthrough a year closer.
 _Avoid_: Studies (which keep a promise alive), R&D
 
+**Jar**:
+Money saved for a plane that's still being drawn. It keeps its value, and can't fight.
+_Avoid_: Reserve, fund, savings account
+
+**Inquiry**:
+The report at the end of a campaign. It names the decisions that cost most.
+_Avoid_: Debrief, post-mortem
+
 **Unfinished Plane**:
 A plane bought in the last year of drawing, before its design is done. It carries the letter X.
 _Avoid_: Prototype, preproduction

@@ -92,11 +92,13 @@ export interface State {
   visitor: string | null; answer: string | null; owed: { id: string; due: number }[]; fixed: string | null; corner: string; order: number;
   /** The depot's one job this year, what it cost in $M, and how many of the next plane are bought before it's finished. */
   refit: string | null; spent: number; ahead: number;
+  /** $M put aside this year for the plane being drawn, what's in the jar already, and what came out of it this year. */
+  save: number; jar: number; saved: number;
   news: News[]; card: { year: number; name: string; text: string }[]; trail: { year: number; name: string; weight: number; price: number }[];
   report: Report | null; end: { country: string; line: string; you: string; youLine: string } | null;
 }
 export type Act = { t: 'choose'; heavy: boolean } | { t: 'answer'; a: 'fit' | 'later' | 'no' | 'legs' | 'climb' } | { t: 'fix'; f: Fix } | { t: 'order'; n: number } | { t: 'scrap'; v: string; no: string[] } | { t: 'guard'; v: string }
-  | { t: 'clean'; long: boolean; items: string[] } | { t: 'refit'; id: string; v?: string } | { t: 'early'; n: number } | { t: 'research'; lab: Lab } | { t: 'submit' } | { t: 'read' };
+  | { t: 'clean'; long: boolean; items: string[] } | { t: 'refit'; id: string; v?: string } | { t: 'early'; n: number } | { t: 'save'; n: number } | { t: 'research'; lab: Lab } | { t: 'submit' } | { t: 'read' };
 
 // ---- Numbers
 export const ODDS = [10, 25, 45, 70, 100], FIRST = 1949, YEARS = 2, FAULT = 8, PLANS = [800, 600, 400, 250, 120], OVER = [1.35, 1.75, 2.3, 3.2, 99], FAR = 450;
@@ -152,6 +154,7 @@ export function income(s: State): [string, number][] {
   const l: [string, number][] = [[`Congress, at ${s.support} of 10`, congress(s)]];
   if (has(s.plane, 'bombs')) l.push(['General Oakes, for the Bomb', Math.round(l[0]![1] / 8)]);
   if (s.extra) l.push(['Money from fright', s.extra]);
+  if (s.saved) l.push([`Saved for the ${s.plane.name}`, s.saved]);
   if (s.carry) l.push(['Hidden from last year', s.carry]);
   if (s.navy) l.push(['The Navy got it instead', -s.navy]);
   if (s.fleet.length) l.push(['Keeping planes flying', -Math.round(keeping(s.fleet))]);
@@ -182,9 +185,14 @@ const certain = (s: State, i: number) => s.year < s.breaks[i]! && s.year > Math.
 export const earlyPrice = (d: Design) => Math.round((price(d) * EARLY.cost) / 1000) * 1000;
 export const canEarly = (s: State) => !!s.next && s.ready - s.year === 1;
 const earlyCost = (s: State) => (s.next && s.ahead ? (s.ahead * earlyPrice(s.next)) / 1e6 : 0);
-export const mostEarly = (s: State) => (canEarly(s) ? Math.max(0, Math.min(s.next!.plan, Math.floor(((cash(s) - (s.order * price(s.plane)) / 1e6) * 1e6) / earlyPrice(s.next!) + 1e-9))) : 0);
-export const left = (s: State) => cash(s) - (s.order * price(s.plane)) / 1e6 - earlyCost(s);
-export const most = (s: State) => Math.max(0, Math.min(s.plane.plan - s.plane.built, Math.floor(((cash(s) - earlyCost(s)) * 1e6) / price(s.plane) + 1e-9)));
+export const mostEarly = (s: State) => (canEarly(s) ? Math.max(0, Math.min(s.next!.plan, Math.floor(((cash(s) - s.save - (s.order * price(s.plane)) / 1e6) * 1e6) / earlyPrice(s.next!) + 1e-9))) : 0);
+export const left = (s: State) => cash(s) - (s.order * price(s.plane)) / 1e6 - earlyCost(s) - s.save;
+/** The most that could go in the jar this year. There has to be a plane to save for. */
+export const mostSave = (s: State) => (s.next ? Math.max(0, Math.floor(left(s) + s.save + 1e-9)) : 0);
+/** The Navy notices a jar with more than this share of a year's budget in it, and takes half of the rest. */
+export const JAR = 1;
+export const jarred = (s: State) => { const t = s.jar + s.save, top = Math.round(congress(s) * JAR); return t > top ? { jar: top + Math.floor((t - top) / 2), navy: Math.ceil((t - top) / 2) } : { jar: t, navy: 0 }; };
+export const most = (s: State) => Math.max(0, Math.min(s.plane.plan - s.plane.built, Math.floor(((cash(s) - earlyCost(s) - s.save) * 1e6) / price(s.plane) + 1e-9)));
 /** The Rival is building too, so a later war is a bigger one. */
 export const WAR = [620, 40] as const;
 export const sentIn = (s: State, year: number) => (s.past === 2 ? WAR[0] + WAR[1] * Math.max(0, year - 1953) : s.crises[s.past]!.sent);
@@ -229,7 +237,7 @@ export function newGame(seed: number): State {
   const s: State = {
     seed, year: FIRST, phase: 'choice', past: 0, quiet: 0,
     crises: [{ year: y1, need: a, maybe: flip([a, x]), place: 'the Eastern corridor', sent: 170 }, { year: y2, need: b, maybe: flip([b, y]), place: 'the Gulf', sent: 300 }, { year: y3, need: a, maybe: [a, b], place: 'the front', sent: 320 }],
-    arrive, early: [1951, 1954, 1958], late: [1953, 1956, 1960], breaks, heard, due: [...breaks], funded: { engines: 0, wings: 0 }, lab: null, labBill: 0,
+    arrive, early: [1951, 1954, 1958], late: [1953, 1956, 1960], breaks, heard, due: [...breaks], funded: { engines: 0, wings: 0 }, lab: null, labBill: 0, save: 0, jar: 0, saved: 0,
     support: 6, navy: 0, carry: 0, extra: 0,
     plane: lancer(false), old: [], next: null, ready: 0,
     fleet: [], guard: [], visitor: null, answer: null, owed: [], fixed: null, corner: '', order: 0, refit: null, spent: 0, ahead: 0,
@@ -250,7 +258,7 @@ function open(s: State): void {
   const contest = !CONTEST.some((c) => d.items.includes(c) || d.asked.includes(c)) && r() < (maybe(s).some((n) => n === 'long' || n === 'pole') ? 0.35 : 0.15);
   const guns = pool.filter((i) => i.gun && i.from >= s.year - 1);
   s.visitor = contest ? 'contest' : guns.length && r() < 0.5 ? take(r, guns).id : pool.length ? take(r, pool).id : null;
-  s.answer = null; s.fixed = null; s.order = 0; s.refit = null; s.spent = 0; s.ahead = 0; s.lab = null; s.labBill = 0;
+  s.answer = null; s.fixed = null; s.order = 0; s.refit = null; s.spent = 0; s.ahead = 0; s.lab = null; s.labBill = 0; s.save = 0;
   const cs = CORNERS.filter((c) => !d.faults.includes(c.id)); s.corner = cs.length ? take(r, cs).id : '';
 }
 const note = (s: State, d: Design, text: string) => s.card.push({ year: s.year, name: d.name, text });
@@ -309,6 +317,7 @@ export function refuse(s: State, a: Act): string | null {
     case 'order': return a.n > most(s) ? `You can have ${most(s)} at most` : null;
     case 'clean': return s.next ? 'You’ve already started again' : s.fixed ? 'Your engineers have already changed something this year' : null;
     case 'refit': { const r = refits(s, a.v).find((x) => x.id === a.id); return s.refit ? 'The depot does one job a year' : !r ? 'Not possible' : r.cost > left(s) ? `It would cost $${r.cost}M, and you have $${Math.floor(left(s))}M left` : null; }
+    case 'save': return !s.next ? 'There’s nothing to save for' : a.n > mostSave(s) ? `You have $${mostSave(s)}M at most` : null;
     case 'research': { const i = nextBreak(s, a.lab), c = labCost(s); return s.lab ? 'Congress will only pay for one mystery a year' : i === undefined ? `The ${a.lab === 'engines' ? 'engine' : 'wing'} people have found everything they were looking for` : certain(s, i) ? 'It’s coming next year, whatever you pay' : c > left(s) ? `It would cost $${c}M, and you have $${Math.floor(left(s))}M left` : null; }
     case 'early': return !canEarly(s) ? 'Not yet' : a.n > mostEarly(s) ? `You can have ${mostEarly(s)} at most` : null;
     case 'submit': return s.visitor && !s.answer ? 'Somebody is still standing in your doorway' : null;
@@ -383,10 +392,12 @@ export function act(prev: State, a: Act): State {
       break;
     }
     case 'early': s.ahead = Math.max(0, Math.floor(a.n)); break;
+    case 'save': s.save = Math.max(0, Math.floor(a.n)); break;
     case 'research': s.labBill = labCost(s); s.lab = a.lab; break;
     case 'submit': submit(s); break;
     case 'read': s.phase = 'desk'; s.news = []; break;
   }
+  if (s.save > mostSave(s)) s.save = mostSave(s);
   if (s.ahead > mostEarly(s)) s.ahead = mostEarly(s);
   if (s.order > most(s)) s.order = most(s);
   return s;
@@ -513,7 +524,8 @@ export function hint(needs: Need[]): string {
   const crowd = needs.filter((n) => n === 'front' || n === 'small'), fine = needs.filter((n) => n !== 'front' && n !== 'small');
   if (!fine.length) return 'Both are about numbers, so it wants a lot of cheap planes. Nobody will ask how fast they were.';
   if (!crowd.length) return 'Neither is about numbers. A few good planes will do more than a crowd of old ones.';
-  return `It’ll take cheap planes ${NEED[crowd[0]!].where}, and good ones ${NEED[fine[0]!].where}.`;
+  const the: Record<Need, string> = { pole: 'the Pole', dogfight: 'the dogfight', long: 'the long way', front: 'the crowded front', small: 'the small war' };
+  return `You’ll want a lot of cheap planes for ${the[crowd[0]!]}, and good ones for ${the[fine[0]!]}.`;
 }
 /** How each kind of fight would go this year: what's there already, the least and most with this year's order, and what's needed. */
 export function bars(s: State): { kind: Need; have: number; lo: number; hi: number; need: number }[] {
@@ -535,7 +547,8 @@ export function outlook(s: State): { lo: number; hi: number; sent: number } {
 }
 function submit(s: State): void {
   const p = s.plane, news: News[] = [];
-  s.carry = Math.floor(left(s) / 2); s.extra = 0;
+  s.carry = Math.floor(left(s) / 2); s.extra = 0; s.saved = 0;
+  { const j = jarred(s); s.jar = j.jar; if (j.navy) news.push({ head: 'THE NAVY HAS FOUND THE JAR', tone: 'bad', body: `You’d saved more than a year’s budget for the ${s.next!.name}. An Admiral asked whether anybody was using it. He’s taken **$${j.navy}M**, which leaves **$${j.jar}M**.` }); }
   if (s.order || s.ahead) s.fleet = mustered(s);
   if (s.ahead) { s.next!.built += s.ahead; note(s, s.next!, `${s.ahead} were bought before the drawings were finished. The test pilots and the squadrons are now the same people.`); }
   if (s.order) {
@@ -589,7 +602,7 @@ function submit(s: State): void {
   s.year++;
   for (const o of s.owed.filter((x) => x.due <= s.year)) { support(s, -3); s.owed = s.owed.filter((x) => x !== o); news.push({ head: `${item(o.id).by.toUpperCase()} HAS KEPT THE LETTER`, tone: 'bad', body: `You promised ${low(item(o.id).name)} in ${o.due - 3}, and it isn’t there. The letter has been read out in Congress, in your voice. That’s 3 support, or **$${Math.round(3 * worthOf(s))}M a year**.` }); note(s, drawing(s), `Was still without ${low(item(o.id).name)}. The promise was found in writing, and was genuine.`); }
   if (s.next && s.ready <= s.year) {
-    const old = s.plane; s.old.push(old); s.plane = s.next; s.next = null; const st = stats(s.plane);
+    const old = s.plane; s.old.push(old); s.plane = s.next; s.next = null; s.saved = s.jar; s.jar = 0; const st = stats(s.plane);
     news.push({ head: `THE ${s.plane.name.toUpperCase()} IS READY`, tone: 'good', body: `It does **${st.speed} mph**, climbs **${st.climb.toLocaleString('en-US')} feet a minute**, and costs **$${price(s.plane).toLocaleString('en-US')}**. The ${old.name} line has closed. The last one off it was signed by everybody, including some people who’d never been seen before.` });
   }
   s.breaks.forEach((y, i) => {

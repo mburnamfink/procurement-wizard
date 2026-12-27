@@ -3,17 +3,17 @@ import * as M from './model.ts';
 import type { Act, State } from './model.ts';
 
 /** One year of decisions. Orders remember whether you bought all you could. */
-interface Year { acts: Exclude<Act, { t: 'order' | 'early' | 'submit' | 'read' }>[]; order: number; all: boolean; early: number }
+interface Year { acts: Exclude<Act, { t: 'order' | 'early' | 'save' | 'submit' | 'read' }>[]; order: number; all: boolean; early: number; save: number }
 export interface Plan { years: Year[] }
 /** `about` groups changes to the same decision, so that only the best of each group is shown. */
-export interface Change { text: string; about: string; plan: Plan }
+export interface Change { text: string; about: string; why: string; plan: Plan }
 export interface Result { country: string; total: number; sent: number; score: number }
 
 export function planOf(seed: number, log: Act[]): Plan {
-  let s = M.newGame(seed); const years: Year[] = []; let y: Year = { acts: [], order: 0, all: false, early: 0 };
+  let s = M.newGame(seed); const years: Year[] = []; let y: Year = { acts: [], order: 0, all: false, early: 0, save: 0 };
   for (const a of log) {
-    if (a.t === 'submit') { y.order = s.order; y.all = s.order >= M.most(s) * 0.95; y.early = s.ahead; years.push(y); y = { acts: [], order: 0, all: false, early: 0 }; }
-    else if (a.t !== 'order' && a.t !== 'early' && a.t !== 'read') y.acts.push(a);
+    if (a.t === 'submit') { y.order = s.order; y.all = s.order >= M.most(s) * 0.95; y.early = s.ahead; y.save = s.save; years.push(y); y = { acts: [], order: 0, all: false, early: 0, save: 0 }; }
+    else if (a.t !== 'order' && a.t !== 'early' && a.t !== 'save' && a.t !== 'read') y.acts.push(a);
     s = M.act(s, a);
   }
   return { years };
@@ -27,6 +27,7 @@ export function replay(seed: number, plan: Plan, watch?: (s: State) => void): St
     for (const a of y?.acts ?? []) s = M.act(s, a);
     if (s.visitor && !s.answer) s = M.act(s, { t: 'answer', a: 'no' });
     if (y?.early) s = M.act(s, { t: 'early', n: Math.min(y.early, M.mostEarly(s)) });
+    if (y?.save) s = M.act(s, { t: 'save', n: Math.min(y.save, M.mostSave(s)) });
     const most = M.most(s);
     s = M.act(s, { t: 'order', n: !y || y.all ? most : Math.min(most, y.order) });
     watch?.(s);
@@ -41,10 +42,23 @@ export function result(s: State): Result {
 /** Every single change worth trying. */
 function changes(seed: number, plan: Plan): Change[] {
   const out: Change[] = [], seen: State[] = [];
-  replay(seed, plan, (s) => seen.push(s));
+  const end = replay(seed, plan, (s) => seen.push(s));
+  // The facts behind each one, for the report.
+  const usd = (n: number) => `$${Math.round(n)}M`, fightIn = (year: number) => end.crises.findIndex((c) => c.year === year), called = (k: number) => (k === 2 ? 'The war' : 'A crisis');
+  const chance = (s: State) => { const k = fightIn(s.year); return k < 0 ? `Nothing came that year. The chance was ${M.odds(s)}%.` : `${called(k)} came that year. The chance was ${M.odds(s)}%.`; };
+  const designs = [...end.old, end.plane, ...(end.next ? [end.next] : [])];
+  const starts = (s: State) => { const n = s.next!, was = s.plane, b = end.breaks.map((y, i) => ({ y, i })).filter((x) => x.y > was.begun && x.y < s.year).at(-1), on = n === undefined ? 0 : s.ready; const nm = b && M.BREAKS[b.i]!.name; return `${nm ? `${nm[0]!.toUpperCase()}${nm.slice(1)} came in ${b.y}. You started the ${n.name} in ${s.year}.` : `It was ready in ${on}.`}${on > end.year ? ` The war came in ${end.year}, before it was finished.` : ''}`; };
   let about = 'visitors';
-  const alter = (text: string, f: (years: Year[]) => void) => { const p = structuredClone(plan); while (p.years.length < seen.length) p.years.push({ acts: [], order: 0, all: true, early: 0 }); f(p.years); out.push({ text, about, plan: p }); };
+  const alter = (text: string, f: (years: Year[]) => void, why = '') => { const p = structuredClone(plan); while (p.years.length < seen.length) p.years.push({ acts: [], order: 0, all: true, early: 0, save: 0 }); f(p.years); out.push({ text, about, why, plan: p }); };
   const answer = (a: 'fit' | 'later' | 'no' | 'legs' | 'climb') => (y: Year) => { y.acts = [...y.acts.filter((x) => x.t !== 'answer'), { t: 'answer', a }]; const at = (x: Act) => (x.t === 'choose' ? 0 : x.t === 'answer' ? 1 : 2); y.acts.sort((p, q) => at(p) - at(q)); };
+  /** What a year of research brought. */
+  const found = (s: State, after: State): string => {
+    const k = s.breaks.findIndex((y, j) => after.breaks[j]! < y), bill = `It cost ${usd(s.labBill)}.`;
+    if (k < 0) return `${bill} It did nothing, because the breakthrough was coming the next year anyway.`;
+    const nm = M.BREAKS[k]!.name, came = end.breaks[k]!, user = designs.find((d) => d.begun >= came), Nm = nm[0]!.toUpperCase() + nm.slice(1);
+    return came > end.year ? `${bill} ${Nm} still hadn’t come when the war did.` : !user ? `${bill} ${Nm} came in ${came}, and no plane was ever started after it.` : user.begun > came ? `${bill} ${Nm} came in ${came}, and nothing used it until the ${user.name}, started in ${user.begun}.` : `${bill} ${Nm} came in ${came}, in time for the ${user.name}.`;
+  };
+  if (seen.filter((s) => s.lab).length > 1) { about = 'research'; alter('you’d never paid for research', (ys) => ys.forEach((y) => { y.acts = y.acts.filter((a) => a.t !== 'research'); }), `You paid for ${seen.filter((s) => s.lab).length} years of it, for ${usd(seen.reduce((q, s) => q + s.labBill, 0))} in all.`); }
   const heavy = plan.years[0]?.acts.some((a) => a.t === 'choose' && a.heavy);
   about = 'the first choice'; alter(`you’d picked the ${heavy ? 'light' : 'heavy'} Lancer`, (ys) => { ys[0]!.acts = ys[0]!.acts.map((a) => (a.t === 'choose' ? { ...a, heavy: !heavy } : a)); }); about = 'visitors';
   const yes = (s: State) => (s.visitor === 'contest' ? 'legs' as const : 'fit' as const);
@@ -56,25 +70,27 @@ function changes(seed: number, plan: Plan): Change[] {
     about = `door ${s.year}`;
     if (s.visitor && s.visitor !== 'contest') {
       const v = M.item(s.visitor), what = M.low(v.name);
-      if (s.answer === 'no') alter(`you’d said yes to ${v.by} about ${what} ${in_}`, (ys) => answer('fit')(ys[i]!));
+      if (s.answer === 'no') alter(`you’d said yes to ${v.by} about ${what} ${in_}`, (ys) => answer('fit')(ys[i]!), `You said no, which cost 1 support.`);
       else if (s.answer) alter(`you’d said no to ${v.by} about ${what} ${in_}`, (ys) => answer('no')(ys[i]!));
     } else if (s.visitor) for (const a of ['legs', 'climb'] as const) if (s.answer !== a) alter(`you’d built the ${M.drawing(s).name} for ${a === 'legs' ? 'range' : 'climb'} in the ${s.year} contest`, (ys) => answer(a)(ys[i]!));
     about = `drawing ${s.year}`;
     const begun = y?.acts.find((a) => a.t === 'clean'), fix = y?.acts.find((a) => a.t === 'fix');
     if (s.next && s.next.begun === s.year && begun) {
-      const move = (to: number, text: string) => { if (to >= 0 && to < seen.length) alter(text, (ys) => { ys[i]!.acts = ys[i]!.acts.filter((a) => a.t !== 'clean'); if (to < i) ys[to]!.acts = ys[to]!.acts.filter((a) => a.t !== 'fix'); for (let j = Math.min(i, to); j <= Math.max(i, to); j++) if (j !== i) ys[j]!.acts = ys[j]!.acts.filter((a) => a.t !== 'clean'); ys[to]!.acts.push(begun); }); };
+      const move = (to: number, text: string, why: string) => { const busy = plan.years.some((q, k) => k < to && k !== i && to - k < M.YEARS && q.acts.some((a) => a.t === 'clean')); if (to >= 0 && to < seen.length && !busy) alter(text, (ys) => { ys[i]!.acts = ys[i]!.acts.filter((a) => a.t !== 'clean'); if (to < i) ys[to]!.acts = ys[to]!.acts.filter((a) => a.t !== 'fix'); for (let j = Math.min(i, to); j <= Math.max(i, to); j++) if (j !== i) ys[j]!.acts = ys[j]!.acts.filter((a) => a.t !== 'clean'); ys[to]!.acts.push(begun); }, why); };
       const nm = s.next.name;
-      move(i - 1, `you’d started the ${nm} a year sooner, in ${s.year - 1}`); move(i - 2, `you’d started the ${nm} two years sooner, in ${s.year - 2}`); move(i + 1, `you’d started the ${nm} a year later, in ${s.year + 1}`);
-      alter(`you’d never started the ${nm}`, (ys) => { ys[i]!.acts = ys[i]!.acts.filter((a) => a.t !== 'clean'); });
+      const skipped = (to: number) => { const j = plan.years.findIndex((q, k) => k >= to && k < i && q.acts.some((a) => a.t === 'clean')); return j >= 0 ? seen[j]?.next?.name : undefined; };
+      const sooner = (to: number, how: string) => { const x = skipped(to); return x ? `you’d skipped the ${x}, and started the ${nm} in ${M.FIRST + to}` : `you’d started the ${nm} ${how} sooner, in ${M.FIRST + to}`; };
+      move(i - 1, sooner(i - 1, 'a year'), starts(s)); move(i - 2, sooner(i - 2, 'two years'), starts(s)); move(i + 1, `you’d started the ${nm} a year later, in ${s.year + 1}`, starts(s));
+      alter(`you’d never started the ${nm}`, (ys) => { ys[i]!.acts = ys[i]!.acts.filter((a) => a.t !== 'clean'); }, `Starting it cost $${M.DRAW}M a year and ${M.CLEAN} support, or about ${usd(M.CLEAN * M.worthOf(s))} more. ${s.ready > end.year ? `The war came in ${end.year}, before it was finished. ${s.year === end.year ? `The chance that year was ${M.odds(s)}%.` : ''}` : `It was ready in ${s.ready}.`}`);
       if (begun.t === 'clean') {
         alter(`you’d made the ${nm} ${begun.long ? 'light' : 'long'}`, (ys) => { ys[i]!.acts = ys[i]!.acts.map((a) => (a.t === 'clean' ? { ...a, long: !a.long } : a)); });
         for (const id of ['radar', 'tanks', 'hardy', 'bombs', 'cannon', 'gatling', 'missiles', 'tail', 'tooling']) if (!begun.items.includes(id) && M.item(id).from <= s.year) alter(`you’d designed ${M.low(M.item(id).name)} into the ${nm}`, (ys) => { ys[i]!.acts = ys[i]!.acts.map((a) => (a.t === 'clean' ? { ...a, items: [...a.items, id] } : a)); });
       }
     } else if (!s.next && !begun) {
       about = 'starting again';
-      if (s.year > M.FIRST) for (const long of [false, true]) { const b = M.maybe(s), items = [...new Set([...s.plane.items.filter((x) => x !== 'legs' && x !== 'climb'), ...['radar', 'crew', 'tanks', 'bombs', 'hardy'].filter((x) => M.helps(x).some((n) => b.includes(n)))])]; alter(`you’d started a new ${long ? 'long' : 'light'} plane ${in_}`, (ys) => { ys[i]!.acts = [...ys[i]!.acts.filter((a) => a.t !== 'fix'), { t: 'clean', long, items }]; }); }
+      if (s.year > M.FIRST) for (const long of [false, true]) { const b = M.maybe(s), items = [...new Set([...s.plane.items.filter((x) => x !== 'legs' && x !== 'climb'), ...['radar', 'crew', 'tanks', 'bombs', 'hardy'].filter((x) => M.helps(x).some((n) => b.includes(n)))])]; alter(`you’d started a new ${long ? 'long' : 'light'} plane ${in_}`, (ys) => { ys[i]!.acts = [...ys[i]!.acts.filter((a) => a.t !== 'fix'), { t: 'clean', long, items }]; }, `Nothing was being drawn that year. The ${name} dated from ${s.plane.begun}.`); }
       const before = structuredClone(s); before.fixed = null;
-      for (const f of M.fixes(before)) { about = `${f} ${name}`; if (/^(engine|stretch|fit:(hardy|bombs|tanks|radar|cannon|gatling|tail|sight|tooling))$/.test(f) && !(fix?.t === 'fix' && fix.f === f)) alter(`you’d ${f === 'engine' ? `given the ${name} another engine` : f === 'stretch' ? `made the ${name} longer` : `fitted ${M.low(M.item(f.slice(4)).name)} to the ${name}`} ${in_}`, (ys) => { ys[i]!.acts = [...ys[i]!.acts.filter((a) => a.t !== 'fix'), { t: 'fix', f }]; }); }
+      for (const f of M.fixes(before)) { about = `${f} ${name}`; if (/^(engine|stretch|fit:(hardy|bombs|tanks|radar|cannon|gatling|tail|sight|tooling))$/.test(f) && !(fix?.t === 'fix' && fix.f === f)) alter(`you’d ${f === 'engine' ? `given the ${name} another engine` : f === 'stretch' ? `made the ${name} longer` : `fitted ${M.low(M.item(f.slice(4)).name)} to the ${name}`} ${in_}`, (ys) => { ys[i]!.acts = [...ys[i]!.acts.filter((a) => a.t !== 'fix'), { t: 'fix', f }]; }, s.fixed ? 'You spent that year’s fix on something else.' : 'You didn’t change it at all that year.'); }
     }
     for (const a of y?.acts ?? []) if (a.t === 'scrap' || a.t === 'guard') {
       about = `retiring ${a.v}`;
@@ -82,19 +98,34 @@ function changes(seed: number, plan: Plan): Change[] {
       alter(a.t === 'guard' ? `you’d scrapped the ${a.v} in ${s.year}` : `you’d sent the ${a.v} to the Guard in ${s.year}`, (ys) => { ys[i]!.acts = ys[i]!.acts.map((x) => (JSON.stringify(x) !== JSON.stringify(a) ? x : a.t === 'guard' ? { t: 'scrap', v: a.v, no: [] } : { t: 'guard', v: a.v })); });
     }
     about = `buying ${s.year}`;
-    if (y && !y.all && M.most(s) > 20) alter(`you’d bought every ${name} you could ${in_}`, (ys) => { ys[i]!.all = true; });
-    if (s.order > 20) alter(`you’d bought no ${name}s ${in_}, and saved the money`, (ys) => { ys[i]!.all = false; ys[i]!.order = 0; });
-    if (M.canEarly(s) && !s.ahead) alter(`you’d bought the ${s.next!.name} in ${s.year}, before it was finished`, (ys) => { ys[i]!.early = 9999; ys[i]!.order = 0; ys[i]!.all = false; });
+    if (y && !y.all && M.most(s) > 20) alter(`you’d bought every ${name} you could ${in_}`, (ys) => { ys[i]!.all = true; }, `You bought ${s.order} of the ${M.most(s)} you could have. ${chance(s)}`);
+    if (s.order > 20) alter(`you’d bought no ${name}s ${in_}, and saved the money`, (ys) => { ys[i]!.all = false; ys[i]!.order = 0; }, `You bought ${s.order}, for ${usd((s.order * M.price(s.plane)) / 1e6)}. ${chance(s)}`);
+    if (M.canEarly(s) && !s.ahead) alter(`you’d bought the ${s.next!.name} in ${s.year}, before it was finished`, (ys) => { ys[i]!.early = 9999; ys[i]!.order = 0; ys[i]!.all = false; }, chance(s));
+    if (s.ahead) alter(`you hadn’t bought unfinished ${s.next!.name}s ${in_}`, (ys) => { ys[i]!.early = 0; ys[i]!.all = true; }, `You bought ${s.ahead}, for ${usd((s.ahead * M.earlyPrice(s.next!)) / 1e6)}. One in four couldn’t fly, and the rest fought half as well. ${chance(s)}`);
+    if (s.next && M.cash(s) > 5) {
+      const can = Math.floor(M.cash(s));
+      if (s.save < can * 0.9) alter(`you’d saved everything ${in_} for the ${s.next.name}`, (ys) => { ys[i]!.save = 9999; ys[i]!.order = 0; ys[i]!.all = false; ys[i]!.early = 0; }, `${s.order ? `You bought ${s.order} ${name}s` : 'You bought nothing'}${M.left(s) >= 5 ? `, and lost half of the ${usd(M.left(s))} you had left` : ''}. ${chance(s)}`);
+      if (s.save) alter(`you’d bought ${M.most(s) || s.plane.built < s.plane.plan ? `${name}s` : 'nothing'} ${in_}, and saved nothing for the ${s.next.name}`, (ys) => { ys[i]!.save = 0; ys[i]!.all = true; }, `You put ${usd(s.save)} in the jar. ${s.ready > end.year ? `The war came in ${end.year}, before you could spend it.` : chance(s)}`);
+    }
     about = `depot ${s.year}`;
-    if (!s.refit) for (const r of M.refits(s)) if (r.cost <= M.cash(s)) alter(`you’d refitted the ${name}s with ${r.id === 'engine' ? 'a new engine' : M.low(M.item(r.id).name)} ${in_}`, (ys) => { ys[i]!.acts.push({ t: 'refit', id: r.id }); });
+    if (!s.refit) for (const r of M.refits(s)) if (r.cost <= M.cash(s)) alter(`you’d refitted the ${name}s with ${r.id === 'engine' ? 'a new engine' : M.low(M.item(r.id).name)} ${in_}`, (ys) => { ys[i]!.acts.push({ t: 'refit', id: r.id }); }, `It would have cost ${usd(r.cost)}. ${chance(s)}`);
+    else alter(`you hadn’t sent the ${name}s to the depot ${in_}`, (ys) => { ys[i]!.acts = ys[i]!.acts.filter((a) => a.t !== 'refit'); }, `${s.fleet.filter((b) => b.away).reduce((q, b) => q + b.n, 0)} of them were away for the year. ${chance(s)}`);
     about = `research ${s.year}`;
-    if (s.lab) alter(`you hadn’t paid for research into ${s.lab} ${in_}`, (ys) => { ys[i]!.acts = ys[i]!.acts.filter((a) => a.t !== 'research'); });
+    if (s.lab) alter(`you hadn’t paid for research into ${s.lab} ${in_}`, (ys) => { ys[i]!.acts = ys[i]!.acts.filter((a) => a.t !== 'research'); }, found(s, seen[i + 1] ?? end));
     else for (const lab of ['engines', 'wings'] as const) if (!M.refuse({ ...s, order: 0, ahead: 0 }, { t: 'research', lab })) alter(`you’d paid for research into ${lab} ${in_}`, (ys) => { ys[i]!.acts.push({ t: 'research', lab }); });
   });
   return out;
 }
-export interface Lesson { text: string; r: Result }
-export interface Lessons { base: Result; best: Lesson[]; together: Lesson[]; worst: Lesson[] }
+export interface Lesson { text: string; why: string; r: Result }
+/** What each type cost over the campaign, and what it was worth when the war came. */
+export interface Spent { name: string; bought: number; cost: number; worth: number }
+export interface Lessons { spent: Spent[]; tried: number; wins: number; top: Result; base: Result; best: Lesson[]; together: Lesson[]; worst: Lesson[] }
+/** The three findings: the changes that would have helped most, but always with any last-minute one that would have won it. */
+function pick<T extends Change & { r: Result }>(all: T[], base: Result, plan: Plan): T[] {
+  const good = all.filter((c) => c.r.score > base.score + 0.01 && c.r.country !== 'NO VERDICT'), whole = good.some((c) => c.about === 'research'), xs = good.filter((c) => !whole || !c.about.startsWith('research ')), top = xs.slice(0, 3);
+  const last = xs.find((c) => c.r.country === 'VICTORY' && c.about.endsWith(` ${M.FIRST + plan.years.length - 1}`));
+  return last && !top.includes(last) ? [...top.slice(0, 2), last] : top;
+}
 /** The changes that would have helped most, then the best few together; or, after a win, the ones that would have lost it.
  *  It takes hundreds of replays, so it yields between them and the page can stay awake. */
 export function* lessons(seed: number, log: Act[]): Generator<number, Lessons> {
@@ -105,10 +136,29 @@ export function* lessons(seed: number, log: Act[]): Generator<number, Lessons> {
     const seen = new Set<string>();
     return out.sort((a, b) => b.r.score - a.r.score).filter((c) => !seen.has(c.about + (c.r.score < base.score)) && seen.add(c.about + (c.r.score < base.score)));
   }
-  const won = base.country === 'VICTORY', first = yield* rank(plan), best = won ? [] : first.filter((c) => c.r.score > base.score + 0.01).slice(0, 3), together: Lesson[] = [];
+  const won = base.country === 'VICTORY', first = yield* rank(plan), best = won ? [] : pick(first, base, plan), together: Lesson[] = [];
   if (best[0] && best[0].r.country !== 'VICTORY') {
     let now = first[0]!; together.push(now);
     for (let i = 0; i < 4 && now.r.country !== 'VICTORY'; i++) { const n = (yield* rank(now.plan))[0]; if (!n || n.r.score <= now.r.score + 0.01) break; now = n; together.push(n); }
   }
-  return { base, best, together: together.length > 1 ? together : [], worst: won ? first.filter((c) => c.r.country !== 'VICTORY').sort((a, b) => a.r.score - b.r.score).slice(0, 3) : [] };
+  // Whole other campaigns, started at other times, by somebody who knows what's coming.
+  const others = hindsight(seed, plan); let wins = 0, top = base;
+  for (const p of others) { const r = result(replay(seed, p)); wins += +(r.country === 'VICTORY'); if (r.score > top.score) top = r; yield 1; }
+  return { spent: spending(seed, plan), tried: others.length, wins, top, base, best, together: together.length > 1 ? together : [], worst: won ? first.filter((c) => c.r.country !== 'VICTORY').sort((a, b) => a.r.score - b.r.score).slice(0, 3) : [] };
+}
+function spending(seed: number, plan: Plan): Spent[] {
+  const by = new Map<string, Spent>(), add = (name: string) => { let x = by.get(name); if (!x) by.set(name, x = { name, bought: 0, cost: 0, worth: 0 }); return x; };
+  const end = replay(seed, plan, (s) => { if (s.order) { const x = add(s.plane.name); x.bought += s.order; x.cost += (s.order * M.price(s.plane)) / 1e6; } if (s.ahead) { const x = add(s.next!.name); x.bought += s.ahead; x.cost += (s.ahead * M.earlyPrice(s.next!)) / 1e6; } });
+  for (const r of end.report?.halves ? end.report.rows : []) { const x = by.get(r.name.split(' ')[0]!); if (x) x.worth += r.worth; }
+  return end.report?.halves ? [...by.values()] : [];
+}
+/** Sixty-four plain campaigns: the same Lancer and the same answers, no extras, and one or two new planes begun in different years. */
+function hindsight(seed: number, plan: Plan): Plan[] {
+  const war = M.newGame(seed).crises[2]!, years = war.year - M.FIRST + 1, out: Plan[] = [], useful = ['radar', 'crew', 'tanks', 'hardy'].filter((i) => M.helps(i).some((n) => war.maybe.includes(n)));
+  for (const first of [1, 2, 3, 4]) for (const gap of [0, 2, 3, 4]) for (const long of [false, true]) for (const extra of [[], useful]) {
+    const ys: Year[] = Array.from({ length: years }, (_, i) => ({ acts: (plan.years[i]?.acts ?? []).filter((a) => a.t === 'choose' || a.t === 'answer'), order: 0, all: true, early: 0, save: 0 }));
+    for (const at of gap ? [first, first + gap] : [first]) if (ys[at]) { const y = M.FIRST + at, gun = y >= M.item('gatling').from ? 'gatling' : 'cannon'; ys[at]!.acts.push({ t: 'clean', long, items: [gun, 'tooling', ...extra].filter((i) => M.item(i).from <= y) }); }
+    out.push({ years: ys });
+  }
+  return out;
 }
