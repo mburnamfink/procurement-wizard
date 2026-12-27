@@ -55,7 +55,26 @@ export {
   most,
   top,
 } from './money.ts';
-export { odds, gone, sworn, sentIn, crisis, fronts, sets, kinds, isWar, maybe, rival, sends, listed, foe, guessAt, guess } from './war.ts';
+export {
+  odds,
+  vote,
+  halves,
+  gone,
+  sworn,
+  sentIn,
+  crisis,
+  fronts,
+  sets,
+  kinds,
+  isWar,
+  maybe,
+  rival,
+  sends,
+  listed,
+  foe,
+  guessAt,
+  guess,
+} from './war.ts';
 export { flying, there, duel, spread, fight, force } from './fight.ts';
 export { enough, rumors, prospects, hint, bars, wanted, outlook } from './forecast.ts';
 export { possible, fixes, depot, refits, returned, waiting, refuse, act, friends, scrapCost } from './moves.ts';

@@ -1,7 +1,7 @@
 /** What a campaign is made of, and everything a player can do to it. */
 
 /** Raise this when a change breaks old logs. */
-export const RULES = 28;
+export const RULES = 29;
 /** The kinds of war. Each is a real one: NORAD, Korea, Vietnam, the German war that never came, and Malaya or Algeria. */
 export type Need = 'pole' | 'dogfight' | 'long' | 'front' | 'small';
 export type Who =
@@ -74,6 +74,19 @@ export interface Crisis {
   maybe: Need[];
   place: string;
 }
+/** A crisis that's over: what was predicted, what came, how it went, and which half of the war that settled. `half` is what the Rival means to try, even if the player has since given it away. */
+export interface Fought {
+  year: number;
+  place: string;
+  said: Need[];
+  kind: Need;
+  how: 'held' | 'beaten' | 'absent';
+  sent: number;
+  worth: number;
+  lost: number;
+  shot: number;
+  half: Need;
+}
 export interface News {
   head: string;
   body: string;
@@ -117,6 +130,8 @@ export interface State {
   year: number;
   phase: 'choice' | 'desk' | 'news' | 'end';
   crises: Crisis[];
+  /** The crises that are over. Each settles half of the war. */
+  fought: Fought[];
   past: number;
   quiet: number;
   arrive: number[];

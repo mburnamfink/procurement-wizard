@@ -497,9 +497,9 @@ function spending(seed: number, plan: Plan): Spent[] {
   }
   return end.report?.halves ? [...by.values()] : [];
 }
-/** Sixty-four plain campaigns: the same Lancer and the same answers, no extras, and one or two new planes begun in different years. */
+/** Sixty-four plain campaigns: the same Lancer and the same answers, no extras but what suits the war the player got, and one or two new planes begun in different years. */
 function hindsight(seed: number, plan: Plan): Plan[] {
-  const war = M.newGame(seed).crises[2]!,
+  const war = replay(seed, plan).crises[2]!,
     years = war.year - M.FIRST + 1,
     out: Plan[] = [],
     useful = M.kit(war.year, war.maybe);

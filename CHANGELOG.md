@@ -6,10 +6,11 @@ Each version is a git tag, so an old one can always be played: `git checkout v0.
 
 ## Unreleased
 
-Rules 28. Logs from v0.2 only replay on v0.2.
+Rules 29. Logs from v0.2 only replay on v0.2.
 
 - **You're building an empire.** Congress's support is now slices of the defense budget. You start with six of the ten. They pay for everything, and how many you hold at the end is your score.
 - **Other services want your job.** Each wants one of the five kinds of war: the Navy’s supercarrier, Special Forces, the Army’s missiles, the Army’s helicopters and the ICBM. One turns up in the 1950s, and a different one in the 1960s if the war hasn’t come. Help one, and you lose a slice but never have to win that kind of fight again. Leave it alone, and nothing changes. Undercut it, and you get a slice and its money, but that fight comes with every crisis and with the war, and you have to win it too.
+- **The Rival learns.** Each crisis decides half of the war. Lose one, and the Rival does the same again. Hold it, and it tries the other thing Whitlock predicted.
 - **Gadgets improve too.** They get lighter, cheaper and more reliable every year, but a plane keeps the kind it was designed with. You can pay the gadget people for a year of research, which improves them faster and brings the next new gadget a year sooner.
 - The third breakthrough is now the afterburner. It was “the double engine”, which didn’t say what it was. The engine upgrade that used to be called an afterburner is now water injection, and works the same.
 - **New equipment from 1957.** An atomic rocket kills every bomber nearby, and is useless against fighters. A refueling probe goes much further, and General Oakes takes a twelfth of your budget for the tankers. From 1958, radar missiles let you take the guns out, which you may regret in a dogfight, and transistors keep planes full of equipment out of the hangar.

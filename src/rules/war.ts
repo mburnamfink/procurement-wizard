@@ -15,6 +15,15 @@ const stood = (s: State, how: Stance) => (Object.keys(s.stance) as Need[]).filte
 /** Fights somebody else handles now, and fights the player has claimed, which come every time. */
 export const gone = (s: State) => stood(s, 'assist'),
   sworn = (s: State) => stood(s, 'sabotage');
+/** What the Rival does with a crisis's half of the war. What beat the player, it does again. If it was held, it tries the other thing that was predicted.
+ *  If the player has given that away, there's nothing left to try, and that half never comes. */
+export const vote = (s: State, held: boolean): Need => {
+  const pair = s.crises[s.past]!.maybe,
+    came = crisis(s).need;
+  return held ? (pair.find((n) => n !== came && gone(s).includes(n)) ?? pair.find((n) => n !== came)!) : came;
+};
+/** The halves of the war that are settled so far, without any the player has given away. */
+export const halves = (s: State): Need[] => [...new Set(s.fought.map((f) => f.half).filter((n) => !gone(s).includes(n)))];
 const spared = (s: State) => isWar(s) && s.crises[2]!.maybe.some((n) => gone(s).includes(n));
 export const sentIn = (s: State, year: number) =>
   Math.round(basic(s, year) * ((spared(s) ? (1 + MOVE) / 2 : 1) + sworn(s).length * EXTRA * (isWar(s) ? 0.5 : 1)));
@@ -25,7 +34,7 @@ const instead = (s: State): Need => {
 };
 export const crisis = (s: State) => {
   const c = s.crises[s.past]!,
-    mine = c.maybe.filter((n) => !gone(s).includes(n)),
+    mine = [...new Set(c.maybe)].filter((n) => !gone(s).includes(n)),
     left = mine.length ? mine : [instead(s)];
   return { ...c, maybe: left, need: gone(s).includes(c.need) ? left[0]! : c.need, sent: sentIn(s, s.year) };
 };

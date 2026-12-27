@@ -91,7 +91,7 @@ _Avoid_: Reliability, availability, serviceability
 A plane with so much fitted that it's hardly ever Ready.
 
 **Kind of War**:
-What a Crisis or the war demands: Bomber Interception, a Dogfight, the Long Way, a Crowded Front or a Small War. The last war has two halves, one of each kind, and both have to be won. Each Poacher can add another, or take one away.
+What a Crisis or the war demands: Bomber Interception, a Dogfight, the Long Way, a Crowded Front or a Small War. The last war has two halves, and both have to be won. Each Crisis settles one: the kind that came if the player lost it, or the other kind predicted if they held it. Each Poacher can add another, or take one away.
 _Avoid_: Need, scenario, theater
 
 **Slice**:

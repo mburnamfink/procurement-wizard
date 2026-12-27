@@ -33,6 +33,20 @@ export const STORIES = {
     tone: 'bad',
     body: `${scene} ${atDepot ? 'Your new planes were at the depot' : 'You had nothing new to send'}, so the crews went in planes from the last war. Few came back. Congress has asked what it’s been paying for, and the Navy has brought a slide.`,
   }),
+  /** What the Rival learned, and what it'll do in half of the war because of it. */
+  vote: (came: Need, half: Need, held: boolean, given: boolean): News =>
+    held
+      ? {
+          head: 'THE RIVAL WILL TRY SOMETHING ELSE',
+          body: given
+            ? `It won’t try a ${NOUN[came]} again. Its other idea was a ${NOUN[half]}, and that’s somebody else’s job now. **That half of the war won’t happen**, and half of the planes in it will go to the other half.`
+            : `It won’t try a ${NOUN[came]} again. It still has its other idea. **Half of the war will be fought ${NEED[half].where}.**`,
+        }
+      : {
+          head: 'THE RIVAL WILL DO THAT AGAIN',
+          tone: 'bad',
+          body: `It worked. **Half of the war will be fought ${NEED[half].where}**, because you lost this one. You can’t say nobody told you.`,
+        },
   trap: (plane: string, worth: number, theirs: string[], lost: number, since: number, slice: number): News => ({
     head: `THE ${plane.toUpperCase()} WAS SENT TO THE FRONT`,
     tone: 'bad',

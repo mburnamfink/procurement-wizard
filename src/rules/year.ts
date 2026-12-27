@@ -10,7 +10,7 @@ import { congress, grown, jarred, left, nextBreak, nextGadget, slice, worthOf } 
 import { note, possible } from './moves.ts';
 import { blank, CONTEST, drawing, item, lancer, limit, low, price, shape, since, some, stats, techAt, titled } from './plane.ts';
 import type { Need, News, State } from './types.ts';
-import { crisis, isWar, kinds, listed, maybe, rival, sends, sentIn, sworn } from './war.ts';
+import { crisis, gone, isWar, kinds, listed, maybe, rival, sends, sentIn, sworn, vote } from './war.ts';
 
 function rng(seed: number) {
   let a = (seed ^ 0x9e3779b9) >>> 0;
@@ -58,6 +58,7 @@ export function newGame(seed: number): State {
     phase: 'choice',
     past: 0,
     quiet: 0,
+    fought: [],
     crises: [
       { year: y1, need: a, maybe: flip([a, x]), place: PLACES[0] },
       { year: y2, need: b, maybe: flip([b, y]), place: PLACES[1] },
@@ -189,6 +190,23 @@ export function submit(s: State): void {
       return rep.lost;
     };
     const force0 = s.fleet.map((b) => ({ ...b }));
+    const held = present && ratio >= 1,
+      half = vote(s, held);
+    s.fought.push({
+      year: s.year,
+      place: c.place,
+      said: s.crises[s.past]!.maybe,
+      kind: c.need,
+      how: held ? 'held' : present ? 'beaten' : 'absent',
+      sent: c.sent,
+      worth: rep.total,
+      lost: 0,
+      shot: 0,
+      half,
+    });
+    // The seed only decides the crises. What the war will be is up to how they went.
+    s.crises[2]!.maybe = s.crises[2]!.maybe.map((n, i) => (i === s.past ? half : n));
+    s.crises[2]!.need = s.crises[2]!.maybe[0]!;
     s.past++;
     s.quiet = 0;
     if (present)
@@ -196,7 +214,7 @@ export function submit(s: State): void {
         if (y <= s.year) s.late[i] = s.early[i] = y;
         else s.early[i] = Math.max(s.early[i]!, s.year + 1);
       });
-    if (present && ratio >= 1) {
+    if (held) {
       const n = lose(0.15);
       slice(s, 3);
       s.navy = Math.max(0, s.navy - 6);
@@ -226,6 +244,8 @@ export function submit(s: State): void {
       news.push(STORIES.absent(c.place, scene, s.fleet.length > 0));
       note(s, p, `Wasn’t at ${c.place}. Others went, in older planes.`);
     }
+    Object.assign(s.fought.at(-1)!, { lost: rep.lost, shot: rep.shot });
+    news.push(STORIES.vote(c.need, half, held, gone(s).includes(half)));
     // Keeping a hopeless plane is a decision too.
     const trap = present
       ? rep.rows
