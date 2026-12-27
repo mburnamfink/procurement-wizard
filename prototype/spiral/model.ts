@@ -6,7 +6,7 @@ import { BREAKS, CORNERS, CREEP, ENGINES, ITEMS, JUMP, LEVELS, PLAIN_GUN, type G
 export * from './developments.ts';
 
 /** Raise this when a change breaks old logs. */
-export const RULES = 25;
+export const RULES = 26;
 /** The kinds of war. Each is a real one: NORAD, Korea, Vietnam, the German war that never came, and Malaya or Algeria. */
 export type Need = 'pole' | 'dogfight' | 'long' | 'front' | 'small';
 export type Who = 'crandall' | 'thackeray' | 'oakes' | 'pruitt' | 'whitehouse' | 'okafor' | 'lyle' | 'admiral' | 'colonel';
@@ -86,8 +86,8 @@ const gunItem = (d: Fitted) => { const id = d.items.find((i) => item(i).gun); re
 export const gunOf = (d: Fitted): Gun => gunItem(d)?.gun ?? PLAIN_GUN;
 /** The best ordinary gun there is in a year, if there's a better one than machine guns. */
 export const bestGun = (year: number): string | undefined => ITEMS.filter((i) => i.gun && !i.gun.special && i.from <= year).sort((a, b) => b.gun!.rank - a.gun!.rank)[0]?.id;
-/** Whether a better ordinary gun is in the same list. */
-export const outgunned = (id: string, ids: string[]) => { const g = item(id).gun; return !!g && !g.special && ids.some((x) => { const o = item(x).gun; return !!o && !o.special && o.rank > g.rank; }); };
+/** Whether the same list has a gun of the same sort that's better at everything. */
+export const outgunned = (id: string, ids: string[]) => { const g = item(id).gun; return !!g && ids.some((x) => { const o = item(x).gun; return !!o && x !== id && !!o.special === !!g.special && o.kills.every((k, i) => k > g.kills[i]!); }); };
 /** A pound added to a finished plane needs a third of a pound of structure, or a whole one once the frame is full. */
 export function growth(d: Design, lb: number, clean = false): number {
   if (lb <= 0 || clean) return lb;

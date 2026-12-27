@@ -11,11 +11,16 @@ function value(s: State, d: Design, year: number): number {
   const w = M.prospects(s, d, year).map((p) => Math.max(1e-6, p.worth)), mean = w.reduce((t, x) => t * x, 1) ** (1 / w.length);
   return (M.isWar(s) ? (mean * mean * Math.min(...w)) ** (1 / 3) : mean) / M.price(d) * (M.price(d) > M.limit(d) ? 0.6 : 1);
 }
-const kit = (s: State): string[] => ['radar', 'crew', 'tanks', 'bombs', 'hardy'].filter((i) => M.item(i).from <= s.year && M.helps(i).some((n) => M.kinds(s).includes(n)));
+/** The best sheet with any main weapon: the best gun, or a special one if there might be bombers. */
 function sheet(s: State, long: boolean): Act {
-  let items = [...new Set([...s.owed.map((o) => o.id), s.year >= 1956 ? 'gatling' : s.year >= 1951 ? 'cannon' : '', 'tooling', ...kit(s)])].filter(Boolean);
+  const guns = [M.bestGun(s.year) ?? '', ...M.ITEMS.filter((i) => i.gun?.special && i.from <= s.year && i.helps.some((n) => M.kinds(s).includes(n))).map((i) => i.id)];
+  return guns.map((g) => { const a = armed(s, long, g), n = M.act(s, a).next; return { a, v: n ? value(s, n, s.year + M.YEARS) : 0 }; }).reduce((p, q) => (q.v > p.v ? q : p)).a;
+}
+function armed(s: State, long: boolean, gun: string): Act {
+  const owed = s.owed.map((o) => o.id).filter((i) => !M.item(i).gun || i === gun);
+  let items = [...new Set([...owed, gun, 'tooling', ...M.kit(s.year, M.kinds(s))])].filter(Boolean);
   // Leave out anything that isn't worth its price.
-  for (const id of [...items]) { const less = items.filter((x) => x !== id && !(id === 'radar' && x === 'crew')), a = M.act(s, { t: 'clean', long, items }).next, b = M.act(s, { t: 'clean', long, items: less }).next; if (a && b && !s.owed.some((o) => o.id === id) && value(s, b, s.year + M.YEARS) > value(s, a, s.year + M.YEARS)) items = less; }
+  for (const id of [...items]) { const less = items.filter((x) => x !== id && M.item(x).needs !== id), a = M.act(s, { t: 'clean', long, items }).next, b = M.act(s, { t: 'clean', long, items: less }).next; if (a && b && !s.owed.some((o) => o.id === id) && value(s, b, s.year + M.YEARS) > value(s, a, s.year + M.YEARS)) items = less; }
   return { t: 'clean', long, items };
 }
 function play(seed: number, size: Size, stance: Stance | 'judge' = 'let'): { end: State; heavy: number; drawn: number; held: boolean[] } {

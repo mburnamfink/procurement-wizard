@@ -14,6 +14,10 @@ Browser game about writing aircraft requirements and picking bids. The current v
 - Commit after every change, with a message that says what changed and why. Don't push unless asked: the repo is public, and pushing `main` updates the online game.
 - No Claude session links or private email addresses in commits or files.
 
+## Where things are
+
+- To add or change equipment, engines, breakthroughs or cut corners in the spiral prototype, edit `prototype/spiral/developments.ts`. Each entry says everything it does, and only its picture is elsewhere, in `art-pixel.ts`. `docs/reorganization.md` has the plan for the rest.
+
 ## Architecture rules
 
 - `src/core/` is pure and deterministic: no DOM, clock or `Math.random`. Use `stream(seed, label)`.

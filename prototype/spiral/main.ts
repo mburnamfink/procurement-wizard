@@ -465,7 +465,8 @@ app.addEventListener('toggle', (e) => { const d = e.target as HTMLDetailsElement
 app.addEventListener('change', (e) => {
   const t = e.target as HTMLInputElement;
   if (t.dataset.long) { long = t.dataset.long === '1'; render(); }
-  else if (t.dataset.pick) { const id = t.dataset.pick; picks = picks!.includes(id) ? picks!.filter((x) => x !== id) : [...picks!, id]; render(); }
+  else if (t.dataset.pick) { const id = t.dataset.pick; // Only one main weapon fits, and what can't work without this goes with it.
+    picks = picks!.includes(id) ? picks!.filter((x) => x !== id && M.item(x).needs !== id) : [...picks!.filter((x) => !(M.item(id).gun && M.item(x).gun)), id]; render(); }
   else if (t.id === 'order') { s = { ...s!, order: orderWas }; go({ t: 'order', n: Number(t.value) }); }
   else if (t.id === 'early') { s = { ...s!, ahead: orderWas }; go({ t: 'early', n: Number(t.value) }); }
   else if (t.id === 'save') { s = { ...s!, save: orderWas }; go({ t: 'save', n: Number(t.value) }); }

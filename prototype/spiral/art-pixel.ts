@@ -34,8 +34,9 @@ export function pixelPlane(d: Design): string {
     if (has('tanks')) g.oval(lead(span * 0.62) + 2, Y + span * 0.62 * k, 11, 2, STEEL);
     if (has('bombs')) { g.oval(lead(span * 0.42) - 1, Y + span * 0.42 * k, 8, 2.4, DARK); g.px(lead(span * 0.42) - 6, Y + span * 0.42 * k, RED); }
     if (has('rockets')) g.rect(lead(span * 0.8) - 5, Y + span * 0.8 * k - 2, 9, 4, RED);
+    if (has('radarmissiles')) for (const s of [0.36, 0.56]) { g.rect(lead(span * s) - 7, Y + span * s * k, 13, 2, WHITE); g.rect(lead(span * s) - 9, Y + span * s * k, 2, 2, DARK); }
     if (has('missiles')) { g.rect(lead(span) - 5, Y + (span + 1) * k, 15, 2, WHITE); g.rect(lead(span) - 6, Y + (span + 1) * k, 2, 2, RED); }
-    const guns = has('cannon') ? [0.34, 0.42] : has('rockets') || has('gatling') ? [] : [0.3, 0.36, 0.42]; for (const s of guns) g.rect(lead(span * s) - (has('cannon') ? 6 : 3), Math.round(Y + span * s * k), has('cannon') ? 8 : 5, 1, DARK);
+    const guns = has('cannon') ? [0.34, 0.42] : has('rockets') || has('gatling') || has('atomic') || has('radarmissiles') ? [] : [0.3, 0.36, 0.42]; for (const s of guns) g.rect(lead(span * s) - (has('cannon') ? 6 : 3), Math.round(Y + span * s * k), has('cannon') ? 8 : 5, 1, DARK);
     wing(k, 0, span, main); wing(k, span - 4, span, light);
     if (has('earl')) { wing(k, span * 0.5, span, WOOD); for (const s of [0.6, 0.72, 0.84]) g.rect(lead(span * s) + 1, Math.round(Y + span * s * k), 6, 1, '#94602c'); }
     const tx = x2 - 13, ts = span * 0.45; g.poly([[tx, Y], [tx + ts * sweep, Y + ts * k], [tx + ts * sweep + 6, Y + ts * k], [tx + 12, Y]], has('tail') ? RED : main);
@@ -44,6 +45,8 @@ export function pixelPlane(d: Design): string {
   // The body, fat in the middle and round at the nose
   for (let x = x1; x < x2; x++) { const u = (x - x1) / len, r = Math.round(u < 0.28 ? half * Math.sqrt(1 - ((0.28 - u) / 0.29) ** 2) : u < 0.7 ? half : half + (pipe - half) * ((u - 0.7) / 0.3)); for (let y = -r; y < r; y++) g.px(x, Y + y, y < -r * 0.45 ? light : y >= r * 0.5 ? shade : main); }
   if (has('radar')) g.oval(x1 + 2, Y - 0.5, 6, 5, STEEL);
+  if (has('atomic')) { g.rect(x1 + 10, Y + half - 1, 20, 4, WHITE); g.rect(x1 + 6, Y + half, 4, 2, RED); g.rect(x1 + 17, Y + half, 3, 2, GOLD); }
+  if (has('probe')) { g.rect(x1 - 8, Y - half + 1, 18, 1, DARK); g.rect(x1 - 10, Y - half, 3, 3, GOLD); }
   if (has('gatling')) for (const o of [2, 4]) g.rect(x1 - 7, Y + half - 5 + o, 12, 1, DARK);
   if (has('hook')) g.rect(x2 - 2, Y + pipe + 1, 9, 2, GOLD);
   g.outline();
@@ -58,6 +61,7 @@ export function pixelPlane(d: Design): string {
   if (has('armor')) g.rect(x1 + 8, Y - 5, has('crew') ? 27 : 17, 10, DARK);
   for (const x of has('crew') ? [x1 + 15, x1 + 26] : [x1 + 16]) { g.oval(x, Y - 0.5, 6, 4, LINE); g.oval(x, Y - 0.5, 5, 3, GLASS); g.rect(x - 3, Y - 3, 3, 1, WHITE); g.px(x - 4, Y - 2, WHITE); if (has('seat')) g.rect(x + 2, Y - 1, 2, 2, RED); }
   if (has('sight')) g.rect(x1 + 7, Y - 1, 2, 2, RED);
+  if (has('transistors')) for (const o of [0, 3, 6]) g.px(x1 + len * 0.44 + o, Y - 1, '#7dffb0');
   if (has('camera')) for (const o of [0, 6]) { g.oval(x1 + len * 0.56 + o, Y, 2, 2, LINE); g.px(x1 + len * 0.56 + o, Y, GLASS); }
   d.faults.forEach((_, i) => { const x = Math.round(x1 + len * 0.52 + i * 6), y = Y + (i % 2 ? 2 : -6); g.rect(x, y, 5, 3, '#f3d9a4'); g.px(x, y + 1, LINE); g.px(x + 4, y + 1, LINE); });
   return g.svg(`The ${d.name} from above, weight ${d.weight.toLocaleString('en-US')} pounds${has('crew') ? ', with two seats' : ''}`);

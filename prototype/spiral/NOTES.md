@@ -10,6 +10,17 @@ Throwaway. Run `npm run prototype`. Rules are in `model.ts`, the page is in `mai
 
 **Art:** the plane is drawn from above (`art-top.ts`). To go back to the side view, change `ART` in `main.ts` to `'side'`, or add `?art=side` to the address to compare.
 
+**Twenty-sixth version (rules 26):** four pieces of equipment for the late 1950s. What each does to a plane begun in 1957, against a Gatling gun for the weapons:
+
+| Equipment | Year | Good for | Cost |
+|---|---|---|---|
+| Atomic rocket | 1957 | Bombers +85% | Dogfight −94%, front −66% |
+| Refueling probe | 1957 | The best Long Way plane is worth 42% more per dollar if light, 30% if heavy | A twelfth of Congress's budget |
+| Radar missiles | 1958 | Bombers +36% | Dogfight −58%, front −30%. Needs a radar |
+| Transistors | 1958 | Everything +15% and small wars +49% on a plane full of equipment, +3% and +9% on a plain one | 3 to 4% on the price |
+
+The probe first went 250 miles and carried 1,500 lb more on light planes too. That made light planes nearly as good as heavy ones on the Long Way, so it was cut. The bots can now choose special weapons for bombers. With that change alone the best one wins 55% of 240 campaigns, and with the new equipment it still wins 55%. Not played yet.
+
 **Twenty-fifth version (rules 25):** slices replace support, and Special Forces turn up between 1952 and 1954 and ask for the small wars ([ADR 0033](../../docs/adr/0033-slices-and-poachers.md)). The same bot, building whatever suits, in the 232 of 240 campaigns where they appeared before the war:
 
 | Answer | Wins | If a small war was half of the war | If not | Slices at the end | Won with 7 or more |
