@@ -10,7 +10,33 @@ The balance numbers behind each change, newest first. The game began as a protot
 
 **Art:** two older drawings of the plane were deleted after v0.2, and are in git.
 
-**Thirty-first version (rules 31):** precision, blown flaps and the previous generation ([ADR 0035](adr/0035-precision-and-the-previous-generation.md)). **Not simulated or tested yet**, at the owner's request. One calculation set the 250: with $250M, planes begun in 1956 with the best equipment for each fight in 1958 are worth this much.
+**Thirty-second version (rules 32):** old planes get outrun and wear out ([ADR 0036](adr/0036-old-planes-wear-out.md)). This is also the first time rules 27 to 31 were simulated. Wins over 240 campaigns:
+
+| Bot | Rules 26 | Rules 31 | Outrun only | Worn only | Rules 32 |
+|---|---|---|---|---|---|
+| Light only | | 59% | 56% | 47% | 44% |
+| Heavy only | | 62% | 59% | 49% | 45% |
+| Whatever suits | 55% | 70% | 64% | 54% | 51% |
+| Suits, but says yes to everybody | | 66% | 61% | 50% | 48% |
+
+The best bot by kind of war, and by the year of the war:
+
+| | Bombers | Dogfight | Long way | Crowded front | Small war | To 1954 | 1955 to 1957 | Later |
+|---|---|---|---|---|---|---|---|---|
+| Rules 31 | 71% | 53% | 77% | 73% | 76% | 66% | 68% | 73% |
+| Rules 32 | 61% | 39% | 60% | 44% | 49% | 66% | 57% | 40% |
+
+It holds 92% of first crises and 82% of second ones. Where another service turned up (215 campaigns), helping wins 58%, leaving alone 51% and undercutting 52%, with 5.2, 6.4 and 6.8 slices at the end.
+
+What else the same bot shows, on the same campaigns:
+
+- **Overhauls are a real choice.** Never doing one wins 47%, doing one when it's worth more than new planes 51%, and doing one whenever possible 46%.
+- **Previous generation doesn't pay for the bot.** Told to use it only when every fight ahead was a front or a small war, it won 48%, against 51% without. Told to use it freely, it won 34 to 46%. The bot only draws one plane at a time and can't plan a mix, so this may be the bot.
+- **Sending planes to the Guard once they've been worn for two years** wins 46%, so worn planes are still worth keeping.
+
+The simulator now runs in four workers, and gives the same results as in one. At a crowded front, a dollar of a heavy plane is now worth 1.00 to 1.07 of a dollar of a light one, since bombs have to hit, so that test's limit moved from 0.9 to 1.15. Not played yet.
+
+**Thirty-first version (rules 31):** precision, blown flaps and the previous generation ([ADR 0035](adr/0035-precision-and-the-previous-generation.md)). Simulated with rules 32. One calculation set the 250: with $250M, planes begun in 1956 with the best equipment for each fight in 1958 are worth this much.
 
 | | Dogfight | Bombers | Long way | Crowded front | Small war |
 |---|---|---|---|---|---|
@@ -19,13 +45,13 @@ The balance numbers behind each change, newest first. The game began as a protot
 | Previous generation, light | 318 | 418 | 201 | 236 | 206 |
 | Previous generation, heavy | 208 | 520 | 513 | 331 | 226 |
 
-**Thirtieth version (rules 30):** designing in Wings by Earl gives a slice back when the clean sheet starts, so it costs one, not two. It used to give nothing. Waiting for the Senator to ask still gives three. **Not simulated or tested yet**, at the owner's request.
+**Thirtieth version (rules 30):** designing in Wings by Earl gives a slice back when the clean sheet starts, so it costs one, not two. It used to give nothing. Waiting for the Senator to ask still gives three. Simulated with rules 32.
 
-**Twenty-ninth version (rules 29):** each crisis settles half of the war, by how it went ([ADR 0034](adr/0034-the-rival-gets-a-vote.md)). **Not simulated or tested yet**, at the owner's request.
+**Twenty-ninth version (rules 29):** each crisis settles half of the war, by how it went ([ADR 0034](adr/0034-the-rival-gets-a-vote.md)). Simulated with rules 32.
 
-**Twenty-eighth version (rules 28):** gadgets are a third kind of technology, beside engines and wings. Each year since 1949 takes 4% off a gadget's weight, price and time in the hangar, and a year of gadget research counts as two more. A design keeps the gadgets of the year it was begun. Research also brings the next gadget a year closer. **Not simulated or tested yet**, at the owner's request. These are first guesses, and they make equipped planes from the late 1950s about a quarter to a third better off for weight, price and repairs of equipment.
+**Twenty-eighth version (rules 28):** gadgets are a third kind of technology, beside engines and wings. Each year since 1949 takes 4% off a gadget's weight, price and time in the hangar, and a year of gadget research counts as two more. A design keeps the gadgets of the year it was begun. Research also brings the next gadget a year closer. Simulated with rules 32. These are first guesses, and they make equipped planes from the late 1950s about a quarter to a third better off for weight, price and repairs of equipment.
 
-**Twenty-seventh version (rules 27):** the other four Poachers. One turns up in each decade, and never the same one twice, so Special Forces no longer always do. **Not simulated or tested yet**, at the owner's request. The size of a claimed fight (a quarter) and the grant (20% of Congress's budget) were set with Special Forces alone.
+**Twenty-seventh version (rules 27):** the other four Poachers. One turns up in each decade, and never the same one twice, so Special Forces no longer always do. Simulated with rules 32. The size of a claimed fight (a quarter) and the grant (20% of Congress's budget) were set with Special Forces alone.
 
 | Fight | Poacher | Turns up from |
 |---|---|---|

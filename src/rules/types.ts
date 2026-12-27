@@ -1,7 +1,7 @@
 /** What a campaign is made of, and everything a player can do to it. */
 
 /** Raise this when a change breaks old logs. */
-export const RULES = 31;
+export const RULES = 32;
 /** The kinds of war. Each is a real one: NORAD, Korea, Vietnam, the German war that never came, and Malaya or Algeria. */
 export type Need = 'pole' | 'dogfight' | 'long' | 'front' | 'small';
 export type Who =
@@ -70,6 +70,8 @@ export interface Batch extends Stats {
   away?: boolean;
   guard?: boolean;
   since?: number;
+  /** Years in service, on average. The Guard's count for half, and an overhaul sets it back to none. */
+  used?: number;
 }
 export interface Crisis {
   year: number;
@@ -172,6 +174,8 @@ export interface State {
   order: number;
   /** The depot's one job this year, what it cost in $M, and how many of the next plane are bought before it's finished. */
   refit: string | null;
+  /** The old planes somebody has already warned about. */
+  told: string[];
   spent: number;
   ahead: number;
   /** $M put aside this year for the plane being drawn, what's in the jar already, and what came out of it this year. */

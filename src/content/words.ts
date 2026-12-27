@@ -47,6 +47,18 @@ export const STORIES = {
           tone: 'bad',
           body: `It worked. **Half of the war will be fought ${NEED[half].where}**, because you lost this one. You can’t say nobody told you.`,
         },
+  /** A year before the Rival may have something they can't fight. */
+  outrun: (planes: string[], theirs: string, speed: number, share: number): News => ({
+    head: 'MAJ. OKAFOR HAS DONE A SUM',
+    tone: 'bad',
+    body: `“We won’t catch one. I’ve stopped asking them to *try*.” By next year the Rival may be flying the ${theirs}, at ${speed.toLocaleString('en-US')} mph. Some of your **${planes.map((p) => `${p}s`).join(' and ')}** don’t do ${share}% of that. Against a ${theirs}, **they’re worth nothing, and any that meet one are shot down**. A small war is different. Nobody comes up to meet you there.`,
+  }),
+  /** A year before they start to wear out. */
+  worn: (planes: string[], ready: number, keep: number): News => ({
+    head: 'MISS PRUITT IS LOOKING FOR WHEELS',
+    tone: 'bad',
+    body: `“The man who made the wheels has retired. We’ve written to him *twice*.” The oldest **${planes.map((p) => `${p}s`).join(' and ')}** are wearing out. From next year, every year keeps **${ready} more in 100** in the hangar, and adds **${keep}%** to what they cost to keep. The depot can overhaul them, once they’re worn. It’s under In service.`,
+  }),
   trap: (plane: string, worth: number, theirs: string[], lost: number, since: number, slice: number): News => ({
     head: `THE ${plane.toUpperCase()} WAS SENT TO THE FRONT`,
     tone: 'bad',

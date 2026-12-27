@@ -1,6 +1,6 @@
 /** Everything a player can do. `refuse` says why not, and `act` does it to a copy. */
 import { ENGINES, type Gun, type Item, ITEMS, PEOPLE } from '../content/developments.ts';
-import { AGAIN, CLEAN, DEPOT, NAMES, YEARS } from '../content/economy.ts';
+import { AGAIN, BUDGET, CLEAN, DEPOT, FIRST, NAMES, WEAR, YEARS } from '../content/economy.ts';
 import { POACHERS } from '../content/services.ts';
 import { FIGHT } from '../content/wars.ts';
 import { canEarly, certain, labCost, left, most, mostEarly, mostSave, nextBreak, slice } from './money.ts';
@@ -13,6 +13,9 @@ import {
   drawing,
   each,
   growth,
+  join,
+  price,
+  worn,
   gunOf,
   item,
   lancer,
@@ -117,6 +120,14 @@ function refitted(s: State, b: Batch, id: string): Batch {
   while (s.fleet.some((x) => x !== b && x.name === b.name && x.mark === m)) m += '+';
   return { ...b, ...stats(d), mark: m, items: [...d.items], friends: b.friends.filter((f) => d.items.includes(f)), d, away: true };
 }
+/** Making one worn version new again: how many, and what it costs in $M. Null if they aren't worn. */
+export function overhaul(s: State, v?: string): { id: string; n: number; cost: number } | null {
+  const b = s.fleet.find((x) => titled(x) === v);
+  return b && worn(b)
+    ? { id: 'overhaul', n: b.n, cost: Math.ceil(((b.n * price(b.d)) / 1e6) * WEAR.overhaul * (1 + BUDGET.grows * (s.year - FIRST))) }
+    : null;
+}
+const jobs = (s: State, id: string, v?: string) => (id === 'overhaul' ? overhaul(s, v) : refits(s, v).find((x) => x.id === id));
 /** The same desk once the depot has given everything back, to see what a job is worth. */
 export const returned = (s: State): State => ({ ...s, fleet: s.fleet.map((b) => ({ ...b, away: false })) });
 /** Whether somebody still needs an answer. */
@@ -156,7 +167,7 @@ export function refuse(s: State, a: Act): string | null {
     case 'clean':
       return s.next ? 'You’ve already started again' : s.fixed ? 'Your engineers have already changed something this year' : null;
     case 'refit': {
-      const r = refits(s, a.v).find((x) => x.id === a.id);
+      const r = jobs(s, a.id, a.v);
       return s.refit
         ? 'The depot does one job a year'
         : !r
@@ -309,8 +320,7 @@ export function act(prev: State, a: Act): State {
           text: `The Guard gave up its last ${x.n} of the ${x.mark} model. The Governor had been offered something newer.`,
         });
       if (g) {
-        g.keep = (g.keep * g.n + b.keep * b.n) / (g.n + b.n);
-        g.n += b.n;
+        join(g, b);
         g.since = s.year;
       } else s.guard.push({ ...b, guard: true, since: s.year });
       s.card.push({
@@ -354,8 +364,22 @@ export function act(prev: State, a: Act): State {
       break;
     }
     case 'refit': {
-      const r = refits(s, a.v).find((x) => x.id === a.id)!,
-        name = a.id === 'engine' ? 'a new engine' : low(item(a.id).name);
+      const r = jobs(s, a.id, a.v)!;
+      if (a.id === 'overhaul') {
+        const b = s.fleet.find((x) => titled(x) === a.v)!;
+        s.refit = a.id;
+        s.spent = r.cost;
+        b.used = 0;
+        b.away = true;
+        s.told = s.told.filter((x) => x !== `worn ${b.name}`);
+        s.card.push({
+          year: s.year,
+          name: b.name,
+          text: `${r.n} of the ${b.mark} model were taken apart, cleaned and put back. There was a box of parts left over. Nobody has asked about the box.`,
+        });
+        break;
+      }
+      const name = a.id === 'engine' ? 'a new engine' : low(item(a.id).name);
       s.refit = a.id;
       s.spent = r.cost;
       // In reverse, so that a B+ has become a B++ before the B becomes a B+.

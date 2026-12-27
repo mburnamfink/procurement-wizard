@@ -1,6 +1,6 @@
 /** One design: what it weighs, how it flies, what it costs, and what's fitted to it. */
 import { CORNERS, CREEP, ENGINES, GADGETS, type Gun, type Item, ITEMS, JUMP, LEVELS, PLAIN_GUN } from '../content/developments.ts';
-import { BACK, FAULT, FIRST, HEAVY, OVER, PLANS } from '../content/economy.ts';
+import { BACK, FAULT, FIRST, HEAVY, OVER, PLANS, WEAR } from '../content/economy.ts';
 import { PRECISE } from '../content/wars.ts';
 import type { Batch, Design, Need, State, Stats } from './types.ts';
 
@@ -190,6 +190,20 @@ export const shape = (d: Design) => JSON.stringify([d.weight, d.thrust, d.fuel, 
 /** The letter the next ones bought will carry. It moves on when the design has changed since the last ones. The Air Force skips I and O. */
 export const mark = (d: Design) => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.max(0, d.sold === shape(d) ? d.marks - 1 : d.marks)]!;
 export const titled = (b: { name: string; mark: string }) => `${b.name} ${b.mark}`;
+/** Years of wear, once they've been in service too long. */
+export const worn = (b: { used?: number }) => Math.max(0, (b.used ?? 0) - WEAR.from);
+/** The share of them that can fly on a given day, now that they're this old. */
+export const fitNow = (b: { ready: number; used?: number }) => Math.max(0.1, b.ready - WEAR.ready * worn(b));
+/** What keeping them costs a year, in $M. */
+export const keeping = (b: Batch) => ((b.n * b.keep) / 1e6) * (1 + WEAR.keep * worn(b));
+/** Puts new ones in with old ones of the same version, and averages their age and upkeep. */
+export function join(to: Batch, more: Batch): void {
+  const n = to.n + more.n,
+    mean = (f: (b: Batch) => number) => (f(to) * to.n + f(more) * more.n) / n;
+  to.keep = mean((b) => b.keep);
+  to.used = mean((b) => b.used ?? 0);
+  to.n = n;
+}
 export const batch = (s: State, d = s.plane, n = s.order): Batch => ({
   ...stats(d),
   name: d.name,

@@ -53,6 +53,8 @@ export const RIVALS: { name: string; from?: number; speed: number; climb: number
   { name: 'Harvester', from: 1959, speed: 1350, climb: 36000, kills: 1.2, turn: 15 },
 ];
 
+/** Slower than this share of an enemy plane's speed, and yours never gets to fight it. It's worth nothing against that plane, and is shot down. */
+export const TALL = 0.6;
 /** How far away the Long Way is, in miles. */
 export const FAR = 450;
 /** Bombers get higher and faster every year. */

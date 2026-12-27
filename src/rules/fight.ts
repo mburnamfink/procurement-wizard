@@ -1,16 +1,22 @@
 /** Fighting: who gets there, what each is worth, how the fleet is split between fights, and who's lost. */
 import { EARLY } from '../content/economy.ts';
-import { climbNeeded, EVEN, FAR, loadNeeded, PRECISE, RIVALS, SMALL_LOAD } from '../content/wars.ts';
-import { batch, item, times, titled, total, works } from './plane.ts';
+import { climbNeeded, EVEN, FAR, loadNeeded, PRECISE, RIVALS, SMALL_LOAD, TALL } from '../content/wars.ts';
+import { batch, fitNow, item, join, times, titled, total, works } from './plane.ts';
 import type { Batch, Design, Need, Report, Row, State, Stats } from './types.ts';
 import { crisis, fronts, isWar, parts } from './war.ts';
 
 /** Two in three of the Guard's planes are ready when the war comes. The rest are in pieces in a hangar somewhere. */
-export const flying = (b: { n: number; ready: number; guard?: boolean; early?: boolean; away?: boolean }) =>
-  b.away ? 0 : Math.round(b.n * (b.guard ? 2 / 3 : 1) * (b.early ? EARLY.fly : 1) * b.ready);
+export const flying = (b: { n: number; ready: number; guard?: boolean; early?: boolean; away?: boolean; used?: number }) =>
+  b.away ? 0 : Math.round(b.n * (b.guard ? 2 / 3 : 1) * (b.early ? EARLY.fly : 1) * fitNow(b));
+/** The share of what the Rival sends that's too fast for this plane to fight at all. Nobody comes up to meet it in a small war. */
+export function outrun(b: { speed: number }, r: number, kind?: Need): number {
+  const [i, f] = parts(r),
+    slow = (k: number) => b.speed < TALL * (RIVALS[k]?.speed ?? 0);
+  return kind === 'small' ? 0 : (slow(i) ? 1 - f : 0) + (f && slow(i + 1) ? f : 0);
+}
 /** How many of every ten get to the fight, and why the rest don't. */
 export function there(
-  b: { items: string[]; radius: number; climb: number; ready: number },
+  b: { items: string[]; radius: number; climb: number; ready: number; used?: number },
   needs: Need[],
   year: number,
 ): { share: number; why: string[] } {
@@ -35,8 +41,8 @@ export function there(
     }
     if (n === 'small')
       cut(
-        b.ready ** 2,
-        `kept up with a war that needed them every day, because ${Math.round(b.ready * 100)} in 100 are ready on any one of them`,
+        fitNow(b) ** 2,
+        `kept up with a war that needed them every day, because ${Math.round(fitNow(b) * 100)} in 100 are ready on any one of them`,
       );
   }
   const away = total(b, (i) => i.away);
@@ -56,14 +62,15 @@ function versus(b: Stats & { items: string[]; d?: Design }, needs: Need[], i: nu
     turn = b.turn / e.turn,
     gun = b.kills[0] / e.kills,
     tough = times(b, (i) => i.tough),
-    hits = b.precise / PRECISE.share;
+    hits = b.precise / PRECISE.share,
+    tall = +(b.speed >= TALL * e.speed);
   const any = speed ** 2 * climb * turn * gun * tough;
   const each: Record<Need, number> = {
-    pole: speed ** 1.5 * (b.d?.long ? times(b, (i) => i.onHeavy) : 1) * (b.kills[1] / e.kills) * tough,
-    dogfight: speed ** 1.5 * turn ** 2.5 * climb * gun * tough,
-    long: any ** 0.5 * Math.max(0.25, Math.min(2, b.load / loadNeeded(year))),
+    pole: tall * speed ** 1.5 * (b.d?.long ? times(b, (i) => i.onHeavy) : 1) * (b.kills[1] / e.kills) * tough,
+    dogfight: tall * speed ** 1.5 * turn ** 2.5 * climb * gun * tough,
+    long: tall * any ** 0.5 * Math.max(0.25, Math.min(2, b.load / loadNeeded(year))),
     // Some air combat, because their fighters are there too. Then it's bombs on target, and getting home.
-    front: any ** 0.25 * (hits * Math.min(2, b.load / loadNeeded(year))) ** 0.5 * times(b, (i) => i.low),
+    front: tall * any ** 0.25 * (hits * Math.min(2, b.load / loadNeeded(year))) ** 0.5 * times(b, (i) => i.low),
     // Nobody to fight, and not much to carry.
     small: hits * Math.min(1, b.load / SMALL_LOAD),
   };
@@ -157,7 +164,15 @@ export function fight(s: State, base: Need[], r: number, withOrder = false): Rep
     needs = parts.map((x) => x.kind),
     many = parts.length > 1;
   const seen = all.map((b, of): Seen => {
-    const t = needs.map((n) => there(b, [n], s.year));
+    const t = needs.map((n) => {
+      const x = there(b, [n], s.year),
+        out = outrun(b, r, n);
+      if (out)
+        x.why.push(
+          `${Math.round((1 - out) * 100)}% of theirs were slow enough for it to fight: it does ${b.speed} mph, and a ${RIVALS[Math.min(RIVALS.length - 1, Math.ceil(r - 0.01))]!.name} does ${RIVALS[Math.min(RIVALS.length - 1, Math.ceil(r - 0.01))]!.speed.toLocaleString('en-US')}`,
+        );
+      return x;
+    });
     return { b, of, f: flying(b), share: t.map((x) => x.share), why: t.map((x) => x.why), duel: needs.map((n) => duel(b, [n], r, s.year)) };
   });
   const goes = spread(
@@ -230,8 +245,13 @@ export function toll(s: State, r: Report, f: number): void {
     yours = r.total ? (r.total - r.navy) / r.total : 0;
   r.rows.forEach((x) => {
     const b = all[x.of]!,
-      rate = Math.min(won ? 0.35 : 0.7, f / Math.sqrt(Math.max(0.1, x.duel)));
-    x.lost = b.away ? 0 : f === 1 ? b.n : Math.round((x.front * rate + (x.there - x.front) * f * 0.15) * times(b, (i) => i.losses));
+      rate = Math.min(won ? 0.35 : 0.7, f / Math.sqrt(Math.max(0.1, x.duel))),
+      doomed = x.front * outrun(b, r.rival, x.kind);
+    x.lost = b.away
+      ? 0
+      : f === 1
+        ? b.n
+        : Math.round(doomed + ((x.front - doomed) * rate + (x.there - x.front) * f * 0.15) * times(b, (i) => i.losses));
     x.shot = pulls ? Math.round((down * yours * pull(x)) / pulls) : 0;
   });
   r.lost = r.rows.reduce((t, x) => t + x.lost, 0);
@@ -245,10 +265,8 @@ export function mustered(s: State): Batch[] {
   if (!s.order) return all;
   const b = batch(s),
     same = all.find((x) => x.name === b.name && x.mark === b.mark);
-  if (same) {
-    same.keep = (same.keep * same.n + b.keep * b.n) / (same.n + b.n);
-    same.n += b.n;
-  } else all.push(b);
+  if (same) join(same, b);
+  else all.push(b);
   return all;
 }
 /** Everything that would fight: the fleet, and the Guard if it's the war. */

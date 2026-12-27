@@ -2,14 +2,14 @@
 import { BREAKS, ITEMS } from '../content/developments.ts';
 import { BOOM, BUDGET, DRAW, EARLY, FIRST, JAR, LAB, STUDY } from '../content/economy.ts';
 import { GRANT, POACHERS } from '../content/services.ts';
-import { item, price, since } from './plane.ts';
+import { item, keeping, price, since } from './plane.ts';
 import type { Batch, Design, Lab, State } from './types.ts';
 import { gone, sworn } from './war.ts';
 
-const keeping = (bs: Batch[]) => bs.reduce((t, b) => t + (b.n * b.keep) / 1e6, 0);
+const all = (bs: Batch[]) => bs.reduce((t, b) => t + keeping(b), 0);
 /** The Guard flies at weekends, so it costs half as much, once the first year has gone on hangars. */
-const guarding = (s: State) => s.guard.reduce((t, b) => t + ((b.n * b.keep) / 1e6) * ((b.since ?? 0) >= s.year ? 1 : 0.5), 0);
-export const upkeep = (s: State) => Math.round(keeping(s.fleet)) + Math.round(guarding(s));
+const guarding = (s: State) => s.guard.reduce((t, b) => t + keeping(b) * ((b.since ?? 0) >= s.year ? 1 : 0.5), 0);
+export const upkeep = (s: State) => Math.round(all(s.fleet)) + Math.round(guarding(s));
 export const grown = (s: State, n: number) => Math.round(n * (1 + BUDGET.grows * (s.year - FIRST)));
 export const congress = (s: State, year = s.year) =>
   Math.round(grown({ ...s, year }, BUDGET.base) * (1 + BOOM * s.due.filter((y) => y <= year).length) + worthOf({ ...s, year }) * s.slices);
@@ -24,11 +24,11 @@ export function income(s: State): [string, number][] {
   if (s.saved) l.push([`Saved for the ${s.plane.name}`, s.saved]);
   if (s.carry) l.push(['Hidden from last year', s.carry]);
   if (s.navy) l.push(['The Navy got it instead', -s.navy]);
-  if (s.fleet.length) l.push(['Keeping planes flying', -Math.round(keeping(s.fleet))]);
+  if (s.fleet.length) l.push(['Keeping planes flying', -Math.round(all(s.fleet))]);
   if (s.guard.length) l.push(['The Guard, at weekends', -Math.round(guarding(s))]);
   if (s.next) l.push(['The clean sheet', -DRAW]);
   if (s.labBill) l.push([`Research into ${s.lab}`, -s.labBill]);
-  if (s.spent) l.push([`Refitting the ${s.plane.name}s`, -s.spent]);
+  if (s.spent) l.push(['The depot', -s.spent]);
   if (s.owed.length) l.push([`Studies into ${s.owed.length} promise${s.owed.length > 1 ? 's' : ''}`, -studies(s)]);
   return l;
 }

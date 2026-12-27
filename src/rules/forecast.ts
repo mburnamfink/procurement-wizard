@@ -3,7 +3,7 @@ import { BREAKS, JUMP } from '../content/developments.ts';
 import { FIRST } from '../content/economy.ts';
 import { FIGHT, NEED } from '../content/wars.ts';
 import { duel, fight, there } from './fight.ts';
-import { batch, blank, stats, techAt } from './plane.ts';
+import { batch, blank, stats, techAt, fitNow } from './plane.ts';
 import type { Design, Need, State } from './types.ts';
 import { crisis, fronts, guess, guessAt, isWar, kinds, maybe, sets, sworn } from './war.ts';
 
@@ -12,7 +12,7 @@ export function enough(s: State, d: Design, year: number): [number, number] {
   const b = batch(s, d, 100),
     [a, z] = guessAt(s, year),
     t: number[] = [];
-  const need = (n: Need, r: number, of: number) => of / (there(b, [n], year).share * duel(b, [n], r, year) * b.ready);
+  const need = (n: Need, r: number, of: number) => of / (there(b, [n], year).share * duel(b, [n], r, year) * fitNow(b));
   for (const r of [a, z]) for (const k of sets(s)) t.push(Math.ceil(fronts(s, k, year).reduce((x, f) => x + need(f.kind, r, f.sent), 0)));
   return [Math.min(...t), Math.max(...t)];
 }
@@ -35,7 +35,7 @@ export function prospects(s: State, d: Design, year: number): { where: string; w
   const b = batch(s, d, 100),
     [, r] = guessAt(s, year),
     sets = kinds(s).map((n) => [n]);
-  return sets.map((n) => ({ where: NEED[n[0]!].where, worth: there(b, n, year).share * duel(b, n, r, year) * b.ready }));
+  return sets.map((n) => ({ where: NEED[n[0]!].where, worth: there(b, n, year).share * duel(b, n, r, year) * fitNow(b) }));
 }
 /** What a war's two kinds mean for what you buy. */
 export function hint(needs: Need[]): string {

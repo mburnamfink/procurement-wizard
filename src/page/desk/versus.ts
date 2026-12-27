@@ -78,13 +78,13 @@ function performance(g: State): Axis[] {
     { name: 'Load', of: (p) => p.b.load / M.loadNeeded(y), say: (p) => `${n0(p.b.load)} lb` },
     { name: 'Bombs hit', of: (p) => p.b.precise / M.PRECISE.share, say: (p) => `${Math.round(p.b.precise * 100)} in 100` },
     { name: 'Range', of: (p) => p.b.radius / M.FAR, say: (p) => `${n0(p.b.radius)} miles` },
-    { name: 'Ready', of: (p) => p.b.ready / 0.8, say: (p) => `${Math.round(p.b.ready * 100)} in 100` },
+    { name: 'Ready', of: (p) => M.fitNow(p.b) / 0.8, say: (p) => `${Math.round(M.fitNow(p.b) * 100)} in 100` },
   ];
 }
 function missions(g: State, money: boolean): Axis[] {
   const y = when(g),
     r = M.guessAt(g, y)[1],
-    worth = (p: Plane, k: Need) => M.there(p.b, [k], y).share * M.duel(p.b, [k], r, y) * p.b.ready * (money ? 1e6 / p.price : 1);
+    worth = (p: Plane, k: Need) => M.there(p.b, [k], y).share * M.duel(p.b, [k], r, y) * M.fitNow(p.b) * (money ? 1e6 / p.price : 1);
   return (['dogfight', 'pole', 'long', 'small', 'front'] as Need[]).map((k) => ({
     name: SHORT[k],
     of: (p) => worth(p, k),

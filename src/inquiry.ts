@@ -353,7 +353,7 @@ function changes(seed: number, plan: Plan): Change[] {
         );
     }
     about = `depot ${s.year}`;
-    if (!s.refit)
+    if (!s.refit) {
       for (const r of M.refits(s))
         if (r.cost <= M.cash(s))
           alter(
@@ -363,14 +363,26 @@ function changes(seed: number, plan: Plan): Change[] {
             },
             `It would have cost ${usd(r.cost)}. ${chance(s)}`,
           );
-        else
+      for (const b of s.fleet) {
+        const v = M.titled(b),
+          r = M.overhaul(s, v);
+        if (r && r.cost <= M.cash(s))
           alter(
-            `you hadn’t sent the ${name}s to the depot ${in_}`,
+            `you’d had the ${v}s overhauled ${in_}`,
             (ys) => {
-              ys[i]!.acts = ys[i]!.acts.filter((a) => a.t !== 'refit');
+              ys[i]!.acts.push({ t: 'refit', id: 'overhaul', v });
             },
-            `${s.fleet.filter((b) => b.away).reduce((q, b) => q + b.n, 0)} of them were away for the year. ${chance(s)}`,
+            `They were worn out: ${Math.round(M.fitNow(b) * 100)} in 100 could fly. It would have cost ${usd(r.cost)}. ${chance(s)}`,
           );
+      }
+    } else
+      alter(
+        `you hadn’t sent any planes to the depot ${in_}`,
+        (ys) => {
+          ys[i]!.acts = ys[i]!.acts.filter((a) => a.t !== 'refit');
+        },
+        `${s.fleet.filter((b) => b.away).reduce((q, b) => q + b.n, 0)} of them were away for the year. ${chance(s)}`,
+      );
     about = `research ${s.year}`;
     if (s.lab)
       alter(

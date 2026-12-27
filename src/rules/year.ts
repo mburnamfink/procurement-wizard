@@ -1,16 +1,16 @@
 /** The start of a campaign, the end of each year, and how it all ends. */
 import { BREAKS, CORNERS, GADGETS, SPREAD } from '../content/developments.ts';
-import { FIRST, PLANS, SLICES } from '../content/economy.ts';
+import { FIRST, PLANS, SLICES, WEAR } from '../content/economy.ts';
 import { DECADES, POACHERS } from '../content/services.ts';
-import { CRISES, HALF, ODDS, PLACES, RIVALS, TRAP, WAR } from '../content/wars.ts';
+import { CRISES, HALF, ODDS, PLACES, RIVALS, TALL, TRAP, WAR } from '../content/wars.ts';
 import { FATES, OUTCOMES, REMOVED, STORIES } from '../content/words.ts';
-import { fight, mustered, toll } from './fight.ts';
+import { fight, mustered, outrun, toll } from './fight.ts';
 import { hint } from './forecast.ts';
 import { congress, grown, jarred, left, nextBreak, nextGadget, slice, worthOf } from './money.ts';
 import { note, possible } from './moves.ts';
-import { blank, CONTEST, drawing, item, lancer, limit, low, price, shape, since, some, stats, techAt, titled } from './plane.ts';
-import type { Need, News, State } from './types.ts';
-import { crisis, gone, isWar, kinds, listed, maybe, rival, sends, sentIn, sworn, vote } from './war.ts';
+import { blank, CONTEST, drawing, item, lancer, limit, low, price, shape, since, some, stats, techAt, titled, worn } from './plane.ts';
+import type { Batch, Need, News, State } from './types.ts';
+import { crisis, gone, guessAt, isWar, kinds, listed, maybe, rival, sends, sentIn, sworn, vote } from './war.ts';
 
 function rng(seed: number) {
   let a = (seed ^ 0x9e3779b9) >>> 0;
@@ -97,6 +97,7 @@ export function newGame(seed: number): State {
     corner: '',
     order: 0,
     refit: null,
+    told: [],
     spent: 0,
     ahead: 0,
     news: [],
@@ -131,6 +132,28 @@ function open(s: State): void {
   s.save = 0;
   const cs = CORNERS.filter((c) => !d.faults.includes(c.id));
   s.corner = cs.length ? take(r, cs).id : '';
+}
+/** Old planes get a year's notice: the Major says when the Rival may outrun them, and Miss Pruitt when they start to wear out. */
+function warnings(s: State): News[] {
+  const news: News[] = [],
+    next = guessAt(s, s.year + 1)[1],
+    theirs = RIVALS[Math.min(RIVALS.length - 1, Math.ceil(next - 0.01))]!,
+    tell = (bs: Batch[], key: (name: string) => string, say: (names: string[]) => News) => {
+      const names = [...new Set(bs.map((b) => b.name))].filter((x) => !s.told.includes(key(x)));
+      if (names.length) news.push(say(names));
+      s.told.push(...names.map(key));
+    };
+  tell(
+    s.fleet.filter((b) => outrun(b, next)),
+    (x) => `slow ${x} ${theirs.name}`,
+    (names) => STORIES.outrun(names, theirs.name, theirs.speed, Math.round(TALL * 100)),
+  );
+  tell(
+    s.fleet.filter((b) => worn({ used: (b.used ?? 0) + 1 })),
+    (x) => `worn ${x}`,
+    (names) => STORIES.worn(names, Math.round(WEAR.ready * 100), Math.round(WEAR.keep * 100)),
+  );
+  return news;
 }
 export function submit(s: State): void {
   const p = s.plane,
@@ -294,7 +317,10 @@ export function submit(s: State): void {
       s.heard[i]!--;
     }
   }
+  for (const b of s.fleet) b.used = (b.used ?? 0) + 1;
+  for (const b of s.guard) b.used = (b.used ?? 0) + WEAR.guard;
   s.year++;
+  news.push(...warnings(s));
   for (const o of s.owed.filter((x) => x.due <= s.year)) {
     slice(s, -3);
     s.owed = s.owed.filter((x) => x !== o);

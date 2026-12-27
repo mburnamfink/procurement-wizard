@@ -33,6 +33,9 @@ export const AGAIN = 250;
 /** How many planes Congress will buy, then after each cut, and how many times the expected price it puts up with at each. */
 export const PLANS = [800, 600, 400, 250, 120],
   OVER = [1.35, 1.75, 2.3, 3.2, 99];
+/** Planes wear out. After `from` years in service, each year keeps this many more on the ground and adds this share to their upkeep. The Guard only flies at weekends, so its planes age at half speed.
+ *  An overhaul makes them new again, for this share of their price in today's money. */
+export const WEAR = { from: 5, ready: 0.06, keep: 0.2, guard: 0.5, overhaul: 1 / 3 };
 /** What a heavy plane is for: a bigger engine, more on its racks, a radar in the nose that sees further, and room to get at the gadgets. */
 export const HEAVY = { thrust: 1.2, hangar: 0.5 };
 /** How many planes in 100 each fault keeps on the ground. */

@@ -20,7 +20,8 @@ This page has spoilers.
 | Technology | `T = 0.35 t + 1.73 B` |
 | Congress's budget | `40 (1 + 0.25 t)(1 + 0.2 B) + 3 (1 + 0.1 t) S` |
 | What one slice is worth | `3 (1 + 0.1 t)` a year |
-| Upkeep | a tenth of the price of each plane, each year. Half that in the Guard |
+| Upkeep | a tenth of the price of each plane, each year. Half that in the Guard. After five years in service, 20% more for each year |
+| Overhaul | a third of what the plane cost, `× (1 + 0.25 t)` |
 | Price of a plane | `weight × P(T) + 11 × thrust + 24,000 + equipment`, in dollars, then `+ design bill ÷ planes on order` |
 | Plain light plane | `thrust = E(T)`, `weight = 6,700 + 0.62 × thrust` |
 | Plain heavy plane | `thrust = 1.2 E(T)`, and 15% more weight |
@@ -49,7 +50,7 @@ Engine thrust `E`, dollars a pound `P` and wing speed in mph, at each whole leve
 
 ## The average campaign
 
-**From before rules 28**, when gadgets began to improve: run `npm run economy` for current numbers. Breakthroughs in 1951, 1954 and 1957, and 6 slices unless it says otherwise. Each breakthrough can be up to a year earlier or later. "Equipped" means the year's best gun, a gunsight, tooling, easy maintenance and the all-moving tail, designed in from the start.
+Breakthroughs in 1951, 1954 and 1957, and 6 slices unless it says otherwise. Each breakthrough can be up to a year earlier or later. "Equipped" means the year's best gun, a gunsight, tooling, easy maintenance and the all-moving tail, designed in from the start.
 
 ### Prices of a plane begun that year
 

@@ -6,7 +6,7 @@ Each version is a git tag, so an old one can always be played: `git checkout v0.
 
 ## Unreleased
 
-Rules 31. Logs from v0.2 only replay on v0.2.
+Rules 32. Logs from v0.2 only replay on v0.2.
 
 - **You're building an empire.** Congress's support is now slices of the defense budget. You start with six of the ten. They pay for everything, and how many you hold at the end is your score.
 - **Other services want your job.** Each wants one of the five kinds of war: the Navy’s supercarrier, Special Forces, the Army’s missiles, the Army’s helicopters and the ICBM. One turns up in the 1950s, and a different one in the 1960s if the war hasn’t come. Help one, and you lose a slice but never have to win that kind of fight again. Leave it alone, and nothing changes. Undercut it, and you get a slice and its money, but that fight comes with every crisis and with the war, and you have to win it too.
@@ -16,6 +16,7 @@ Rules 31. Logs from v0.2 only replay on v0.2.
 - **Bombs have to hit.** The crowded front used to want whatever was cheapest. Now it wants a big load, bombs that hit, and armor, and still a little air combat. A small war wants planes that fly every day, and bombs that hit. Fast planes miss more.
 - **Blown flaps** from 1955 let a fast plane slow down and look at what it's bombing.
 - **Previous generation.** Once a breakthrough has come, you can start a new plane with the engine and airframe of five years ago, at that price, and today's gadgets. It's slow, so it's good at hitting things and bad at dogfights. Congress will only buy 250.
+- **Old planes stop being enough.** One slower than 60% of a Rival plane's speed can't fight it, and is shot down if it tries. After five years in service, planes wear out: fewer can fly each year, and they cost more to keep. The Guard's wear out at half speed. The depot can overhaul them, from In service, instead of its other job. Maj. Okafor and Miss Pruitt will warn you a year ahead.
 - **Wings by Earl** on a new design earn a slice from the start. The Senator used to be very grateful, and give you nothing. If you wait for him to ask, it’s still three.
 - **The Rival learns.** Each crisis decides half of the war. Lose one, and the Rival does the same again. Hold it, and it tries the other thing Whitlock predicted.
 - **Gadgets improve too.** They get lighter, cheaper and more reliable every year, but a plane keeps the kind it was designed with. You can pay the gadget people for a year of research, which improves them faster and brings the next new gadget a year sooner.

@@ -56,7 +56,7 @@ function depot(g: State): string {
   const all = M.refits(g, v),
     can = all.filter((x) => helps(x.id) || g.owed.some((y) => y.id === x.id)),
     rest = all.filter((x) => !can.includes(x));
-  if (!M.refits(g).length && !g.refit) return '';
+  if ((!M.refits(g).length && !g.refit) || g.refit === 'overhaul') return '';
   const now = M.outlook(g),
     gone = M.outlook({ ...g, fleet: g.fleet.map((b) => (kinds.includes(b) && (!v || M.titled(b) === v) ? { ...b, away: true } : b)) }),
     n = kinds.filter((b) => !v || M.titled(b) === v).reduce((t, b) => t + b.n, 0);

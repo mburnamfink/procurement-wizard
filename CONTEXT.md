@@ -87,6 +87,18 @@ _Avoid_: Model year, Mark, Batch
 How many of every 100 planes can fly on a given day. Gadgets, bigger engines, faults and overloading lower it.
 _Avoid_: Reliability, availability, serviceability
 
+**Outrun**:
+A plane too slow to fight one of the Rival's planes at all. It's worth nothing against that plane, and is shot down.
+_Avoid_: Obsolete, tall enough
+
+**Worn**:
+A plane that has been in service too long. Fewer are Ready, and upkeep rises, every year.
+_Avoid_: Aged, fatigued
+
+**Overhaul**:
+The Depot making worn planes new again. It doesn't make them faster.
+_Avoid_: Refit, which adds something
+
 **Precision**:
 How many of every 100 bombs hit. Fast planes have less of it.
 _Avoid_: Accuracy, CEP
