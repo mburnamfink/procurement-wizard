@@ -28,7 +28,7 @@ export function clean(g: State): string {
       `<p class="rumor"><b>${r.rumor}</b> A breakthrough is coming ${r.sure ? `in <b>${g.year + 1}</b>` : `in <b>${g.year + 1} or ${g.year + 2}</b>`}. Wait for it, and a plain light plane would do <b>about ${r.then.speed} mph</b>, not ${r.now.speed}, and cost more.</p>`,
   );
   return `<section class="panel clean">${versus(g, `Draw the ${name}`)}${wait.join('')}
-    ${parts(g, all, btn(a, `Start the ${name}<br><span class="fact">${costs(g, M.CLEAN)}</span>`))}
+    ${parts(g, all, btn(a, `Start the ${name}<br><span class="fact">${costs(g, M.cleanCost(ui.picks))}</span>`))}
     <p class="fact">It would be ready in <b>${g.year + M.YEARS}</b>, and cost ${$(M.DRAW)} a year until then. The ${g.plane.name} would get no more fixes.</p>${no ? `<p class="fact">${no}.</p>` : afford(M.act(g, a))}
     ${fold('begin', 'Why start again?', `<p>${g.year > g.plane.begun ? `Engines, wings and gadgets have moved on since you began the ${g.plane.name}.` : 'Next year’s engines will be better than this year’s.'} Equipment is cheaper and lighter designed in from the start than added later.${M.gadgetryAt(g) ? ` This year’s gadgets are ${Math.round((1 - M.shrunk({ gadgetry: M.gadgetryAt(g) }, 'cannon')) * 100)}% lighter, cheaper and less trouble than in 1949, and this plane will keep them.` : ''} What people got onto the last plane doesn’t bind this one, unless you’ve promised it.</p>`)}</section>`;
 }

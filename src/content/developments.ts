@@ -60,6 +60,8 @@ export interface Item {
   hangar: number;
   /** Slices for saying yes, if it isn't 1. */
   likes?: number;
+  /** Slices for designing it in from the start, before anybody asks. */
+  gift?: number;
 
   /** The kinds of war it's for. The page, the inquiry and the bots suggest it when one is coming. */
   helps: Need[];
@@ -278,7 +280,7 @@ export const ITEMS: Item[] = [
     later: 'The Admiral says he’ll picture it for now. He closes his eyes in your office.',
   },
   {
-    id: 'earl', name: 'Wings by Earl', from: 1949, lb: 150, each: 20000, dev: 1, hangar: 2, likes: 3,
+    id: 'earl', name: 'Wings by Earl', from: 1949, lb: 150, each: 20000, dev: 1, hangar: 2, likes: 3, gift: 1,
     helps: [],
     good: 'The Senator is very grateful', bad: 'Nothing else',
     who: 'crandall', by: 'Sen. Crandall',

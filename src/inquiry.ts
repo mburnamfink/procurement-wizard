@@ -227,12 +227,13 @@ function changes(seed: number, plan: Plan): Change[] {
       move(i - 1, sooner(i - 1, 'a year'), starts(s));
       move(i - 2, sooner(i - 2, 'two years'), starts(s));
       move(i + 1, `you’d started the ${nm} a year later, in ${s.year + 1}`, starts(s));
+      const slicesFor = begun.t === 'clean' ? M.cleanCost(begun.items) : M.CLEAN;
       alter(
         `you’d never started the ${nm}`,
         (ys) => {
           ys[i]!.acts = ys[i]!.acts.filter((a) => a.t !== 'clean');
         },
-        `Starting it cost $${M.DRAW}M a year and ${M.CLEAN} slices, or about ${usd(M.CLEAN * M.worthOf(s))} more. ${s.ready > end.year ? `The war came in ${end.year}, before it was finished. ${s.year === end.year ? `The chance that year was ${M.odds(s)}%.` : ''}` : `It was ready in ${s.ready}.`}`,
+        `Starting it cost $${M.DRAW}M a year and ${slicesFor} slice${slicesFor === 1 ? '' : 's'}, or about ${usd(slicesFor * M.worthOf(s))} more. ${s.ready > end.year ? `The war came in ${end.year}, before it was finished. ${s.year === end.year ? `The chance that year was ${M.odds(s)}%.` : ''}` : `It was ready in ${s.ready}.`}`,
       );
       if (begun.t === 'clean') {
         alter(`you’d made the ${nm} ${begun.long ? 'light' : 'heavy'}`, (ys) => {

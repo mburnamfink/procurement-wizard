@@ -120,6 +120,8 @@ function refitted(s: State, b: Batch, id: string): Batch {
 /** The same desk once the depot has given everything back, to see what a job is worth. */
 export const returned = (s: State): State => ({ ...s, fleet: s.fleet.map((b) => ({ ...b, away: false })) });
 /** Whether somebody still needs an answer. */
+/** Slices for starting again, less what grateful people give back. */
+export const cleanCost = (items: string[]) => Math.max(0, CLEAN - items.reduce((t, id) => t + (item(id).gift ?? 0), 0));
 export const waiting = (s: State) => (!!s.visitor && !s.answer) || (!!s.poacher && !s.stance[s.poacher]);
 export function refuse(s: State, a: Act): string | null {
   switch (a.t) {
@@ -336,7 +338,7 @@ export function act(prev: State, a: Act): State {
     }
     case 'clean': {
       const was = s.plane;
-      slice(s, -CLEAN);
+      slice(s, -cleanCost(a.items));
       s.next = {
         ...blank(s.year, a.long, techAt(s.breaks, s.year)),
         gadgetry: gadgetryAt(s),
@@ -347,6 +349,7 @@ export function act(prev: State, a: Act): State {
       note(s, s.next, `Begun as a sensible replacement for the ${was.name}, which had also been sensible.`);
       for (const id of a.items) fit(s, s.next, id);
       s.next.asked = [...a.items];
+      s.next.friends.push(...a.items.filter((id) => item(id).gift));
       break;
     }
     case 'refit': {

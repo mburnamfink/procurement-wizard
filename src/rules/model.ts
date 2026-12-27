@@ -77,7 +77,7 @@ export {
 } from './war.ts';
 export { flying, there, duel, spread, fight, force } from './fight.ts';
 export { enough, rumors, prospects, hint, bars, wanted, outlook } from './forecast.ts';
-export { possible, fixes, depot, refits, returned, waiting, refuse, act, friends, scrapCost } from './moves.ts';
+export { cleanCost, possible, fixes, depot, refits, returned, waiting, refuse, act, friends, scrapCost } from './moves.ts';
 export { newGame, warEnds, mood } from './year.ts';
 export * from '../content/developments.ts';
 export * from '../content/economy.ts';

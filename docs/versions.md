@@ -10,6 +10,8 @@ The balance numbers behind each change, newest first. The game began as a protot
 
 **Art:** two older drawings of the plane were deleted after v0.2, and are in git.
 
+**Thirtieth version (rules 30):** designing in Wings by Earl gives a slice back when the clean sheet starts, so it costs one, not two. It used to give nothing. Waiting for the Senator to ask still gives three. **Not simulated or tested yet**, at the owner's request.
+
 **Twenty-ninth version (rules 29):** each crisis settles half of the war, by how it went ([ADR 0034](adr/0034-the-rival-gets-a-vote.md)). **Not simulated or tested yet**, at the owner's request.
 
 **Twenty-eighth version (rules 28):** gadgets are a third kind of technology, beside engines and wings. Each year since 1949 takes 4% off a gadget's weight, price and time in the hangar, and a year of gadget research counts as two more. A design keeps the gadgets of the year it was begun. Research also brings the next gadget a year closer. **Not simulated or tested yet**, at the owner's request. These are first guesses, and they make equipped planes from the late 1950s about a quarter to a third better off for weight, price and repairs of equipment.

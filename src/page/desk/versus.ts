@@ -1,7 +1,7 @@
 /** Two planes, nose to nose: the one being drawn, against anything in service. */
 import { ui } from '../state.ts';
 import { asks } from './outlook.ts';
-import { $, SHORT, about, draw, n0, usd } from '../parts.ts';
+import { $, SHORT, slices, about, draw, n0, usd } from '../parts.ts';
 import type { Batch, Design, Need, State } from '../../rules/types.ts';
 import * as M from '../../rules/model.ts';
 
@@ -226,7 +226,7 @@ function whatif(g: State, key: string | null): string {
     brought = c.on && it?.needs && !c.was.d.items.includes(it.needs) ? ` and ${low(M.item(it.needs).name)}` : '';
   const verb = c.maybe ? (c.on ? 'With' : 'Without') : c.on ? '✓ Added' : '✓ Took off',
     title = size ? (c.key === 'heavy' ? 'Heavy' : 'Light') : `${verb} ${low(it!.name)}${brought}`;
-  return `<b>${title}:</b> ${[...list, ...(price ? [`price ${signed(price, price < 0)}`] : [])].join(', ') || 'none of these numbers change'}.${
+  return `<b>${title}:</b> ${[...list, ...(price ? [`price ${signed(price, price < 0)}`] : []), ...(it?.gift ? [`<b class="${c.on ? 'good' : 'bad'}">${c.on ? '+' : '−'}${slices(it.gift)}</b> when you start it`] : [])].join(', ') || 'none of these numbers change'}.${
     it ? ` <span class="fact">${about(c.key)}. ${n0(M.pounds(c.now.d, c.key))} lb, ${usd(M.each(c.now.d, c.key))}.</span>` : ''
   }`;
 }
