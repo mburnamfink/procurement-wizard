@@ -184,7 +184,7 @@ function cells(g: State, was: Design, now: Design, year: number): string {
 function detail(g: State, a: Act): string {
   const was = M.drawing(g), x = M.act(g, a), now = M.drawing(x), p = M.stats(was), q = M.stats(now), sup = x.support - g.support, over = M.price(now) > M.limit(now) && now.plan > M.PLANS.at(-1)!;
   const d = (v0: number, v1: number, unit: string) => (Math.round(v0) === Math.round(v1) ? '' : `${v1 > v0 ? '+' : '−'}${n0(Math.abs(v1 - v0))} ${unit}`);
-  return [`${usd(M.price(now))} each${over ? ' <b class="bad">over Congress’s limit</b>' : ''}`, d(was.weight, now.weight, 'lb'), d(p.speed, q.speed, 'mph'), d(p.climb, q.climb, 'ft/min'), d(p.radius, q.radius, 'miles'), Math.abs(q.turn - p.turn) >= 0.1 ? `${q.turn > p.turn ? '+' : '−'}${Math.abs(q.turn - p.turn).toFixed(1)} turn` : '', d(p.load, q.load, 'lb load'), d(p.ready * 100, q.ready * 100, 'ready'),
+  return [`${usd(M.price(now))} each${over ? ' <b class="bad">over Congress’s limit</b>' : ''}`, d(was.weight, now.weight, 'lb'), d(was.frame - was.weight, now.frame - now.weight, 'lb of room') && was.frame !== now.frame ? d(was.frame - was.weight, now.frame - now.weight, 'lb of room') : '', d(p.speed, q.speed, 'mph'), d(p.climb, q.climb, 'ft/min'), d(p.radius, q.radius, 'miles'), Math.abs(q.turn - p.turn) >= 0.1 ? `${q.turn > p.turn ? '+' : '−'}${Math.abs(q.turn - p.turn).toFixed(1)} turn` : '', d(p.load, q.load, 'lb load'), d(p.ready * 100, q.ready * 100, 'ready'),
     sup ? `support ${sup > 0 ? '+' : '−'}${Math.abs(sup)}, <b class="${sup > 0 ? 'good' : 'bad'}">$${Math.round(Math.abs(sup) * M.worthOf(g))}M a year ${sup > 0 ? 'more' : 'less'}</b>` : g.support >= 10 && a.t === 'answer' ? 'support already full' : ''].filter(Boolean).join(' · ');
 }
 /** Name, then what it does in a fight and to the price, then what it is. */
@@ -411,7 +411,7 @@ app.addEventListener('click', (e) => {
   else if (b.dataset.snub) { const id = b.dataset.snub; snub = snub.includes(id) ? snub.filter((x) => x !== id) : [...snub, id]; render(); }
   else if (b.dataset.undo) undo(Number(b.dataset.undo));
   else if ('reset' in b.dataset) { s = begin; retiring = null; today = []; msg = ''; picks = null; long = false; render(); scrollTo(0, 0); }
-  else if ('copy' in b.dataset) { const t = JSON.stringify({ prototype: 'spiral', rules: 20, seed: s!.seed, log }); navigator.clipboard.writeText(t).catch(() => prompt('Copy this:', t)); copied = true; render(); }
+  else if ('copy' in b.dataset) { const t = JSON.stringify({ prototype: 'spiral', rules: 21, seed: s!.seed, log }); navigator.clipboard.writeText(t).catch(() => prompt('Copy this:', t)); copied = true; render(); }
   else if (b.dataset.act) go(JSON.parse(b.dataset.act) as Act);
 });
 app.addEventListener('change', (e) => {

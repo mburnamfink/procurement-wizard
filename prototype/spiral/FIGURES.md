@@ -21,7 +21,7 @@ Prices are flyaway costs in the dollars of the day. The cost tables come from Kn
 |---|---|---|---|---|
 | Lancer | 10,000 | 680 | 8,500 | $191,000 |
 | Better engine, drop tanks, gunsight | 10,730 | 677 | 8,200 | $231,000 |
-| Radar, rockets, two engine upgrades | 14,820 | 692 | 9,700 | $415,000 |
+| Radar, rockets, two engine upgrades | 14,220 | 697 | 10,400 | $379,000 |
 
 Game prices include a share of development, which flyaway costs don't.
 

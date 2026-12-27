@@ -10,7 +10,17 @@ Throwaway. Run `npm run prototype`. Rules are in `model.ts`, the page is in `mai
 
 **Art:** the plane is drawn from above (`art-top.ts`). To go back to the side view, change `ART` in `main.ts` to `'side'`, or add `?art=side` to the address to compare.
 
-**Twentieth version (rules 20):** money can be saved for a plane that's being drawn ([ADR 0032](../../docs/adr/0032-saving-for-the-next-plane.md)), and the campaign ends with the report of an inquiry. The report replays the campaign with one decision changed and gives the facts behind the three that cost most. It also shows what each type cost and was worth, and tries 64 simple plans to say whether the war could have been won. Not played yet.
+**Twenty-first version (rules 21):** radar and the range contest were poor choices, and the owner noticed. Averaged over planes of several years and kits:
+
+| Option | Before | Now |
+|---|---|---|
+| Radar in the Pole | 36% better, 29% dearer | 93% better, 19% dearer |
+| Range in the Long Way | 13% better | 35% better, or 80% on a loaded plane |
+| Climb in the Long Way | 16% worse | 16% worse, or 27% on a loaded plane |
+
+Without a radar, 35% of planes find a bomber (was half). Range also carries 1,500 lb more and gives the frame 1,500 lb more room; climb takes that room away. The best bot wins 73% (was 71%), and 68 to 77% of each kind of war. It holds a first crisis over the Pole 68% of the time (was 87%). Not played yet.
+
+**Twentieth version (rules 20):** money can be saved for a plane that's being drawn ([ADR 0032](../../docs/adr/0032-saving-for-the-next-plane.md)), and the campaign ends with the report of an inquiry. The report replays the campaign with one decision changed and gives the facts behind the three that cost most. It also shows what each type cost and was worth, and tries 64 simple plans to say whether the war could have been won. Played: a victory, 1,067 to 740. The owner saved in four of eight years, because the next plane would be much better.
 
 **Nineteenth version (rules 19):** the forecast is now a bar for each kind of fight, in the box where planes are bought, and moves with the slider. The same box says how many more planes it would take, and lists every promise. The clean sheet and research have their own tab. Once the war's two kinds are known, the game says what they mean for buying. The war is 620 planes in 1953 and 40 more a year. Over 240 campaigns the best bot wins 69% with two years of research, 59% with none and 52% if it pays every year. It wins 64 to 75% of each kind of war, and 60 to 94% of each pair. Always yes wins 40%. Played: a costly stalemate, 730 to 740. It felt about fair. The owner bought every plane they could in all eight years, so the slider wasn't yet a decision.
 

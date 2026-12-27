@@ -24,7 +24,7 @@ export const ITEMS: Item[] = [
   { id: 'gatling', name: 'A Gatling gun', lb: 600, each: 130000, dev: 12, from: 1956, gun: true, good: '100 rounds a second. The best gun there is', who: 'thackeray', by: 'Gen. Thackeray', say: '“My grandfather had one of these. On a *cart*. They’ve put a motor on it. I wept, and then I went deaf for a day.”', card: 'Given a Gatling gun, from an idea General Thackeray’s grandfather kept on a cart.', no: 'The General says he didn’t hear you. This may be true.', later: 'The General says he’ll bring the cart.' },
   { id: 'missiles', name: 'Guided missiles', lb: 500, each: 45000, dev: 8, from: 1955, good: 'A first shot, before the guns. About 1 in 6 hits', who: 'lyle', by: 'Mr. Lyle', say: '“It follows *heat*. In tests it hit two times in three. The test was a flare, on a string, on a nice day.”', card: 'Given missiles that follow heat. They’ve followed the sun, twice.', no: 'Mr. Lyle blows out his match.', later: 'Mr. Lyle leaves you the flare.' },
   { id: 'sight', name: 'A radar gunsight', lb: 150, each: 18000, dev: 2, from: 1950, good: 'Guns hit 15% more often', who: 'okafor', by: 'Maj. Okafor', say: '“It measures the distance and moves the dot. At the moment we use a bent wire, and *character*.”', card: 'Given a radar gunsight, replacing a bent wire and character.', no: '“We’ll keep bending it,” says the Major.', later: 'The Major sharpens the wire.' },
-  { id: 'radar', name: 'Search radar', lb: 1000, each: 80000, dev: 6, from: 1949, good: 'Finds bombers. 3 in 4 without a second crewman, and fewer than half with no radar', who: 'crandall', by: 'Sen. Crandall', say: '“Fella back home makes ovens. Says it’s the *same thing*, pointed outward. He’s found two bombers and a lovely ham.”', card: 'Fitted with a search radar made by an oven company. It finds bombers, and ham.', no: '“He’ll go back to ovens,” says the Senator. “He was happier, in a way.”', later: 'The Senator tells the oven man, who buys a second building.' },
+  { id: 'radar', name: 'Search radar', lb: 700, each: 50000, dev: 6, from: 1949, good: 'Finds 3 bombers in 4, or all of them with a second crewman. With no radar, you find 1 in 3', who: 'crandall', by: 'Sen. Crandall', say: '“Fella back home makes ovens. Says it’s the *same thing*, pointed outward. He’s found two bombers and a lovely ham.”', card: 'Fitted with a search radar made by an oven company. It finds bombers, and ham.', no: '“He’ll go back to ovens,” says the Senator. “He was happier, in a way.”', later: 'The Senator tells the oven man, who buys a second building.' },
   { id: 'crew', name: 'A second crewman', lb: 900, each: 25000, dev: 4, from: 1949, good: 'Works the radar, so everyone finds a bomber', bad: 'Does nothing without a radar', who: 'okafor', by: 'Maj. Okafor', say: '“He’s flying it, looking for them, working a radar and changing the fuses. I’d like to send a *friend*.”', card: 'Given a second seat, so that one person could fly it while the other worked out where they were.', no: '“He’ll manage,” says the Major, not to you.', later: 'The Major has already chosen the friend.' },
   { id: 'tanks', name: 'Drop tanks', lb: 250, each: 5000, dev: 1, from: 1949, good: 'Half as much fuel again', bad: 'Climbs worse', who: 'oakes', by: 'Gen. Oakes', say: '“My bombers go all the way. Your fighters wave goodbye at the coast. My crews have started waving *back*. I don’t like the tone of it.”', card: 'Given drop tanks, so that it could wave goodbye later.', no: '“Then we’ll go alone,” says the General, delighted.', later: '“Next year,” says the General. He writes *next year* on his hand.' },
   { id: 'hardy', name: 'Easy maintenance', lb: 700, each: 32000, dev: 3, from: 1949, good: 'Wins back 4 in every 10 days lost to repairs', bad: 'Heavy. Worth little on a simple plane', who: 'okafor', by: 'Maj. Okafor', say: '“To change a light bulb, you take off the wing. We’ve *stopped changing* the light bulb.”', card: 'Given panels that open. The wing now stays on while somebody changes a light bulb.', no: '“We’ll fly in the daytime,” says the Major.', later: 'The Major has been promised panels before, and has kept the letters.' },
@@ -36,11 +36,13 @@ export const ITEMS: Item[] = [
   { id: 'camera', name: 'Spy cameras', lb: 400, each: 15000, dev: 2, from: 1949, likes: 2, good: 'Once some are in service, you always know what the Rival is flying', who: 'whitehouse', by: 'Mr. Ellery', say: '“The President would like to see their airfields. He’s seen a *drawing*. The drawing was done by a man who’d met a man.”', card: 'Fitted with cameras. The President has seen a great many airfields, and asks who mows them.', no: 'The President goes back to the drawing.', later: 'Mr. Ellery clears a wall.' },
   { id: 'hook', name: 'An arrestor hook', lb: 100, each: 4000, dev: 1, from: 1949, likes: 1, good: 'The Navy stops taking your money', who: 'admiral', by: 'Adm. Tolliver', say: '“Put a hook on it. You needn’t *use* it. I’d just like to walk past and see it, and feel that we’d *talked*.”', card: 'Carries a hook, for an Admiral to walk past.', no: '“Pity,” says the Admiral, and tells Congress so.', later: 'The Admiral says he’ll picture it for now. He closes his eyes in your office.' },
   { id: 'earl', name: 'Wings by Earl', lb: 150, each: 20000, dev: 1, from: 1949, likes: 3, good: 'The Senator is very grateful', bad: 'Nothing else', who: 'crandall', by: 'Sen. Crandall', say: '“Earl makes caskets. Slow business, peace. I said, *Earl*, how do you feel about wings? He cried. He’s got a big flat building and very steady hands.”', card: 'Its wings were made by a man called Earl, who builds caskets. The joints are excellent.', no: '“Earl will be fine,” says the Senator. “In his line, folks come round eventually.”', later: 'Earl starts on a small one, for practice.' },
-  { id: 'legs', name: 'Bigger fuel tanks', lb: 250, each: 8000, dev: 2, from: 1949, good: 'Goes a third further', bad: 'Climbs worse', who: 'oakes', by: 'Gen. Oakes', say: '', card: 'Won a contest for range, for General Oakes. General Thackeray watched it leave, and went home.', no: '', later: '' },
-  { id: 'climb', name: 'A lighter frame', lb: -400, each: 4000, dev: 2, from: 1949, good: 'Lighter, and climbs better', bad: 'A quarter less fuel', who: 'thackeray', by: 'Gen. Thackeray', say: '', card: 'Won a contest for climbing, for General Thackeray. It came down again quite soon, for fuel.', no: '', later: '' },
+  { id: 'legs', name: 'Bigger fuel tanks', lb: 250, each: 8000, dev: 2, from: 1949, good: 'Goes a third further, carries 1,500 lb more, and the frame takes 1,500 lb more', bad: 'Climbs and turns worse', who: 'oakes', by: 'Gen. Oakes', say: '', card: 'Won a contest for range, for General Oakes. General Thackeray watched it leave, and went home.', no: '', later: '' },
+  { id: 'climb', name: 'A lighter frame', lb: -400, each: 4000, dev: 2, from: 1949, good: 'Lighter, so it climbs and turns better', bad: 'A quarter less fuel, and the frame takes 1,500 lb less', who: 'thackeray', by: 'Gen. Thackeray', say: '', card: 'Won a contest for climbing, for General Thackeray. It came down again quite soon, for fuel.', no: '', later: '' },
 ];
 export const item = (id: string): Item => ITEMS.find((i) => i.id === id)!;
 const CONTEST = ['legs', 'climb'];
+/** What winning a contest does to the frame: one leaves room for everybody's ideas, and the other has none. */
+const ROOM: Record<string, number> = { legs: 1500, climb: -1500 };
 
 export const CORNERS: { id: string; cut: string; lb: number; each: number; fault: string; card: string }[] = [
   { id: 'starter', cut: 'Fit the small starter motor', lb: 450, each: 4000, fault: 'Won’t start when it’s cold', card: 'Given a smaller starter motor. It prefers the spring.' },
@@ -117,7 +119,7 @@ export function growth(d: Design, lb: number, clean = false): number {
 export const fuel = (d: Design) => d.fuel * (1 + (has(d, 'tanks') ? 0.5 : 0) + (has(d, 'legs') ? 0.35 : 0) - (has(d, 'climb') ? 0.25 : 0));
 export const loaded = (d: Design) => d.weight + fuel(d) + 1000;
 /** How many of every 100 each thing keeps on the ground. */
-const FUSS: Record<string, number> = { radar: 8, missiles: 5, gatling: 4, sight: 3, tail: 3, camera: 3, rockets: 2, bombs: 2, earl: 2, crew: 1, cannon: 1, tanks: 1, armor: 1, seat: 1 }, HOT = [0, 2, 8, 11, 15];
+const FUSS: Record<string, number> = { radar: 5, missiles: 5, gatling: 4, sight: 3, tail: 3, camera: 3, rockets: 2, bombs: 2, earl: 2, crew: 1, cannon: 1, tanks: 1, armor: 1, seat: 1 }, HOT = [0, 2, 8, 11, 15];
 export const HARDY = 0.6;
 /** Everything that keeps this plane in its hangar, worst first, before easy maintenance wins some of it back. */
 export function downtime(d: Design): [string, number][] {
@@ -130,7 +132,7 @@ export function stats(d: Design): Stats {
   const plain = blank(d.begun, d.long, d.tech), speed0 = at(WING, d.tech) * (d.thrust / loaded(d) / 0.5) ** 0.25;
   // The wing was drawn for the plain plane, so every pound since then makes it turn wider.
   const turn = Math.round(150 * (plain.weight / d.weight) ** 0.8 * (d.thrust / loaded(d) / 0.38) ** 0.35 * (1 - 0.03 * d.tech) * (d.long ? 0.92 : 1) * (has(d, 'tail') ? (speed0 >= 800 ? 1.2 : 1.03) : 1)) / 10;
-  const load = Math.round(Math.max(500, 2000 * (d.long ? 1.6 : 1) * (d.thrust / 5200) ** 0.7 + (has(d, 'bombs') ? 2500 : 0) - Math.max(0, d.weight - plain.weight) * 0.4) / 100) * 100;
+  const load = Math.round(Math.max(500, 2000 * (d.long ? 1.6 : 1) * (d.thrust / 5200) ** 0.7 + (has(d, 'bombs') ? 2500 : 0) + (has(d, 'legs') ? 1500 : 0) - Math.max(0, d.weight - plain.weight) * 0.4) / 100) * 100;
   const tw = d.thrust / loaded(d), g = gunOf(d.items), k = GUNS[g]!.kills, sight = has(d, 'sight') && g !== 'rockets' ? 1.15 : 1, more = has(d, 'missiles') ? 0.3 : 0;
   return { speed: Math.round(at(WING, d.tech) * (tw / 0.5) ** 0.25), climb: Math.round((60000 * tw * tw) / 100) * 100, radius: Math.round((1443 * fuel(d)) / loaded(d) * (d.engines > 1 ? 0.92 : 1)), kills: [k[0] * sight + more, k[1] * sight + more], gun: g, turn, load, ready: readiness(d) };
 }
@@ -277,6 +279,7 @@ export function aboard(d: Design, id: string): boolean {
 function fit(s: State, d: Design, id: string): void {
   const i = item(id), clean = !!s.next;
   if (i.gun) for (const g of d.items.filter((x) => item(x).gun)) { d.items = d.items.filter((x) => x !== g); d.weight -= item(g).lb; d.gear -= each(d, g); }
+  d.frame += ROOM[id] ?? 0;
   d.weight += growth(d, i.lb, clean); d.gear += each(d, id); d.items.push(id); d.bill += (clean ? i.dev / 2 : i.dev) * dearer(d, id); note(s, d, i.card);
   s.owed = s.owed.filter((o) => o.id !== id);
 }
@@ -421,7 +424,7 @@ export function there(b: { items: string[]; radius: number; climb: number; ready
     if (n === 'long') cut(Math.min(1, (b.radius / FAR) ** 2), `had the fuel to stay: it goes ${b.radius} miles, and the fight was ${FAR} away`);
     if (n === 'pole') {
       cut(Math.min(1, b.climb / climbNeeded(year)), `got up in time: it climbs ${b.climb.toLocaleString('en-US')} feet a minute, and needed ${climbNeeded(year).toLocaleString('en-US')}`);
-      cut(b.items.includes('radar') ? (b.items.includes('crew') ? 1 : 0.8) : 0.5, b.items.includes('radar') ? 'found a bomber, with a radar and nobody to work it' : 'found a bomber, with no radar');
+      cut(b.items.includes('radar') ? (b.items.includes('crew') ? 1 : 0.75) : 0.35, b.items.includes('radar') ? 'found a bomber, with a radar and nobody to work it' : 'found a bomber, with no radar');
     }
     if (n === 'small') cut(b.ready ** 2, `kept up with a war that needed them every day, because ${Math.round(b.ready * 100)} in 100 are ready on any one of them`);
   }
