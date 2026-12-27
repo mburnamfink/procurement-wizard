@@ -87,7 +87,7 @@ function start(): string {
     <li><b>Support is money.</b> Every point of Congress’s support is worth $3M a year now, and twice that by 1960. Saying no costs support. So does starting again.</li>
     <li><b>A promise isn’t free.</b> “It’ll be in the next version” needs a study, every year, until it is. A yes lasts for one plane. The next one starts with nobody’s ideas on it.</li>
     <li><b>Every gadget keeps a few more in the hangar.</b> “Ready” is how many of every 100 can fly on a given day. The best plane in the world can’t fight from a hangar.</li>
-    <li><b>There are five kinds of war.</b> Bombers over the Pole need climb and radar. A dogfight needs turning and speed. A war a long way from home needs range and a load. A crowded front needs numbers. A small war doesn’t care what you fly, as long as it flies every day. The last war is two of them at once: your planes go where they’re most use, and you have to win both.</li>
+    <li><b>There are five kinds of war.</b> Bomber interception needs climb and radar. A dogfight needs turning and speed. A war a long way from home needs range and a load. A crowded front needs numbers. A small war doesn’t care what you fly, as long as it flies every day. The last war is two of them at once: your planes go where they’re most use, and you have to win both.</li>
     <li><b>The price can run away.</b> If a plane gets too expensive, Congress orders fewer, and then each costs more.</li>
     <li><b>You can always start again.</b> A clean sheet uses today’s technology. It takes two years, and the old plane gets no more fixes, but the depot can refit the ones you have. They’re away for the year, and can’t fight. The year before it’s ready, you can buy it unfinished.</li>
     <li><b>Breakthroughs make new planes better, and dearer.</b> They come without warning, or with a rumor, and Congress pays more after each. Research brings one closer. It does nothing for a plane that’s already drawn, and Congress won’t pay more until the year it would have come anyway.</li>
@@ -152,7 +152,7 @@ function pins(g: State): string {
   const plane = (d: Design, year: number, tag: string, gone = false) => { const p = M.price(d), lim = M.limit(d); return `<div class="pinrow"><b>${d.name}${gone ? '' : ` ${M.mark(d)}`}</b>${tag ? ` <span>${tag}</span>` : ''}${asks(g, d, year)}${gone ? '<span class="pin">line closed</span>' : `<span class="pin ${p > lim ? 'short' : ''}">${usd(p)}${d.plan > M.PLANS.at(-1)! ? `, Congress’s limit ${usd(lim)}` : ''}</span>`}</div>`; };
   return `<div class="pinrow"><b>${M.isWar(g) ? 'The war' : 'Next crisis'}</b> <span>${w.join(M.isWar(g) ? ' and ' : ' or ')}</span><span class="pin ${o.lo >= o.sent ? 'ok' : o.hi < o.sent ? 'short' : ''}">yours worth ${span(o.lo, o.hi)} of ${o.sent} ${them(g).map((e) => `${e.name}s`).join(' or ')}</span><span class="pin">${$(M.left(g))} left of ${$(M.cash(g))}</span>${g.owed.length ? `<span class="pin ${g.owed.some((o) => o.due <= g.year + 1) ? 'short' : ''}">${g.owed.length} promised, ${g.owed.length > 1 ? 'first ' : ''}by ${Math.min(...g.owed.map((o) => o.due))}</span>` : ''}</div>${plane(g.plane, g.year, '', closed)}${g.next ? plane(g.next, g.ready, `ready ${g.ready}`) : ''}`;
 }
-const KIND: Record<Need, string> = { pole: 'The Pole', dogfight: 'Dogfight', long: 'The Long Way', front: 'Crowded front', small: 'Small war' };
+const KIND: Record<Need, string> = { pole: 'Bomber interception', dogfight: 'Dogfight', long: 'The Long Way', front: 'Crowded front', small: 'Small war' };
 /** The bars, in the box where planes are bought: one for each kind it might be, or for each half of the war. The scale never moves, so only your planes do. */
 function outlook(g: State): string {
   const o = M.outlook(g), war = M.isWar(g), en = them(g), cls = o.lo >= o.sent ? 'good' : o.hi < o.sent ? 'bad' : '', buying = g.order + g.ahead;
@@ -172,8 +172,8 @@ function wanted(g: State): string {
   return w.chance === null ? `No number of these would ${of}.` : w.sure === 0 ? `You’d ${of} without buying any.` : w.sure === null ? `${w.chance ? `<b>${n0(w.chance)}</b> of these might ${of}` : `You might ${of} without any`}. No number is sure to.` : w.chance === w.sure ? `It would take <b>${n0(w.sure)}</b> of these to ${of}.` : `${w.chance ? `<b>${n0(w.chance)}</b> of these might ${of}` : `You might ${of} without any`}. <b>${n0(w.sure)}</b> would be sure to.`;
 }
 const useful = (g: State, id: string) => { const h = M.helps(id).filter((n: Need) => M.maybe(g).includes(n)); return h.length ? ` <b class="good">${M.isWar(g) ? 'The war' : 'The next one'} ${M.isWar(g) ? 'will be' : 'may be'} fought ${M.NEED[h[0]!].where}</b>` : ''; };
-const GOES: Record<Need, string> = { pole: 'the Pole', dogfight: 'the dogfight', long: 'the far war', front: 'the crowded front', small: 'the small war' };
-const SHORT: Record<Need, string> = { pole: 'The Pole', dogfight: 'Dogfight', long: 'Long way', front: 'Crowded', small: 'Small war' };
+const GOES: Record<Need, string> = { pole: 'intercept bombers', dogfight: 'the dogfight', long: 'the far war', front: 'the crowded front', small: 'the small war' };
+const SHORT: Record<Need, string> = { pole: 'Bombers', dogfight: 'Dogfight', long: 'Long way', front: 'Crowded', small: 'Small war' };
 /** What a change is worth in each fight that may be coming, and what it does to the price. Always the same cells in the same order, so that they line up. */
 function cells(g: State, was: Design, now: Design, year: number): string {
   const a = M.prospects(g, was, year), b = M.prospects(g, now, year), names = M.maybe(g).map((n) => SHORT[n]);

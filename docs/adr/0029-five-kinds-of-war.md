@@ -8,7 +8,7 @@ Crises used to ask for one of four conditions: range, night, high bombers or dir
 
 | Kind | Based on | What it asks |
 |---|---|---|
-| The Pole | NORAD | Climb, radar, and a gun that kills bombers |
+| Bomber Interception (first called the Pole) | NORAD | Climb, radar, and a gun that kills bombers |
 | Dogfight | Korea | Turning and speed |
 | The Long Way | Vietnam | Range and load |
 | Crowded Front | Germany, the war that never came | Numbers. Quality counts for less |

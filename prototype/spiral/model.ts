@@ -6,7 +6,7 @@
 export type Need = 'pole' | 'dogfight' | 'long' | 'front' | 'small';
 export type Who = 'crandall' | 'thackeray' | 'oakes' | 'pruitt' | 'whitehouse' | 'okafor' | 'lyle' | 'admiral';
 export const NEED: Record<Need, { where: string; ask: string }> = {
-  pole: { where: 'against bombers, over the Pole', ask: 'needs climb and radar' },
+  pole: { where: 'as a bomber interception', ask: 'needs climb and radar' },
   dogfight: { where: 'as one big dogfight', ask: 'needs turning and speed' },
   long: { where: 'a long way from home', ask: 'needs range, and a load to drop' },
   front: { where: 'along a crowded front', ask: 'needs numbers more than quality' },
@@ -527,7 +527,7 @@ export function hint(needs: Need[]): string {
   const crowd = needs.filter((n) => n === 'front' || n === 'small'), fine = needs.filter((n) => n !== 'front' && n !== 'small');
   if (!fine.length) return 'Both are about numbers, so it wants a lot of cheap planes. Nobody will ask how fast they were.';
   if (!crowd.length) return 'Neither is about numbers. A few good planes will do more than a crowd of old ones.';
-  const the: Record<Need, string> = { pole: 'the Pole', dogfight: 'the dogfight', long: 'the long way', front: 'the crowded front', small: 'the small war' };
+  const the: Record<Need, string> = { pole: 'intercepting bombers', dogfight: 'the dogfight', long: 'the long way', front: 'the crowded front', small: 'the small war' };
   return `You’ll want a lot of cheap planes for ${the[crowd[0]!]}, and good ones for ${the[fine[0]!]}.`;
 }
 /** How each kind of fight would go this year: what's there already, the least and most with this year's order, and what's needed. */

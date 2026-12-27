@@ -91,7 +91,7 @@ _Avoid_: Reliability, availability, serviceability
 A plane with so much fitted that it's hardly ever Ready.
 
 **Kind of War**:
-What a Crisis or the war demands: the Pole, a Dogfight, the Long Way, a Crowded Front or a Small War. The last war has two halves, one of each kind, and both have to be won.
+What a Crisis or the war demands: Bomber Interception, a Dogfight, the Long Way, a Crowded Front or a Small War. The last war has two halves, one of each kind, and both have to be won.
 _Avoid_: Need, scenario, theater
 
 **Research**:
