@@ -70,7 +70,7 @@ const at = (xs: number[], tech: number) => { const t = Math.max(0, Math.min(xs.l
 export const BREAKS = [
   { name: 'the big engine', rumor: 'The engine people are excited. They won’t say why. One of them has bought a hat.', head: 'THE ENGINE PEOPLE HAVE DONE IT', body: 'The new engine is twice the size of the old one and has broken every window in the building. They’re very happy.' },
   { name: 'the thin wing', rumor: 'The wind tunnel has been running all night. Somebody inside it is singing.', head: 'THE WING PEOPLE HAVE DONE IT', body: 'The new wing is so thin that a man has cut himself on it. He asked to keep the piece.' },
-  { name: 'the double engine', rumor: 'The engine people have stopped coming to lunch. The canteen has written to them.', head: 'THE ENGINE PEOPLE HAVE DONE IT AGAIN', body: 'They’ve put one engine inside another. Nobody asked them to. It works, and they’d like some lunch.' },
+  { name: 'the afterburner', rumor: 'The engine people have stopped coming to lunch. The canteen has written to them.', head: 'THE ENGINE PEOPLE HAVE DONE IT AGAIN', body: 'They’ve found that you can pour fuel into the *back* of the engine and set fire to it. Nobody will say how they found out. They’d like some lunch, and a new shed.' },
 ];
 export const techAt = (breaks: number[], year: number) => 0.35 * (year - FIRST) + 1.73 * breaks.filter((y) => y <= year).length;
 export const RIVALS = [
@@ -78,8 +78,8 @@ export const RIVALS = [
   { name: 'Thresher', speed: 900, climb: 35000, kills: 1.2, turn: 16 }, { name: 'Harvester', speed: 1350, climb: 36000, kills: 1.2, turn: 15 },
 ];
 export const ENGINES = [
-  { name: 'A better engine', by: 1.13, lb: 150, dev: 3, card: 'Given a better engine.' }, { name: 'An afterburner', by: 1.27, lb: 900, dev: 5, card: 'Given an afterburner, which doubles the noise and the fuel bill.' },
-  { name: 'A bigger engine', by: 1.23, lb: 1300, dev: 8, card: 'Given a bigger engine, to carry the afterburner.' }, { name: 'The engine from a bomber', by: 1.2, lb: 1900, dev: 12, card: 'Given the engine from a bomber. The bomber has asked after it.' },
+  { name: 'A better engine', by: 1.13, lb: 150, dev: 3, card: 'Given a better engine.' }, { name: 'Water injection', by: 1.27, lb: 900, dev: 5, card: 'Given water injection. It carries a tank of water to pour into the engine, which is meant to be on fire.' },
+  { name: 'A bigger engine', by: 1.23, lb: 1300, dev: 8, card: 'Given a bigger engine, to carry the water.' }, { name: 'The engine from a bomber', by: 1.2, lb: 1900, dev: 12, card: 'Given the engine from a bomber. The bomber has asked after it.' },
 ];
 
 export interface Design { name: string; begun: number; tech: number; long: boolean; retool: number; marks: number; sold: string; friends: string[]; thrust: number; weight: number; frame: number; fuel: number; engines: number; items: string[]; faults: string[]; gear: number; bill: number; plan: number; built: number; asked: string[]; warned?: boolean }

@@ -10,6 +10,7 @@ Rules 25. Logs from v0.2 only replay on v0.2.
 
 - **You're building an empire.** Congress's support is now slices of the defense budget. You start with six of the ten. They pay for everything, and how many you hold at the end is your score.
 - **Another service wants your job.** Special Forces turn up between 1952 and 1954 and offer to take the small wars. Help them, and you lose a slice but never have to win a small war again. Leave them alone, and nothing changes. Undercut them, and you get a slice and their money, but a small war comes with every crisis and with the war, and you have to win that too.
+- The third breakthrough is now the afterburner. It was “the double engine”, which didn’t say what it was. The engine upgrade that used to be called an afterburner is now water injection, and works the same.
 - Cutting corners, and equipment that can't help yet, are folded away. A second crewman appears once you've picked a radar.
 
 - **Pixel art.** Planes, people and windows now look like an old console role-playing game. Each new plane has its own color, and equipment still shows on it. Add `?art=top` to the address for the old planes.

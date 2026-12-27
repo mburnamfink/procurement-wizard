@@ -255,7 +255,7 @@ function stats(d: Design): string {
 }
 function fixLabel(g: State, f: Fix): [string, string, string?] {
   const [k, id] = f.split(':') as [string, string], d = g.plane, c = M.corner(id ?? ''), now = M.corner(g.corner), promised = g.owed.find((o) => o.id === id);
-  if (k === 'engine') return [M.ENGINES[d.engines]!.name, `More thrust${d.engines === 1 ? '. Burns more' : ''}.`];
+  if (k === 'engine') return [M.ENGINES[d.engines]!.name, `More thrust${d.engines === 1 ? '. Shorter range' : ''}.`];
   if (k === 'stretch') return ['Make it longer', 'The frame takes 3,000 lb more, and there’s room for fuel.'];
   if (k === 'corner') return [`Cut a corner: ${now.cut[0]!.toLowerCase()}${now.cut.slice(1)}`, `<span class="bad">${now.fault}: ${M.FAULT} in 100 can’t fly.</span>`];
   if (k === 'fit') return [M.item(id).name, `${about(id)}.`, promised ? `Promised to ${M.item(id).by} by ${promised.due}` : ''];
