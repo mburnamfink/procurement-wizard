@@ -2,6 +2,7 @@
 import { ui } from '../state.ts';
 import { SHORT, about, btn, draw, feature, fold, n0, span, stats, undoBtn } from '../parts.ts';
 import type { Act, Fix, State } from '../../rules/types.ts';
+import { asks } from './outlook.ts';
 import * as M from '../../rules/model.ts';
 
 function fixLabel(g: State, f: Fix): [string, string, string?] {
@@ -82,7 +83,7 @@ export function workshop(g: State): string {
     off = fs.filter((f) => /^(corner|drop|mend)/.test(f)),
     folded = (id: string, title: string, x: Fix[]) => (x.length && !g.fixed ? fold(id, title, list(x)) : '');
   return `<section class="panel"><div class="chead"><h2>The ${d.name}${closed ? '' : ` ${M.mark(d)}`}</h2><span class="fact">Designed in ${d.begun}. ${d.built} bought, of ${Math.max(d.plan, d.built)} ordered</span></div>
-    ${g.year === M.FIRST ? undoBtn('choose', 'Undo: pick a Lancer again') : ''}<div class="look"><div class="bloat">${draw(d)}</div><div>${stats(d)}</div></div>
+    ${g.year === M.FIRST ? undoBtn('choose', 'Undo: pick a Lancer again') : ''}<div class="look"><div class="bloat">${draw(d)}</div><div>${stats(d)}${closed ? '' : asks(g, d, g.year)}</div></div>
     ${closed ? `<p class="bad"><b>The line has closed.</b> Congress won’t buy any more of these, whatever you do to them.${g.next ? '' : ' Start again, or fight with what you have.'}</p>` : ''}
     ${M.depot(g) ? `${g.next ? `<p>Your engineers are all working on the ${g.next.name}.${closed ? '' : ' You can still buy this one, as it is.'}</p>` : ''}${depot(g)}` : `<h3>One more fix <span class="fact">One a year. ${g.fixed ? 'Done for this year' : 'Percentages are what each plane is worth in a fight, and its price'}</span></h3>${g.fixed ? '<p class="reply">It’s done. The engineers are looking at it from different angles.</p>' + undoBtn('fix') : list(add)}${folded('more', 'Fit something else', more)}${folded('off', 'Cut a corner, take something out, or fix a fault', off)}`}</section>`;
 }

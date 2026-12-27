@@ -486,17 +486,6 @@ tr.why td {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-#pins {
-  flex-basis: 100%;
-  border-top: 1px solid #5b6a70;
-  padding-top: 4px;
-}
-.pinrow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 12px;
-  align-items: baseline;
-}
 .pin {
   font:
     12.5px/1.6 ui-monospace,
@@ -516,12 +505,6 @@ tr.why td {
   }
   header .worth {
     display: none;
-  }
-  #pins {
-    padding-top: 2px;
-  }
-  .pinrow {
-    gap: 0 8px;
   }
   .pin {
     line-height: 1.45;
@@ -862,7 +845,7 @@ main.desk {
   border-color: #8d9a9c;
 }
 .toast {
-  bottom: 78px;
+  bottom: calc(var(--foot, 64px) + 14px);
 }
 .look {
   display: grid;
@@ -1054,15 +1037,6 @@ main.desk {
   .rowbtns .cells.jobs.n2 {
     grid-template-columns: 1.4fr 1fr;
   }
-  header .pinrow.now,
-  header .pinrow.nxt {
-    display: none;
-  }
-  header.on-plane .now,
-  header.on-buy .now,
-  header.on-next .nxt {
-    display: flex;
-  }
   .feature .what {
     font-size: 13px;
   }
@@ -1223,19 +1197,20 @@ header {
     0 -3px 0 #fff,
     0 -7px 0 var(--ink);
 }
-#pins {
-  border-color: #7f8fe0;
-  font-size: 15px;
-}
 .pin {
   font-size: 14px;
 }
 .pin.ok {
-  color: #b5f5b0;
+  color: var(--green);
 }
-.pin.short,
+.pin.short {
+  color: var(--red);
+}
 .alarm {
   color: #ffc0ad;
+}
+.gobar .fine {
+  color: #b5f5b0;
 }
 header .year b {
   color: var(--gold);
@@ -1394,9 +1369,6 @@ header .year b {
   }
   .pin {
     font-size: 12.5px;
-  }
-  #pins {
-    font-size: 13px;
   }
   .visitor {
     gap: 8px;
@@ -1700,7 +1672,7 @@ line.web.hot {
 }
 .stage {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
   align-items: center;
 }
@@ -1714,7 +1686,8 @@ line.web.hot {
 .corner .bloat svg {
   display: block;
   width: auto;
-  height: 92px;
+  width: 100%;
+  aspect-ratio: 100 / 66;
   margin: 0 auto;
 }
 /* Planes are drawn nose left, so the one on the left turns round. */
@@ -1765,10 +1738,6 @@ line.web.hot {
   border-left: 6px solid var(--gold);
 }
 .whatif {
-  /* It stays in sight, just above the bar, while the list scrolls. */
-  position: sticky;
-  bottom: 82px;
-  z-index: 2;
   min-height: 3.6em;
   margin: 8px 0;
   padding: 5px 10px;
@@ -1787,9 +1756,6 @@ line.web.hot {
     grid-column: 1 / -1;
     grid-row: 2;
   }
-  .corner .bloat svg {
-    height: 60px;
-  }
   .corner dl {
     font-size: 12px;
   }
@@ -1801,11 +1767,241 @@ line.web.hot {
     max-width: 280px;
   }
   .whatif {
-    bottom: 66px;
     font-size: 13.5px;
     min-height: 5.4em;
   }
 }
-.ringsays {
-  margin: 2px 0;
+
+/* The comparison is a screen, and its tabs only change what's on it. Everything that's pressed to do something is underneath. */
+.screen {
+  background: var(--night);
+  padding: 0 7px 7px;
+  box-shadow: var(--pix);
+  margin: 2px 2px 10px;
+}
+.bezel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0 18px;
+  color: #fff;
+}
+.bezel h2 {
+  flex: 1;
+  margin: 0;
+  padding: 3px 4px;
+  font-size: 21px;
+}
+.bezel small {
+  font-size: 14px;
+  font-weight: 400;
+}
+.view {
+  display: flex;
+}
+.view button,
+.view button:hover:not(:disabled):not(.main) {
+  margin: 0;
+  min-height: 32px;
+  padding: 3px 12px;
+  background: none;
+  box-shadow: none;
+  color: #c9d1ff;
+}
+.view button:hover:not(.on) {
+  text-decoration: underline;
+}
+.view button.on,
+.view button.on:hover:not(:disabled):not(.main) {
+  background: #f7fcff;
+  color: var(--ink);
+}
+.stage {
+  background: #f7fcff;
+  padding: 6px 8px;
+}
+.mid {
+  text-align: center;
+}
+.mid > p {
+  margin: 2px 0 0;
+}
+.checks {
+  margin: 6px 0 0;
+}
+.pin {
+  display: inline-block;
+  margin-right: 10px;
+}
+.partlist .seg {
+  margin-right: 8px;
+}
+.partlist .seg button {
+  margin: 0;
+}
+/* It stays in sight, just above the bar, while the list scrolls. */
+.console {
+  position: sticky;
+  bottom: calc(var(--foot, 64px) + 14px);
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: stretch;
+  margin: 10px 0;
+}
+.console .whatif {
+  margin: 0;
+}
+.console button {
+  margin: 0;
+}
+.status p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.status .yr {
+  color: var(--gold);
+  font-size: 22px;
+  margin-right: 6px;
+}
+.status {
+  margin-right: auto;
+}
+.phone-only {
+  display: none;
+}
+.coming .odds {
+  font-weight: 400;
+  white-space: nowrap;
+}
+.coming .odds i {
+  color: var(--ink);
+  border-color: #a99bc9;
+}
+.coming .odds .past {
+  background: #d9cdf2;
+}
+.coming .odds .now {
+  background: var(--red);
+  color: #fff;
+}
+@media (max-width: 899px) {
+  .wide-only {
+    display: none;
+  }
+  .phone-only {
+    display: block;
+  }
+  .gobar {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    justify-content: flex-end;
+  }
+  .status {
+    flex: 1 1 200px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 12px;
+  }
+  .status p {
+    font-size: 12.5px;
+  }
+  .status .yr {
+    font-size: 15px;
+    margin-right: 2px;
+  }
+  main.desk {
+    padding-bottom: calc(var(--foot, 56px) + 20px);
+  }
+  .bezel {
+    gap: 0 6px;
+  }
+  .view button,
+  .view button:hover:not(:disabled):not(.main) {
+    padding: 3px 9px;
+  }
+  .stage {
+    padding: 5px;
+  }
+  .console {
+    display: contents;
+  }
+  .console .whatif {
+    position: sticky;
+    bottom: calc(var(--foot, 56px) + 12px);
+    z-index: 2;
+    margin: 10px 0;
+  }
+  .console button {
+    width: 100%;
+  }
+}
+
+.stage {
+  align-items: start;
+}
+.mid .checks {
+  margin: 0;
+  line-height: 1.3;
+}
+.mid .pin {
+  font-size: 12.5px;
+  line-height: 1.35;
+  margin: 0 4px;
+}
+.mid > .fact {
+  font-size: 12.5px;
+}
+.lineup {
+  grid-auto-columns: minmax(118px, 1fr);
+}
+.thumb {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  text-align: left;
+}
+.thumb .spider {
+  flex: none;
+  width: 48px;
+  margin: 0;
+}
+@media (max-width: 899px) {
+  .bezel h2 {
+    font-size: 17px;
+  }
+  .corner dl {
+    font-size: 11.5px;
+  }
+  .corner dl > div {
+    grid-template-columns: 4.5em minmax(0, 1fr) auto;
+  }
+}
+.desk .body {
+  grid-template-columns: minmax(0, 1fr);
+}
+.view.small button,
+.view.small button:hover:not(:disabled):not(.main) {
+  padding: 3px 7px;
+  font-size: 14px;
+  background: none;
+  color: #c9d1ff;
+}
+.view.small button.on,
+.view.small button.on:hover:not(:disabled):not(.main) {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 899px) {
+  .gobar .undo {
+    padding: 4px 8px;
+    font-size: 13px;
+  }
+  .gobar .main,
+  .gobar > p {
+    margin-left: auto;
+  }
 }

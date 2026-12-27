@@ -1,10 +1,10 @@
 /** What the next fight asks for, and how it would go. */
-import { $, fold, n0, span, theirs, them, usd } from '../parts.ts';
+import { fold, n0, span, theirs, them, usd } from '../parts.ts';
 import type { Design, Need, State } from '../../rules/types.ts';
 import * as M from '../../rules/model.ts';
 
 /** What the coming fight asks of a plane, and how near this one is. */
-function asks(g: State, d: Design, year: number): string {
+export function asks(g: State, d: Design, year: number): string {
   const s = M.stats(d),
     has = (i: string) => d.items.includes(i),
     tick = (ok: boolean, t: string) => `<span class="pin ${ok ? 'ok' : 'short'}">${ok ? '✓' : '✗'} ${t}</span>`;
@@ -25,28 +25,10 @@ function asks(g: State, d: Design, year: number): string {
       front: () => tick(M.price(d) <= M.price(M.blank(d.begun, false, d.tech)) * 1.15, 'cheap enough to buy plenty'),
       small: () => tick(ready >= 80, `ready ${ready} of 80`),
     };
-  return M.kinds(g)
+  const lim = M.limit(d);
+  return `<p class="checks">${M.kinds(g)
     .map((n) => asked[n]())
-    .join('');
-}
-/** Pinned under the year, so the numbers a decision turns on are always in sight. */
-export function pins(g: State): string {
-  const o = M.outlook(g),
-    w = (M.isWar(g) ? M.kinds(g) : M.maybe(g)).map((n) => M.NEED[n].where),
-    extra = M.isWar(g) ? [] : M.sworn(g).filter((k) => !M.maybe(g).includes(k)),
-    closed = g.plane.built >= g.plane.plan;
-  const plane = (d: Design, year: number, tag: string, gone = false) => {
-    const p = M.price(d),
-      lim = M.limit(d);
-    return `<div class="pinrow ${d === g.next ? 'nxt' : 'now'}"><b>${d.name}${gone ? '' : ` ${M.mark(d)}`}</b>${tag ? ` <span>${tag}</span>` : ''}${asks(g, d, year)}${gone ? '<span class="pin">line closed</span>' : `<span class="pin ${p > lim ? 'short' : ''}">${usd(p)}${d.plan > M.PLANS.at(-1)! ? `, Congress’s limit ${usd(lim)}` : ''}</span>`}</div>`;
-  };
-  return `<div class="pinrow"><b>${M.isWar(g) ? 'The war' : 'Next crisis'}</b> <span>${w.join(M.isWar(g) ? ' and ' : ' or ')}${extra.map((k) => `, and a ${M.NOUN[k]}`).join('')}</span><span class="pin ${o.lo >= o.sent ? 'ok' : o.hi < o.sent ? 'short' : ''}">yours worth ${span(o.lo, o.hi)} of ${o.sent} ${them(
-    g,
-  )
-    .map((e) => `${e.name}s`)
-    .join(
-      ' or ',
-    )}</span><span class="pin">${$(M.left(g))} left of ${$(M.cash(g))}</span>${g.owed.length ? `<span class="pin ${g.owed.some((o) => o.due <= g.year + 1) ? 'short' : ''}">${g.owed.length} promised, ${g.owed.length > 1 ? 'first ' : ''}by ${Math.min(...g.owed.map((o) => o.due))}</span>` : ''}</div>${plane(g.plane, g.year, '', closed)}${g.next ? plane(g.next, g.ready, `ready ${g.ready}`) : ''}`;
+    .join('')}${d.plan > M.PLANS.at(-1)! ? tick(M.price(d) <= lim, `limit ${usd(lim)}`) : ''}</p>`;
 }
 const KIND: Record<Need, string> = {
   pole: 'Bomber interception',
@@ -55,6 +37,9 @@ const KIND: Record<Need, string> = {
   front: 'Crowded front',
   small: 'Small war',
 };
+/** How likely it is this year, and how that grows with every quiet one. */
+const chance = (g: State) =>
+  `<span class="odds" role="img" aria-label="${M.odds(g)}% chance">${M.ODDS.map((o, i) => `<i class="${i === Math.min(g.quiet, 4) ? 'now' : i < g.quiet ? 'past' : ''}">${o}</i>`).join('')}%</span>`;
 /** The bars, in the box where planes are bought: one for each kind it might be, or for each half of the war. The scale never moves, so only your planes do. */
 export function outlook(g: State): string {
   const o = M.outlook(g),
@@ -95,7 +80,7 @@ export function outlook(g: State): string {
     : extra
       ? `${one} And ${bs.filter((b) => b.join === 'and').length > 1 ? 'the ones' : 'the one'} you claimed, which you have to win too.`
       : one;
-  return `<div class="coming ${cls}" id="outlook"><h3>If ${war ? 'the war' : 'a crisis'} comes this year <span class="fact">${M.odds(g)}% chance</span></h3><p class="verdict ${cls}">${verdict}</p>
+  return `<div class="coming ${cls}" id="outlook"><h3>If ${war ? 'the war' : 'a crisis'} comes this year ${chance(g)}</h3><p class="verdict ${cls}">${verdict}</p>
     <p class="how">${how}</p>${bs.map((b, i) => `${i ? `<p class="join">${b.join}${!war && b.join === 'and' ? ' always' : ''}</p>` : ''}${bar(b)}`).join('')}
     <p class="fact key"><i class="k sure"></i>have <i class="k add"></i>${buying ? `buying ${n0(buying)}` : 'buying'} <i class="k maybe"></i>maybe <i class="k need"></i>needed</p>
     ${fold('them', `They’d send ${o.sent}`, `<p class="fact">${theirs(g, o.sent)}. ${en.map((e) => `${e.name}: ${e.speed} mph, climbs ${n0(e.climb)}`).join('. ')}.</p>`)}${war ? `<p class="hint">${M.hint(M.kinds(g))}</p>` : ''}</div>`;

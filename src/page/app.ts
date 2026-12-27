@@ -8,7 +8,7 @@ import { ending, studied } from './ending.ts';
 import { visitor } from './desk/visitor.ts';
 import { research } from './desk/research.ts';
 import { workshop } from './desk/plane.ts';
-import { outlook, pins, wanted } from './desk/outlook.ts';
+import { outlook, wanted } from './desk/outlook.ts';
 import { clean } from './desk/next.ts';
 import { choose, face, peek } from './desk/versus.ts';
 import { history } from './desk/history.ts';
@@ -162,6 +162,14 @@ function body(g: State, now: number): string {
   if (ui.tab === 'past') return history(g);
   return `${g.quiet ? `<p class="quiet">${['', 'A quiet year. Whitlock says he didn’t care for it.', 'Another quiet year. People have started to whistle.', 'A third quiet year. The whistling has stopped.', 'Four quiet years. Whitlock has bought a boat.'][now]}</p>` : ''}${visitor(g)}${nextLine(g)}`;
 }
+/** The bars stick to the edges of the screen, so everything else has to know how tall they are. */
+function measure(): void {
+  for (const [name, el] of [
+    ['--head', 'header'],
+    ['--foot', '.gobar'],
+  ] as const)
+    document.documentElement.style.setProperty(name, `${document.querySelector<HTMLElement>(el)?.offsetHeight ?? 0}px`);
+}
 function render(): void {
   const g = ui.state;
   if (!g) {
@@ -181,15 +189,15 @@ function render(): void {
     focus = kept && `[data-${kept}="${(was as HTMLElement).dataset[kept]}"]`,
     along = app.querySelector('.lineup')?.scrollLeft ?? 0;
   const now = Math.min(g.quiet, 4);
-  const head = `<header class="on-${ui.tab}"><div class="year"><b>${g.year}</b><span>${['Two crises, then the war', 'One more crisis, then the war', 'The next one is the war'][g.past]}</span></div><div>Chance this year <span class="odds">${M.ODDS.map((o, i) => `<i class="${i === now ? 'now' : i < now ? 'past' : ''}">${o}</i>`).join('')}</span>%</div><div>Your slices ${pips(g.slices, 10, 10 - M.top(g))} <span class="worth">${g.slices} of 10${M.top(g) < 10 ? `, and ${10 - M.top(g)} gone for good` : ''}. Each is worth $${M.worthOf(g)}M a year</span> ${g.slices <= 2 ? '<b class="alarm">At 0 you’re out</b>' : ''}</div>${g.phase === 'desk' ? `<div id="pins">${pins(g)}</div>` : ''}</header>`;
+  const head = `<header class="on-${ui.tab}"><div class="year"><b>${g.year}</b><span>${['Two crises, then the war', 'One more crisis, then the war', 'The next one is the war'][g.past]}</span></div><div>Chance this year <span class="odds">${M.ODDS.map((o, i) => `<i class="${i === now ? 'now' : i < now ? 'past' : ''}">${o}</i>`).join('')}</span>%</div><div>Your slices ${pips(g.slices, 10, 10 - M.top(g))} <span class="worth">${g.slices} of 10${M.top(g) < 10 ? `, and ${10 - M.top(g)} gone for good` : ''}. Each is worth $${M.worthOf(g)}M a year</span> ${g.slices <= 2 ? '<b class="alarm">At 0 you’re out</b>' : ''}</div></header>`;
   app.innerHTML =
     g.phase === 'news'
       ? `${head}<main class="intro">${newsPage(g)}</main>`
-      : `${head}<main class="desk on-${ui.tab}"><div class="tabs" role="tablist">${tabs(g)}</div><div class="side body">${body(g, now)}</div><div class="side buying">${ledger(g)}</div></main><div class="gobar" id="gobar">${goBar(g)}</div>${ui.msg ? `<p class="toast" role="status">${ui.msg}</p>` : ''}`;
+      : `<main class="desk on-${ui.tab}"><div class="tabs" role="tablist">${tabs(g)}</div><div class="side body">${body(g, now)}</div><div class="side buying">${ledger(g)}</div></main><div class="gobar" id="gobar">${goBar(g)}</div>${ui.msg ? `<p class="toast" role="status">${ui.msg}</p>` : ''}`;
   const row = app.querySelector('.lineup');
   if (row) row.scrollLeft = along;
   if (focus) app.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true });
-  document.documentElement.style.setProperty('--head', `${document.querySelector('header')?.offsetHeight ?? 0}px`);
+  measure();
 }
 app.addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLElement>('button');
@@ -288,6 +296,7 @@ const point = (e: Event) => {
   peeked = key;
   peek(ui.state, key);
 };
+addEventListener('resize', measure);
 app.addEventListener('pointerover', point);
 app.addEventListener('focusin', point);
 const grab = (e: Event) => {
@@ -309,7 +318,6 @@ app.addEventListener('input', (e) => {
         : { ...ui.state, save: Number(t.value) };
   document.getElementById('outlook')!.outerHTML = outlook(ui.state);
   document.getElementById('money')!.innerHTML = money(ui.state);
-  document.getElementById('pins')!.innerHTML = pins(ui.state);
   if (t.id === 'order') document.getElementById('many')!.textContent = `${ui.state.order} of ${M.most(ui.state)}`;
   else if (t.id === 'early') document.getElementById('many2')!.textContent = `${ui.state.ahead} of ${M.mostEarly(ui.state)}`;
   else {
@@ -317,6 +325,7 @@ app.addEventListener('input', (e) => {
     document.getElementById('injar')!.innerHTML = injar(ui.state);
   }
   document.getElementById('gobar')!.innerHTML = goBar(ui.state);
+  measure();
   if (t.id === 'early') {
     const w = document.getElementById('wanted');
     if (w) w.innerHTML = wanted(ui.state);

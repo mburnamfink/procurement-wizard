@@ -1,5 +1,6 @@
 /** Two planes, nose to nose: the one being drawn, against anything in service. */
 import { ui } from '../state.ts';
+import { asks } from './outlook.ts';
 import { $, SHORT, about, draw, n0, usd } from '../parts.ts';
 import type { Batch, Design, Need, State } from '../../rules/types.ts';
 import * as M from '../../rules/model.ts';
@@ -31,7 +32,7 @@ export const drawn = (g: State, long: boolean, items: string[]): Design =>
 const made = (g: State, d: Design): Plane => ({
   id: NEW,
   name: d.name,
-  sub: g.next ? `ready in ${g.ready}` : 'not started',
+  sub: g.next ? `ready ${g.ready}` : 'new',
   d,
   b: M.batch(g, d, 1),
   price: M.price(d),
@@ -43,10 +44,10 @@ function planes(g: State, d: Design): Plane[] {
   for (const b of [...g.fleet].reverse()) {
     const name = M.titled(b) + (b.guard ? ' (Guard)' : ''),
       n = g.fleet.filter((x) => M.titled(x) === M.titled(b) && !x.guard === !b.guard).reduce((t, x) => t + x.n, 0);
-    if (!all.some((p) => p.id === name)) all.push({ id: name, name, sub: `${n0(n)} in service`, d: b.d, b, price: M.price(b.d) });
+    if (!all.some((p) => p.id === name)) all.push({ id: name, name, sub: `${n0(n)} flying`, d: b.d, b, price: M.price(b.d) });
   }
   if (!all.some((p) => p.id === M.titled(now)) && g.plane.built < g.plane.plan)
-    all.splice(1, 0, { id: M.titled(now), name: M.titled(now), sub: 'on sale now', d: g.plane, b: now, price: M.price(g.plane) });
+    all.splice(1, 0, { id: M.titled(now), name: M.titled(now), sub: 'on sale', d: g.plane, b: now, price: M.price(g.plane) });
   return all;
 }
 /** The two being compared. Anything that's gone is replaced. */
@@ -88,7 +89,7 @@ const axes = (g: State) => (ui.jobs ? missions(g, ui.perMoney) : performance(g))
 const reach = (v: number) => Math.min(1, Math.max(0, ui.jobs ? Math.sqrt(v / 4) : v / 2));
 
 function spider(ax: Axis[], lines: [Plane, 'a' | 'b' | 'one' | 'ghost'][], big: boolean): string {
-  const W = big ? 330 : 84,
+  const W = big ? 316 : 84,
     H = big ? 290 : 78,
     R = big ? 112 : 36,
     cx = W / 2,
@@ -209,7 +210,7 @@ function stage(g: State, key: string | null): string {
   const fresh = c && (a.id === NEW || b.id === NEW),
     solid = (p: Plane) => (c?.maybe && p.id === NEW ? c.was : p),
     ghost: [Plane, 'ghost'][] = fresh ? [[c.maybe ? c.now : c.was, 'ghost']] : [];
-  return `${corner(a, b, 'a')}<div class="mid">${spider(ax, [[solid(b), 'b'], [solid(a), 'a'], ...ghost], true)}</div>${corner(b, a, 'b')}`;
+  return `${corner(a, b, 'a')}<div class="mid">${spider(ax, [[solid(b), 'b'], [solid(a), 'a'], ...ghost], true)}<p class="fact">${ui.jobs ? 'Ring: one Rival plane. Gold: coming' : `Ring: just good enough for ${when(g)}`}</p>${asks(g, all[0]!.d, when(g))}</div>${corner(b, a, 'b')}`;
 }
 /** What the last thing did, or what the one being pointed at would do, whichever numbers are showing. */
 function whatif(g: State, key: string | null): string {
@@ -240,48 +241,52 @@ export function peek(g: State, key: string | null): void {
 
 const seg = (label: string, buttons: [string, string, boolean][]) =>
   `<div class="seg" role="group" aria-label="${label}">${buttons.map(([data, text, on]) => `<button ${data} aria-pressed="${on}" class="${on ? 'on' : ''}">${text}</button>`).join('')}</div>`;
-export const sizes = () =>
+const sizes = () =>
   seg('Size', [
     ['data-part="light"', 'Light', !ui.long],
     ['data-part="heavy"', 'Heavy', ui.long],
   ]);
-/** What the plots are showing. */
-export const views = () =>
-  seg('What to compare', [
-    ['data-jobs="0"', 'Performance', !ui.jobs],
-    ['data-jobs="1"', 'Missions', ui.jobs],
-  ]) +
-  (ui.jobs
-    ? seg('Counted how', [
-        ['data-money="0"', 'Each plane', !ui.perMoney],
-        ['data-money="1"', `Each ${$(1)}`, ui.perMoney],
-      ])
-    : '');
-/** The two planes, and the row of plots to choose them from. */
-export function versus(g: State): string {
+/** What the screen is showing. These only change the view, so they look like the screen's own tabs, and not like the buttons under it. */
+const view = (label: string, tabs: [string, string, boolean][], cls = '') =>
+  `<div class="view ${cls}" role="group" aria-label="${label}">${tabs.map(([data, text, on]) => `<button ${data} aria-pressed="${on}" class="${on ? 'on' : ''}">${text}</button>`).join('')}</div>`;
+/** The screen: two planes, nose to nose. Under it, the row of plots to choose them from. */
+export function versus(g: State, title: string): string {
   const all = planes(g, drawn(g, ui.long, ui.picks ?? [])),
     [a, b] = pair(all),
     ax = axes(g);
-  return `<p class="fact ringsays">${ui.jobs ? `The dark ring is one of the Rival’s planes in ${when(g)}. Gold is what’s coming.` : `The dark ring is just good enough for ${when(g)}.`}</p>
+  return `<div class="screen"><div class="bezel"><h2>${title}</h2>${
+    ui.jobs
+      ? view(
+          'Counted how',
+          [
+            ['data-money="0"', 'each plane', !ui.perMoney],
+            ['data-money="1"', `each ${$(1)}`, ui.perMoney],
+          ],
+          'small',
+        )
+      : ''
+  }${view('What to show', [
+    ['data-jobs="0"', 'Performance', !ui.jobs],
+    ['data-jobs="1"', 'Missions', ui.jobs],
+  ])}</div><div class="stage" id="stage">${stage(g, null)}</div></div>
     <div class="lineup" role="group" aria-label="Planes to compare">${all
       .map((p) => {
         const cls = p.id === a.id ? 'a' : p.id === b.id ? 'b' : '';
-        return `<button data-face="${p.id}" class="thumb ${cls}" aria-pressed="${!!cls}"><b>${p.name}</b>${spider(ax, [[p, cls || 'one']], false)}<span class="fact">${p.sub}</span></button>`;
+        return `<button data-face="${p.id}" class="thumb ${cls}" aria-pressed="${!!cls}">${spider(ax, [[p, cls || 'one']], false)}<span><b>${p.name}</b><span class="fact">${p.sub}</span></span></button>`;
       })
-      .join('')}</div>
-    <div class="stage" id="stage">${stage(g, null)}</div>`;
+      .join('')}</div>`;
 }
 /** Everything that could go on it. What helps in the coming fight comes first. */
-export function parts(g: State, all: string[]): string {
+export function parts(g: State, all: string[], start: string): string {
   const helps = (id: string) => M.helps(id).some((k) => M.kinds(g).includes(k)),
     owed = (id: string) => g.owed.find((o) => o.id === id),
     order = (id: string) => (owed(id) ? 0 : M.item(id).gun ? 1 : helps(id) ? 2 : 3);
-  return `<div class="partlist">${[...all]
+  return `<div class="under"><div class="partlist">${sizes()}${[...all]
     .sort((x, y) => order(x) - order(y))
     .map((id) => {
       const on = !!ui.picks?.includes(id),
         o = owed(id);
       return `<button data-part="${id}" aria-pressed="${on}" class="${on ? 'on' : ''} ${helps(id) ? 'helps' : ''}">${on ? '✓ ' : ''}${M.item(id).name}${o ? ` <span class="to">Promised by ${o.due}</span>` : ''}</button>`;
     })
-    .join('')}</div><p class="whatif" id="whatif" aria-live="polite">${whatif(g, null)}</p>`;
+    .join('')}</div><div class="console"><p class="whatif" id="whatif" aria-live="polite">${whatif(g, null)}</p>${start}</div></div>`;
 }

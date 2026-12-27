@@ -2,7 +2,7 @@
 import { owed } from './visitor.ts';
 import { outlook, wanted } from './outlook.ts';
 import { ui, unfolded } from '../state.ts';
-import { $, btn, fold, n0, undoBtn, usd } from '../parts.ts';
+import { $, btn, fold, n0, pips, span, undoBtn, usd } from '../parts.ts';
 import type { State } from '../../rules/types.ts';
 import * as M from '../../rules/model.ts';
 
@@ -50,7 +50,7 @@ export function ledger(g: State): string {
         ? `<p class="fact">The ${d.name} line has closed.</p>`
         : `<h3>Buy the ${d.name} ${M.mark(d)}, at ${usd(M.price(d))} <span class="fact" id="many">${g.order} of ${m}</span></h3>
     <div class="slide"><input type="range" min="0" max="${m}" value="${g.order}" id="order" aria-label="How many to buy" ${m ? '' : 'disabled'}><div class="acts">${btn({ t: 'order', n: 0 }, 'None')}${btn({ t: 'order', n: Math.floor(m / 2) }, 'Half')}${btn({ t: 'order', n: m }, 'All')}${undoBtn('order')}</div></div>
-    <p id="wanted">${wanted(g)}</p>`
+    <p id="wanted">${wanted(g)}</p>${d.plan > M.PLANS.at(-1)! ? `<p class="fact ${M.price(d) > M.limit(d) ? 'bad' : ''}">Congress’s limit is ${usd(M.limit(d))} each.</p>` : ''}`
     }
     ${ahead(g)}
     ${jar(g)}
@@ -66,8 +66,14 @@ export function ledger(g: State): string {
     )}
     ${g.owed.length ? owed(g) : ''}</aside>`;
 }
-/** Always at the bottom of the screen: on to next year, or whatever has to be decided first. */
+/** The year, how far off the war is, and the slices. A phone hides the forecast behind a tab, so it gets the numbers here. */
+function status(g: State): string {
+  const o = M.outlook(g),
+    gone = 10 - M.top(g);
+  return `<div class="status"><p><b class="yr">${g.year}</b> ${['Two crises, then the war', 'One more crisis, then the war', 'The next one is the war'][g.past]}</p><p title="Each slice is worth $${M.worthOf(g)}M a year">${pips(g.slices, 10, gone)} ${g.slices} slices of 10${gone ? `<span class="wide-only">, and ${gone} gone for good</span>` : ''}<span class="wide-only">, worth $${M.worthOf(g)}M a year each</span>${g.slices <= 2 ? ' <b class="alarm">At 0 you’re out</b>' : ''}</p><p class="phone-only">${M.odds(g)}% this year. Yours: <b class="${o.lo >= o.sent ? 'fine' : o.hi < o.sent ? 'alarm' : ''}">${span(o.lo, o.hi)} of ${o.sent}</b></p></div>`;
+}
+/** Always at the bottom of the screen: where things stand, and on to next year or whatever has to be decided first. */
 export function goBar(g: State): string {
   const no = M.refuse(g, { t: 'submit' });
-  return `${ui.today.length ? `<button class="undo" data-reset>Start ${g.year} again</button>` : '<span></span>'}${no ? `${ui.tab === 'door' ? `<p><b>${no}</b></p>` : `<button class="main big" data-tab="door" data-top>${no}</button>`}` : `<button class="main big" id="go" data-act='{"t":"submit"}'>${goLabel(g)}</button>`}`;
+  return `${status(g)}${ui.today.length ? `<button class="undo" data-reset>Start ${g.year} again</button>` : ''}${no ? `${ui.tab === 'door' ? `<p><b>${no}</b></p>` : `<button class="main big" data-tab="door" data-top>${no}</button>`}` : `<button class="main big" id="go" data-act='{"t":"submit"}'>${goLabel(g)}</button>`}`;
 }
