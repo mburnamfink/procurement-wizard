@@ -10,6 +10,7 @@
     "dev": "vite",
     "prototype": "vite --open /prototype/spiral/",
     "build": "tsc --noEmit && vite build && node tools/build-single.mjs",
+    "build:spiral": "node tools/build-spiral.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check": "npm test && npm run build",
