@@ -10,7 +10,7 @@ Throwaway. Run `npm run prototype`. Rules are in `model.ts`, the page is in `mai
 
 **Art:** the plane is drawn from above (`art-top.ts`). To go back to the side view, change `ART` in `main.ts` to `'side'`, or add `?art=side` to the address to compare.
 
-**Twenty-second version (rules 22):** heavy planes have a purpose. In rules 21 a plain heavy clean sheet was worth 12 to 56% less per dollar in four of the five wars, and a light one with tanks and racks matched it in the Long Way. Heavy planes now get 20% more thrust than light ones (was 10%), radar worth 1.6 times as much against bombers, 5,000 lb of racks (light ones get 2,500), and half the downtime from gadgets. Load now counts up to twice what's needed (was 1.3 times), so the Long Way is harder to make up for it. Wins over 240 campaigns (`npm run sim:spiral`):
+**Twenty-second version (rules 22, published as v0.2):** heavy planes have a purpose. In rules 21 a plain heavy clean sheet was worth 12 to 56% less per dollar in four of the five wars, and a light one with tanks and racks matched it in the Long Way. Heavy planes now get 20% more thrust than light ones (was 10%), radar worth 1.6 times as much against bombers, 5,000 lb of racks (light ones get 2,500), and half the downtime from gadgets. Load now counts up to twice what's needed (was 1.3 times), so the Long Way is harder to make up for it. Wins over 240 campaigns (`npm run sim:spiral`):
 
 | Bot | Rules 21 | Rules 22 | Heavy planes drawn |
 |---|---|---|---|

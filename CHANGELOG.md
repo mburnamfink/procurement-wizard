@@ -6,6 +6,8 @@ Each version is a git tag, so an old one can always be played: `git checkout v0.
 
 ## Unreleased
 
+## v0.2 (2026-12-26)
+
 Rules 22. Logs from v0.1 only replay on v0.1.
 
 - **Clearer wording.** "Somebody is still standing in your doorway" is now "You still have a decision to make", and pressing it takes you to the decision. A playtester couldn't tell what the old line meant.
