@@ -239,6 +239,10 @@ function changes(seed: number, plan: Plan): Change[] {
         alter(`you’d made the ${nm} ${begun.long ? 'light' : 'heavy'}`, (ys) => {
           ys[i]!.acts = ys[i]!.acts.map((a) => (a.t === 'clean' ? { ...a, long: !a.long } : a));
         });
+        if (begun.old || M.aged(s))
+          alter(`you’d made the ${nm} ${begun.old ? 'the latest thing' : 'a previous-generation plane'}`, (ys) => {
+            ys[i]!.acts = ys[i]!.acts.map((a) => (a.t === 'clean' ? { ...a, old: !a.old } : a));
+          });
         for (const { id } of M.ITEMS.filter((x) => x.inquiry))
           if (!begun.items.includes(id) && M.since(s, id) <= s.year)
             alter(`you’d designed ${M.low(M.item(id).name)} into the ${nm}`, (ys) => {

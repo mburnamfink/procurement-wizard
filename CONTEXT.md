@@ -87,6 +87,14 @@ _Avoid_: Model year, Mark, Batch
 How many of every 100 planes can fly on a given day. Gadgets, bigger engines, faults and overloading lower it.
 _Avoid_: Reliability, availability, serviceability
 
+**Precision**:
+How many of every 100 bombs hit. Fast planes have less of it.
+_Avoid_: Accuracy, CEP
+
+**Previous Generation**:
+A new plane drawn around the engine and airframe of five years before, with today's Gadgets. Congress buys fewer of them.
+_Avoid_: Export version, Simple, low-end
+
 **Hangar Queen**:
 A plane with so much fitted that it's hardly ever Ready.
 

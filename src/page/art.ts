@@ -193,6 +193,18 @@ export function pixelPlane(d: Design): string {
     both((k) => {
       for (const s of [0.36, 0.5]) g.rect((lead(span * s) + trail(span * s)) / 2, Y + span * s * k - 1, 2, 2, LINE);
     });
+  if (has('flaps'))
+    both((k) =>
+      g.poly(
+        [
+          [trail(span * 0.3) - 4, Y + span * 0.3 * k],
+          [trail(span * 0.68) - 4, Y + span * 0.68 * k],
+          [trail(span * 0.68), Y + span * 0.68 * k],
+          [trail(span * 0.3), Y + span * 0.3 * k],
+        ],
+        WHITE,
+      ),
+    );
   if (has('hardy'))
     both((k) => {
       const x = Math.round((lead(span * 0.42) + trail(span * 0.42)) / 2) + 3,

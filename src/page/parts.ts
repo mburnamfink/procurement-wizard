@@ -92,6 +92,7 @@ function detail(g: State, a: Act): string {
     d(p.radius, q.radius, 'miles'),
     Math.abs(q.turn - p.turn) >= 0.1 ? `${q.turn > p.turn ? '+' : '−'}${Math.abs(q.turn - p.turn).toFixed(1)} turn` : '',
     d(p.load, q.load, 'lb load'),
+    d(p.precise * 100, q.precise * 100, 'in 100 bombs hit'),
     d(p.ready * 100, q.ready * 100, 'ready'),
     sup
       ? `${sup > 0 ? '+' : '−'}${slices(Math.abs(sup))}, <b class="${sup > 0 ? 'good' : 'bad'}">$${Math.round(Math.abs(sup) * M.worthOf(g))}M a year ${sup > 0 ? 'more' : 'less'}</b>`
@@ -122,7 +123,7 @@ export function stats(d: Design): string {
     lim = M.limit(d);
   return `<div class="stats"><div><span>Speed</span><b>${s.speed}</b><span>mph</span></div><div><span>Climb</span><b>${n0(s.climb)}</b><span>feet a minute</span></div><div><span>Range</span><b>${s.radius}</b><span>miles out</span></div>
     <div><span>Weight, empty</span><b class="${over > 0 ? 'bad' : ''}">${n0(d.weight)}</b><span>${over > 0 ? 'lb. Overloaded: each pound added needs another' : `lb, of ${n0(d.frame)}`}</span></div><div><span>Turn</span><b>${s.turn}</b><span>degrees a second</span></div>
-    <div><span>Load</span><b>${n0(s.load)}</b><span>lb of bombs</span></div><div><span>Ready</span><b class="${s.ready < 0.6 ? 'bad' : ''}">${Math.round(s.ready * 100)}</b><span>of 100 can fly</span></div>
+    <div><span>Load</span><b>${n0(s.load)}</b><span>lb. ${Math.round(s.precise * 100)} in 100 hit</span></div><div><span>Ready</span><b class="${s.ready < 0.6 ? 'bad' : ''}">${Math.round(s.ready * 100)}</b><span>of 100 can fly</span></div>
     <div><span>Price each</span><b class="${p > lim ? 'bad' : ''}">${usd(p)}</b><span>${d.plan > M.PLANS.at(-1)! ? `limit ${usd(lim)}` : 'can’t be cut further'}</span></div></div>
     <p class="fact">In the hangar because of: ${M.downtime(d)
       .slice(0, 5)

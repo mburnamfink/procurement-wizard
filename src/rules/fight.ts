@@ -1,6 +1,6 @@
 /** Fighting: who gets there, what each is worth, how the fleet is split between fights, and who's lost. */
 import { EARLY } from '../content/economy.ts';
-import { climbNeeded, EVEN, FAR, loadNeeded, RIVALS } from '../content/wars.ts';
+import { climbNeeded, EVEN, FAR, loadNeeded, PRECISE, RIVALS, SMALL_LOAD } from '../content/wars.ts';
 import { batch, item, times, titled, total, works } from './plane.ts';
 import type { Batch, Design, Need, Report, Row, State, Stats } from './types.ts';
 import { crisis, fronts, isWar, parts } from './war.ts';
@@ -55,14 +55,17 @@ function versus(b: Stats & { items: string[]; d?: Design }, needs: Need[], i: nu
     climb = (b.climb / e.climb) ** 0.4,
     turn = b.turn / e.turn,
     gun = b.kills[0] / e.kills,
-    tough = times(b, (i) => i.tough);
+    tough = times(b, (i) => i.tough),
+    hits = b.precise / PRECISE.share;
   const any = speed ** 2 * climb * turn * gun * tough;
   const each: Record<Need, number> = {
     pole: speed ** 1.5 * (b.d?.long ? times(b, (i) => i.onHeavy) : 1) * (b.kills[1] / e.kills) * tough,
     dogfight: speed ** 1.5 * turn ** 2.5 * climb * gun * tough,
     long: any ** 0.5 * Math.max(0.25, Math.min(2, b.load / loadNeeded(year))),
-    front: any ** 0.4,
-    small: 1,
+    // Some air combat, because their fighters are there too. Then it's bombs on target, and getting home.
+    front: any ** 0.25 * (hits * Math.min(2, b.load / loadNeeded(year))) ** 0.5 * times(b, (i) => i.low),
+    // Nobody to fight, and not much to carry.
+    small: hits * Math.min(1, b.load / SMALL_LOAD),
   };
   return needs.reduce((t, n) => t * each[n] * EVEN[n], 1) ** (1 / needs.length);
 }

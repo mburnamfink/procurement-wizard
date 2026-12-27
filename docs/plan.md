@@ -64,6 +64,10 @@ Bot results and their limits are in [rules.md](rules.md#10-how-well-its-balanced
 
 [reorganization.md](reorganization.md) has it.
 
+## The next era
+
+The 1960s will be added as one big step, not a gadget at a time. Precision is there for its guided weapons to improve: laser designators, FLIR and moving-map navigation (the owner's list, 2026-12-27).
+
 ## Decisions for the owner
 
 ADRs 0001, 0004, 0007, 0015 to 0018 and 0023 are still proposed. Act One was built as if they were accepted.

@@ -98,6 +98,10 @@ export interface Item {
   turn?: { over: number; fast: number; slow: number };
   /** Multiplies everything one is worth in a fight, and what's lost in one. */
   tough?: number; losses?: number;
+  /** Multiplies what one is worth on the crowded front, where everybody on the ground is shooting. */
+  low?: number;
+  /** Multiplies the share of bombs that hit. */
+  precise?: number;
   /** Multiplies the days lost to everything, or only to equipment. */
   repairs?: number; gadgets?: number;
   /** Pounds added to what the frame takes. */
@@ -138,6 +142,16 @@ export const ITEMS: Item[] = [
     card: 'Guns replaced with twenty-four rockets, which go everywhere, and so include the target.',
     no: 'Mr. Lyle isn’t hurt. Mr. Lyle says the Navy has a very large field.',
     later: 'Mr. Lyle marks out a football field in your car park.',
+  },
+  {
+    id: 'flaps', name: 'Blown flaps', from: 1955, lb: 350, each: 45000, dev: 8, hangar: 4,
+    helps: ['small', 'front'], inquiry: true, precise: 1.6,
+    good: 'Flies slowly when it needs to, so 6 bombs in 10 more hit', bad: 'Hard to keep working. Does nothing in the air',
+    who: 'okafor', by: 'Maj. Okafor',
+    say: '“We sent forty after a bridge. The bridge is *fine*. I’d like them to slow down, and look at it.”',
+    card: 'Given flaps that blow engine air over the wing, so that it could slow down and look at a bridge.',
+    no: 'The Major sends you a postcard of the bridge.',
+    later: 'The Major says the bridge isn’t going anywhere, and that this is the complaint.',
   },
   {
     id: 'gatling', name: 'A Gatling gun', from: 1956, lb: 600, each: 130000, dev: 12, hangar: 4,
@@ -221,8 +235,8 @@ export const ITEMS: Item[] = [
   },
   {
     id: 'armor', name: 'Armor', from: 1949, lb: 400, each: 8000, dev: 1, hangar: 1,
-    helps: [], depot: true, tough: 1.1, losses: 0.5,
-    good: 'Wins 1 more fight in 10, and half as many are lost in a crisis',
+    helps: ['front'], depot: true, inquiry: true, tough: 1.1, losses: 0.5, low: 1.25,
+    good: 'Wins 1 more fight in 10, or 3 in 10 on a crowded front, and half as many are lost in a crisis',
     who: 'okafor', by: 'Maj. Okafor',
     say: '“They shoot from behind. I raised it in a meeting. Everyone in the meeting had their back to a *wall*.”',
     card: 'Given armor behind the seat, at the request of the people in it.',

@@ -18,8 +18,9 @@ export const ui = {
   /** What's ticked for the next plane, and whether it's heavy. */
   picks: null as string[] | null,
   long: false,
+  old: false,
   /** The last thing pressed on the next plane, and how the plane was before it. `fresh` until the pointer goes somewhere else. */
-  done: null as { key: string; long: boolean; items: string[]; fresh: boolean } | null,
+  done: null as { key: string; long: boolean; old: boolean; items: string[]; fresh: boolean } | null,
   /** The two planes being compared, left and right, and by what. */
   pair: null as [string, string] | null,
   jobs: false,

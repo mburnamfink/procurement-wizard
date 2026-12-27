@@ -1,7 +1,7 @@
 /** What a campaign is made of, and everything a player can do to it. */
 
 /** Raise this when a change breaks old logs. */
-export const RULES = 30;
+export const RULES = 31;
 /** The kinds of war. Each is a real one: NORAD, Korea, Vietnam, the German war that never came, and Malaya or Algeria. */
 export type Need = 'pole' | 'dogfight' | 'long' | 'front' | 'small';
 export type Who =
@@ -23,6 +23,8 @@ export interface Design {
   tech: number;
   /** How far gadgets had come when it was begun, in years since 1949. Research adds to it. */
   gadgetry: number;
+  /** Drawn around the engine and airframe of some years before. */
+  old?: boolean;
   long: boolean;
   retool: number;
   marks: number;
@@ -42,7 +44,7 @@ export interface Design {
   asked: string[];
   warned?: boolean;
 }
-/** `turn` is degrees a second, `load` is pounds of bombs, and `ready` is the share that can fly on a given day. */
+/** `turn` is degrees a second, `load` is pounds of bombs, `precise` is the share of them that hit, and `ready` is the share that can fly on a given day. */
 export interface Stats {
   speed: number;
   climb: number;
@@ -51,6 +53,7 @@ export interface Stats {
   gun: string;
   turn: number;
   load: number;
+  precise: number;
   ready: number;
 }
 export interface Batch extends Stats {
@@ -189,7 +192,7 @@ export type Act =
   | { t: 'order'; n: number }
   | { t: 'scrap'; v: string; no: string[] }
   | { t: 'guard'; v: string }
-  | { t: 'clean'; long: boolean; items: string[] }
+  | { t: 'clean'; long: boolean; old?: boolean; items: string[] }
   | { t: 'refit'; id: string; v?: string }
   | { t: 'early'; n: number }
   | { t: 'save'; n: number }

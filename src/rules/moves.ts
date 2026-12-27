@@ -1,6 +1,6 @@
 /** Everything a player can do. `refuse` says why not, and `act` does it to a copy. */
 import { ENGINES, type Gun, type Item, ITEMS, PEOPLE } from '../content/developments.ts';
-import { CLEAN, DEPOT, NAMES, YEARS } from '../content/economy.ts';
+import { AGAIN, CLEAN, DEPOT, NAMES, YEARS } from '../content/economy.ts';
 import { POACHERS } from '../content/services.ts';
 import { FIGHT } from '../content/wars.ts';
 import { canEarly, certain, labCost, left, most, mostEarly, mostSave, nextBreak, slice } from './money.ts';
@@ -19,7 +19,7 @@ import {
   low,
   some,
   stats,
-  techAt,
+  techFor,
   gadgetryAt,
   pounds,
   since,
@@ -340,7 +340,8 @@ export function act(prev: State, a: Act): State {
       const was = s.plane;
       slice(s, -cleanCost(a.items));
       s.next = {
-        ...blank(s.year, a.long, techAt(s.breaks, s.year)),
+        ...blank(s.year, a.long, techFor(s, a.old)),
+        ...(a.old ? { old: true, plan: AGAIN } : {}),
         gadgetry: gadgetryAt(s),
         name: NAMES[NAMES.indexOf(was.name) + 1] ?? 'Last',
       };

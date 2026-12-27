@@ -31,6 +31,8 @@ export {
   aboard,
   low,
   mark,
+  techFor,
+  aged,
   titled,
   batch,
 } from './plane.ts';

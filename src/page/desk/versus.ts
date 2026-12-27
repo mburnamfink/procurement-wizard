@@ -27,8 +27,15 @@ const low = (t: string) => t[0]!.toLowerCase() + t.slice(1);
 const when = (g: State) => (g.next ? g.ready : g.year + M.YEARS);
 
 /** The next plane with these things on it, whether or not it can be started this year. */
-export const drawn = (g: State, long: boolean, items: string[]): Design =>
-  g.next ?? M.act({ ...g, fixed: null }, { t: 'clean', long, items }).next ?? M.blank(g.year, long);
+interface Sheet {
+  long: boolean;
+  old: boolean;
+  items: string[];
+}
+/** What's chosen on the page now. */
+export const now = (): Sheet => ({ long: ui.long, old: ui.old, items: ui.picks ?? [] });
+export const drawn = (g: State, x: Sheet): Design =>
+  g.next ?? M.act({ ...g, fixed: null }, { t: 'clean', ...x }).next ?? M.blank(g.year, x.long);
 const made = (g: State, d: Design): Plane => ({
   id: NEW,
   name: d.name,
@@ -69,6 +76,7 @@ function performance(g: State): Axis[] {
     { name: 'Turn', of: (p) => p.b.turn / foe.turn, say: (p) => `${p.b.turn.toFixed(1)}°/s` },
     { name: 'Gun', of: (p) => p.b.kills[0] / gun, say: (p) => p.b.kills[0].toFixed(2) },
     { name: 'Load', of: (p) => p.b.load / M.loadNeeded(y), say: (p) => `${n0(p.b.load)} lb` },
+    { name: 'Bombs hit', of: (p) => p.b.precise / M.PRECISE.share, say: (p) => `${Math.round(p.b.precise * 100)} in 100` },
     { name: 'Range', of: (p) => p.b.radius / M.FAR, say: (p) => `${n0(p.b.radius)} miles` },
     { name: 'Ready', of: (p) => p.b.ready / 0.8, say: (p) => `${Math.round(p.b.ready * 100)} in 100` },
   ];
@@ -141,28 +149,33 @@ function spider(ax: Axis[], lines: [Plane, 'a' | 'b' | 'one' | 'ghost'][], big: 
 }
 
 /** What's ticked once this is pressed. One main weapon fits, a thing brings what it needs, and what can't work without it goes with it. */
-function press(key: string): { long: boolean; items: string[] } {
-  const was = ui.picks ?? [];
-  if (key === 'light' || key === 'heavy') return { long: key === 'heavy', items: was };
+const LABELS: Record<string, string> = { light: 'Light', heavy: 'Heavy', new: 'New', old: 'Previous generation' };
+function press(key: string): Sheet {
+  const x = now();
+  if (key === 'light' || key === 'heavy') return { ...x, long: key === 'heavy' };
+  if (key === 'new' || key === 'old') return { ...x, old: key === 'old' };
   const it = M.item(key);
-  if (was.includes(key)) return { long: ui.long, items: was.filter((x) => x !== key && M.item(x).needs !== key) };
+  if (x.items.includes(key)) return { ...x, items: x.items.filter((i) => i !== key && M.item(i).needs !== key) };
   return {
-    long: ui.long,
-    items: [...was.filter((x) => !(it.gun && M.item(x).gun)), ...(it.needs && !was.includes(it.needs) ? [it.needs] : []), key],
+    ...x,
+    items: [...x.items.filter((i) => !(it.gun && M.item(i).gun)), ...(it.needs && !x.items.includes(it.needs) ? [it.needs] : []), key],
   };
 }
+/** Whether pressing it would change nothing, because that half of a switch is on already. */
+const idle = (key: string) => key === (ui.long ? 'heavy' : 'light') || key === (ui.old ? 'old' : 'new');
 /** Presses it, and remembers how things were, so that the page can go on showing what changed. */
 export function choose(key: string): void {
-  if ((key === 'light' && !ui.long) || (key === 'heavy' && ui.long)) return;
-  const next = press(key);
-  ui.done = { key, long: ui.long, items: ui.picks ?? [], fresh: true };
-  ui.long = next.long;
-  ui.picks = next.items;
+  if (idle(key)) return;
+  const x = press(key);
+  ui.done = { key, ...now(), fresh: true };
+  ui.long = x.long;
+  ui.old = x.old;
+  ui.picks = x.items;
   if (ui.pair && !ui.pair.includes(NEW)) ui.pair = [NEW, ui.pair[1]];
 }
 /** Puts a plane on the right. The one already there moves to the left. */
 export function face(g: State, id: string): void {
-  const [a, b] = pair(planes(g, drawn(g, ui.long, ui.picks ?? [])));
+  const [a, b] = pair(planes(g, drawn(g, now())));
   ui.pair = id === a.id || id === b.id ? [b.id, a.id] : [a.id, id];
 }
 
@@ -176,21 +189,20 @@ interface Change {
 }
 function change(g: State, key: string | null): Change | null {
   if (g.next) return null;
-  const now = made(g, drawn(g, ui.long, ui.picks ?? [])),
+  const is = made(g, drawn(g, now())),
     done = ui.done;
   if (key && !(done?.fresh && done.key === key)) {
-    const p = press(key);
-    if (p.long === ui.long && p.items === ui.picks) return null;
-    return { was: now, now: made(g, drawn(g, p.long, p.items)), key, on: !ui.picks?.includes(key), maybe: true };
+    if (idle(key)) return null;
+    return { was: is, now: made(g, drawn(g, press(key))), key, on: !ui.picks?.includes(key), maybe: true };
   }
-  return done && { was: made(g, drawn(g, done.long, done.items)), now, key: done.key, on: !done.items.includes(done.key), maybe: false };
+  return done && { was: made(g, drawn(g, done)), now: is, key: done.key, on: !done.items.includes(done.key), maybe: false };
 }
 const percent = (now: number, was: number) => (was ? Math.round((now / was - 1) * 100) : now ? 100 : 0);
 const signed = (n: number, better = n > 0) => `<b class="${better ? 'good' : 'bad'}">${n > 0 ? '+' : '−'}${Math.abs(n)}%</b>`;
 
 function stage(g: State, key: string | null): string {
   const c = change(g, key),
-    all = planes(g, c?.now.d ?? drawn(g, ui.long, ui.picks ?? [])),
+    all = planes(g, c?.now.d ?? drawn(g, now())),
     [a, b] = pair(all),
     ax = axes(g);
   const corner = (p: Plane, q: Plane, cls: 'a' | 'b') => {
@@ -216,8 +228,8 @@ function stage(g: State, key: string | null): string {
 function whatif(g: State, key: string | null): string {
   const c = change(g, key);
   if (!c) return '<span class="fact">Point at something to see what it would do. Press it to put it on, or to take it off.</span>';
-  const size = c.key === 'light' || c.key === 'heavy',
-    it = size ? null : M.item(c.key),
+  const label = LABELS[c.key],
+    it = label ? null : M.item(c.key),
     list = [...performance(g), ...missions(g, false).filter((x) => x.hot)]
       .map((x) => [low(x.name), percent(x.of(c.now), x.of(c.was))] as const)
       .filter(([, by]) => by)
@@ -225,10 +237,12 @@ function whatif(g: State, key: string | null): string {
     price = percent(c.now.price, c.was.price),
     brought = c.on && it?.needs && !c.was.d.items.includes(it.needs) ? ` and ${low(M.item(it.needs).name)}` : '';
   const verb = c.maybe ? (c.on ? 'With' : 'Without') : c.on ? '✓ Added' : '✓ Took off',
-    title = size ? (c.key === 'heavy' ? 'Heavy' : 'Light') : `${verb} ${low(it!.name)}${brought}`;
+    title = label ? `${c.maybe ? '' : '✓ '}${label}` : `${verb} ${low(it!.name)}${brought}`;
   return `<b>${title}:</b> ${[...list, ...(price ? [`price ${signed(price, price < 0)}`] : []), ...(it?.gift ? [`<b class="${c.on ? 'good' : 'bad'}">${c.on ? '+' : '−'}${slices(it.gift)}</b> when you start it`] : [])].join(', ') || 'none of these numbers change'}.${
-    it ? ` <span class="fact">${about(c.key)}. ${n0(M.pounds(c.now.d, c.key))} lb, ${usd(M.each(c.now.d, c.key))}.</span>` : ''
-  }`;
+    c.key === 'old'
+      ? ` <span class="fact">The engine and airframe of ${M.BACK} years ago, with this year’s gadgets. Congress will only buy ${M.AGAIN}.</span>`
+      : ''
+  }${it ? ` <span class="fact">${about(c.key)}. ${n0(M.pounds(c.now.d, c.key))} lb, ${usd(M.each(c.now.d, c.key))}.</span>` : ''}`;
 }
 /** Shows what something would do without redrawing the page, so that nothing moves under the pointer. */
 export function peek(g: State, key: string | null): void {
@@ -241,17 +255,23 @@ export function peek(g: State, key: string | null): void {
 
 const seg = (label: string, buttons: [string, string, boolean][]) =>
   `<div class="seg" role="group" aria-label="${label}">${buttons.map(([data, text, on]) => `<button ${data} aria-pressed="${on}" class="${on ? 'on' : ''}">${text}</button>`).join('')}</div>`;
-const sizes = () =>
+const switches = (g: State) =>
   seg('Size', [
-    ['data-part="light"', 'Light', !ui.long],
-    ['data-part="heavy"', 'Heavy', ui.long],
-  ]);
+    ['data-part="light"', LABELS.light!, !ui.long],
+    ['data-part="heavy"', LABELS.heavy!, ui.long],
+  ]) +
+  (M.aged(g) || ui.old
+    ? seg('Engine and airframe', [
+        ['data-part="new"', LABELS.new!, !ui.old],
+        ['data-part="old"', LABELS.old!, ui.old],
+      ])
+    : '');
 /** What the screen is showing. These only change the view, so they look like the screen's own tabs, and not like the buttons under it. */
 const view = (label: string, tabs: [string, string, boolean][], cls = '') =>
   `<div class="view ${cls}" role="group" aria-label="${label}">${tabs.map(([data, text, on]) => `<button ${data} aria-pressed="${on}" class="${on ? 'on' : ''}">${text}</button>`).join('')}</div>`;
 /** The screen: two planes, nose to nose. Under it, the row of plots to choose them from. */
 export function versus(g: State, title: string): string {
-  const all = planes(g, drawn(g, ui.long, ui.picks ?? [])),
+  const all = planes(g, drawn(g, now())),
     [a, b] = pair(all),
     ax = axes(g);
   return `<div class="screen"><div class="bezel"><h2>${title}</h2>${
@@ -281,7 +301,7 @@ export function parts(g: State, all: string[], start: string): string {
   const helps = (id: string) => M.helps(id).some((k) => M.kinds(g).includes(k)),
     owed = (id: string) => g.owed.find((o) => o.id === id),
     order = (id: string) => (owed(id) ? 0 : M.item(id).gun ? 1 : helps(id) ? 2 : 3);
-  return `<div class="under"><div class="partlist">${sizes()}${[...all]
+  return `<div class="under"><div class="partlist">${switches(g)}${[...all]
     .sort((x, y) => order(x) - order(y))
     .map((id) => {
       const on = !!ui.picks?.includes(id),

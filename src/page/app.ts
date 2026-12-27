@@ -47,6 +47,7 @@ function go(a: Act): void {
     ui.done = null;
     ui.pair = null;
     ui.long = false;
+    ui.old = false;
     ui.tab = 'door';
   }
   if (ui.state.phase === 'end') study();
@@ -216,6 +217,7 @@ app.addEventListener('click', (e) => {
     ui.done = null;
     ui.pair = null;
     ui.long = false;
+    ui.old = false;
     ui.tab = 'door';
     render();
     scrollTo(0, 0);
@@ -244,6 +246,7 @@ app.addEventListener('click', (e) => {
     ui.done = null;
     ui.pair = null;
     ui.long = false;
+    ui.old = false;
     render();
     scrollTo(0, 0);
   } else if ('copy' in b.dataset) {

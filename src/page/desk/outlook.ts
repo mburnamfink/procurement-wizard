@@ -10,6 +10,8 @@ export function asks(g: State, d: Design, year: number): string {
     tick = (ok: boolean, t: string) => `<span class="pin ${ok ? 'ok' : 'short'}">${ok ? '✓' : '✗'} ${t}</span>`;
   const e = M.foe(M.guessAt(g, year)[1]),
     ready = Math.round(s.ready * 100),
+    load = () => tick(s.load >= M.loadNeeded(year), `load ${n0(s.load)} of ${n0(M.loadNeeded(year))} lb`),
+    hits = () => tick(s.precise >= M.PRECISE.share - 0.005, `bombs hit ${Math.round(s.precise * 100)} in 100, of ${M.PRECISE.share * 100}`),
     asked: Record<Need, () => string> = {
       pole: () =>
         tick(s.climb >= M.climbNeeded(year), `climb ${n0(s.climb)} of ${n0(M.climbNeeded(year))}`) +
@@ -19,16 +21,14 @@ export function asks(g: State, d: Design, year: number): string {
       dogfight: () =>
         tick(s.turn >= e.turn, `turn ${s.turn} against ${e.turn.toFixed(1)}`) +
         tick(s.speed >= e.speed, `speed ${s.speed} against ${n0(e.speed)}`),
-      long: () =>
-        tick(s.radius >= M.FAR, `${s.radius} of ${M.FAR} miles`) +
-        tick(s.load >= M.loadNeeded(year), `load ${n0(s.load)} of ${n0(M.loadNeeded(year))} lb`),
-      front: () => tick(M.price(d) <= M.price(M.blank(d.begun, false, d.tech)) * 1.15, 'cheap enough to buy plenty'),
-      small: () => tick(ready >= 80, `ready ${ready} of 80`),
+      long: () => tick(s.radius >= M.FAR, `${s.radius} of ${M.FAR} miles`) + load(),
+      front: () => load() + hits() + tick(has('armor'), 'armor'),
+      small: () => tick(ready >= 80, `ready ${ready} of 80`) + hits(),
     };
   const lim = M.limit(d);
-  return `<p class="checks">${M.kinds(g)
-    .map((n) => asked[n]())
-    .join('')}${d.plan > M.PLANS.at(-1)! ? tick(M.price(d) <= lim, `limit ${usd(lim)}`) : ''}</p>`;
+  // Two fights may ask for the same thing.
+  const all = M.kinds(g).flatMap((n) => asked[n]().match(/<span.*?<\/span>/g) ?? []);
+  return `<p class="checks">${[...new Set(all)].join('')}${d.plan > M.PLANS.at(-1)! ? tick(M.price(d) <= lim, `limit ${usd(lim)}`) : ''}</p>`;
 }
 const KIND: Record<Need, string> = {
   pole: 'Bomber interception',

@@ -1,6 +1,7 @@
 /** One design: what it weighs, how it flies, what it costs, and what's fitted to it. */
 import { CORNERS, CREEP, ENGINES, GADGETS, type Gun, type Item, ITEMS, JUMP, LEVELS, PLAIN_GUN } from '../content/developments.ts';
-import { FAULT, FIRST, HEAVY, OVER, PLANS } from '../content/economy.ts';
+import { BACK, FAULT, FIRST, HEAVY, OVER, PLANS } from '../content/economy.ts';
+import { PRECISE } from '../content/wars.ts';
 import type { Batch, Design, Need, State, Stats } from './types.ts';
 
 const BY_ID = new Map(ITEMS.map((i) => [i.id, i]));
@@ -19,6 +20,10 @@ export const at = (xs: number[], tech: number) => {
   return xs[i]! + (xs[i + 1]! - xs[i]!) * (t - i);
 };
 export const techAt = (breaks: number[], year: number) => CREEP * (year - FIRST) + JUMP * breaks.filter((y) => y <= year).length;
+/** The technology a new design gets: this year's, or some years older. */
+export const techFor = (s: State, old = false) => techAt(s.breaks, old ? Math.max(FIRST, s.year - BACK) : s.year);
+/** Whether a previous generation is worth the name yet: some breakthrough has come since. */
+export const aged = (s: State) => techFor(s) - techFor(s, true) > JUMP;
 /** What a gadget adds to the price. The same gadget costs far more on a later, faster plane. */
 export const dearer = (d: Design, id: string) => Math.max(1, at(LEVELS.pound, d.tech) / at(LEVELS.pound, item(id).from - FIRST)) ** 0.75;
 /** What's left of a gadget's weight, price and time in the hangar, on this design. What wins a contest is part of the airframe, so it stays the same. */
@@ -105,14 +110,16 @@ export function stats(d: Design): Stats {
     k = gi && !works(d, gi) ? BLIND : g.kills,
     aim = g.special ? 1 : times(d, (i) => i.aim),
     shot = (n: 0 | 1) => total(d, (i) => i.shot?.[n]);
+  const speed = Math.round(at(LEVELS.wing, d.tech) * (tw / 0.5) ** 0.25);
   return {
-    speed: Math.round(at(LEVELS.wing, d.tech) * (tw / 0.5) ** 0.25),
+    speed,
     climb: Math.round((60000 * tw * tw) / 100) * 100,
     radius: Math.round(((1443 * fuel(d)) / loaded(d)) * (d.engines > 1 ? 0.92 : 1) + total(d, (i) => i.miles)),
     kills: [k[0] * aim + shot(0), k[1] * aim + shot(1)],
     gun: g.name,
     turn,
     load,
+    precise: Math.min(0.95, PRECISE.share * Math.min(1, PRECISE.speed / speed) * times(d, (i) => i.precise)),
     ready: readiness(d),
   };
 }

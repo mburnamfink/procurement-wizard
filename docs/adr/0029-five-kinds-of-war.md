@@ -14,6 +14,8 @@ Crises used to ask for one of four conditions: range, night, high bombers or dir
 | Crowded Front | Germany, the war that never came | Numbers. Quality counts for less |
 | Small War | Malaya, Algeria | Sorties. Quality counts for nothing, and readiness counts three times |
 
+The last two changed in rules 31: see [ADR 0035](0035-precision-and-the-previous-generation.md).
+
 Whitlock hears two possible kinds before each crisis. The last war is the first two crises' kinds at once, in two halves. Half the Rival's force goes to each. The player's planes go where they're most use, which the game works out, and both halves have to be won. Extra worth in one half doesn't help the other.
 
 **Ready** replaces dirt strips. It lowers every plane's worth in every war, so a plane with everything aboard is a Hangar Queen. Easy maintenance wins some of it back, and is heavy, so it isn't always right.

@@ -39,12 +39,15 @@ export function prospects(s: State, d: Design, year: number): { where: string; w
 }
 /** What a war's two kinds mean for what you buy. */
 export function hint(needs: Need[]): string {
-  const crowd = needs.filter((n) => n === 'front' || n === 'small'),
-    fine = needs.filter((n) => n !== 'front' && n !== 'small');
-  if (!fine.length) return 'It’s all about numbers, so it wants a lot of cheap planes. Nobody will ask how fast they were.';
-  if (!crowd.length) return 'None of it is about numbers. A few good planes will do more than a crowd of old ones.';
-  const all = (ks: Need[]) => ks.map((k) => FIGHT[k]).join(' and ');
-  return `You’ll want a lot of cheap planes for ${all(crowd)}, and good ones for ${all(fine)}.`;
+  const WANTS: Record<Need, string> = {
+    pole: 'planes that climb, and find a bomber',
+    dogfight: 'the best fighters you can get',
+    long: 'range, and a big load',
+    front: 'armor, and bombs that hit',
+    small: 'simple planes that fly every day, slowly',
+  };
+  const l = needs.map((k) => `${WANTS[k]} for ${FIGHT[k]}`);
+  return `You’ll want ${l.length > 1 ? `${l.slice(0, -1).join('; ')}; and ${l.at(-1)}` : l[0]}.`;
 }
 /** How each kind of fight would go this year: what's there already, the least and most with this year's order, and what's needed. `join` is how it goes with the one before: or else, or as well. */
 export function bars(s: State): { kind: Need; have: number; lo: number; hi: number; need: number; join: 'or' | 'and' }[] {

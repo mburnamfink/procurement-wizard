@@ -26,6 +26,10 @@ export const JAR = 1;
 /** What the depot charges, as a multiple of what fitting it new would cost. */
 export const DEPOT = 1.5;
 
+/** A previous-generation plane has the engine and airframe there were this many years earlier, and today's gadgets. */
+export const BACK = 5;
+/** How many of one Congress will buy. It feels it has bought this plane already. One of PLANS, so that later cuts work the same. */
+export const AGAIN = 250;
 /** How many planes Congress will buy, then after each cut, and how many times the expected price it puts up with at each. */
 export const PLANS = [800, 600, 400, 250, 120],
   OVER = [1.35, 1.75, 2.3, 3.2, 99];

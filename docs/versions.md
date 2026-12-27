@@ -10,6 +10,15 @@ The balance numbers behind each change, newest first. The game began as a protot
 
 **Art:** two older drawings of the plane were deleted after v0.2, and are in git.
 
+**Thirty-first version (rules 31):** precision, blown flaps and the previous generation ([ADR 0035](adr/0035-precision-and-the-previous-generation.md)). **Not simulated or tested yet**, at the owner's request. One calculation set the 250: with $250M, planes begun in 1956 with the best equipment for each fight in 1958 are worth this much.
+
+| | Dogfight | Bombers | Long way | Crowded front | Small war |
+|---|---|---|---|---|---|
+| New, light | 444 | 761 | 310 | 173 | 76 |
+| New, heavy | 228 | 865 | 492 | 188 | 66 |
+| Previous generation, light | 318 | 418 | 201 | 236 | 206 |
+| Previous generation, heavy | 208 | 520 | 513 | 331 | 226 |
+
 **Thirtieth version (rules 30):** designing in Wings by Earl gives a slice back when the clean sheet starts, so it costs one, not two. It used to give nothing. Waiting for the Senator to ask still gives three. **Not simulated or tested yet**, at the owner's request.
 
 **Twenty-ninth version (rules 29):** each crisis settles half of the war, by how it went ([ADR 0034](adr/0034-the-rival-gets-a-vote.md)). **Not simulated or tested yet**, at the owner's request.
