@@ -21,3 +21,7 @@ header, .gobar { background: var(--night); background-image: linear-gradient(#43
 @media (max-width: 899px) { .tabs { gap: 8px; padding: 3px; } .tabs span { font-size: 12px; } .pin { font-size: 12.5px; } #pins { font-size: 13px; } .visitor { gap: 8px; } .say { font-size: 17px; padding: 8px 10px; } .stats span { font-size: 11px; } }
 @media (max-width: 899px) { table { font-size: 12px; } th, td { padding-right: 3px; } .fight { font-size: 10.5px; display: block; overflow-x: auto; } .fight .fact { font-size: 10.5px; } .panel, .sheetbox { min-width: 0; padding: 12px; } main.desk { padding-left: 4px; padding-right: 4px; } .side { min-width: 0; } }
 @media (min-width: 900px) { .picks { gap: 6px 22px; } .clean .rumor { margin: 6px 0; } .clean .feature .what { font-size: 14px; } }
+.pips .lost { background: repeating-linear-gradient(45deg, #1c2560 0 2px, #7f8fe0 2px 4px); }
+.cells.n4 { grid-template-columns: repeat(4, 1fr); max-width: none; } .cells.n4 .cell { font-size: 13px; gap: 2px; } @media (max-width: 899px) { .cells.n4 { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 900px) { .cells.offer { grid-template-columns: 0.6fr 1.2fr 1.4fr; max-width: none; } } .cells.offer .cell b { white-space: nowrap; }
+@media (max-width: 899px) { .rowbtns:has(.feature) { gap: 7px; } .rowbtns button.feature { margin: 0; } .rowbtns .feature .what { line-height: 1.22; } }

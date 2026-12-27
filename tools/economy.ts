@@ -6,7 +6,7 @@ import type { Design, State } from '../prototype/spiral/model.ts';
 
 /** The average campaign: each breakthrough comes in one of three years, and the Rival's planes within a year either side of these. */
 const BREAKS = [1951, 1954, 1957], ARRIVE = [1952, 1955, 1959], YEARS = Array.from({ length: 13 }, (_, i) => M.FIRST + i);
-const at = (year: number, support = 6): State => ({ ...M.newGame(1), year, breaks: BREAKS, due: BREAKS, arrive: ARRIVE, support });
+const at = (year: number, slices = 6): State => ({ ...M.newGame(1), year, breaks: BREAKS, due: BREAKS, arrive: ARRIVE, slices });
 function drawn(year: number, long: boolean, items: string[]): Design {
   const d = year === M.FIRST ? M.lancer(long) : M.blank(year, long, M.techAt(BREAKS, year));
   for (const id of items.filter((i) => M.item(i).from <= year)) { const i = M.item(id); d.weight += i.lb; d.gear += M.each(d, id); d.items.push(id); d.bill += (i.dev / 2) * (i.each ? M.each(d, id) / i.each : 1); }
@@ -22,5 +22,5 @@ const k = (n: number) => `$${Math.round(n / 1000).toLocaleString('en-US')}k`, ta
 if (process.argv.includes('--csv')) console.log([Object.keys(rows[0]!).join(','), ...rows.map((r) => Object.values(r).map((v) => (Number.isInteger(v) ? v : v.toFixed(2))).join(','))].join('\n'));
 else {
   console.log('### Prices of a plane begun that year\n\n' + table(['Year', 'Technology', 'Plain light', 'Plain heavy', 'Equipped light', 'Congress’s limit for it', 'Plain light, mph', 'Rival, mph'], rows.map((r) => [r.year, r.tech.toFixed(1), k(r.light), k(r.heavy), k(r.full), k(r.limit), r.mph, r.rival])));
-  console.log('\n### Budgets, and what has to be matched\n\n' + table(['Year', 'Support 3', 'Support 6', 'Support 9', 'Equipped light planes a year, at 6', 'First crisis', 'Second crisis', 'War'], rows.map((r) => [r.year, `$${r.low}M`, `$${r.mid}M`, `$${r.high}M`, r.buys, r.first, r.year > M.FIRST ? r.second : '–', r.year > M.FIRST + 1 ? r.war : '–'])));
+  console.log('\n### Budgets, and what has to be matched\n\n' + table(['Year', '3 slices', '6 slices', '9 slices', 'Equipped light planes a year, with 6', 'First crisis', 'Second crisis', 'War'], rows.map((r) => [r.year, `$${r.low}M`, `$${r.mid}M`, `$${r.high}M`, r.buys, r.first, r.year > M.FIRST ? r.second : '–', r.year > M.FIRST + 1 ? r.war : '–'])));
 }

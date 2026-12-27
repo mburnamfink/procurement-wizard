@@ -91,8 +91,16 @@ _Avoid_: Reliability, availability, serviceability
 A plane with so much fitted that it's hardly ever Ready.
 
 **Kind of War**:
-What a Crisis or the war demands: Bomber Interception, a Dogfight, the Long Way, a Crowded Front or a Small War. The last war has two halves, one of each kind, and both have to be won.
+What a Crisis or the war demands: Bomber Interception, a Dogfight, the Long Way, a Crowded Front or a Small War. The last war has two halves, one of each kind, and both have to be won. A Poacher can add a third, or take one away.
 _Avoid_: Need, scenario, theater
+
+**Slice**:
+A tenth of the defense budget. The player's slices set each year's money, and are the score at the end.
+_Avoid_: Support, budget share, approval
+
+**Poacher**:
+Another service's program that wants to take over one of the kinds of war. The player can assist it, let it be or sabotage it. Only for code and docs: players see the program's own name.
+_Avoid_: Rival (that's the enemy), competitor
 
 **Research**:
 Money paid for one year to the engine or wing people, to bring their next Breakthrough a year closer.

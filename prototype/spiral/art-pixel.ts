@@ -63,7 +63,7 @@ export function pixelPlane(d: Design): string {
   return g.svg(`The ${d.name} from above, weight ${d.weight.toLocaleString('en-US')} pounds${has('crew') ? ', with two seats' : ''}`);
 }
 
-interface Look { skin: [string, string]; hair: string; coat: string; trim: string; wall: string; style: 'swept' | 'cap' | 'bun' | 'slick' | 'crop'; cap?: string; glasses?: boolean; mustache?: boolean; grin?: boolean; medals?: boolean; tie?: string }
+interface Look { skin: [string, string]; hair: string; coat: string; trim: string; wall: string; style: 'swept' | 'cap' | 'bun' | 'slick' | 'crop' | 'beret'; cap?: string; glasses?: boolean; mustache?: boolean; grin?: boolean; medals?: boolean; tie?: string }
 const LOOK: Record<Who, Look> = {
   crandall: { skin: ['#f3c7a0', '#dfa27c'], hair: '#fbf8ee', coat: '#4b6fb3', trim: WHITE, tie: RED, wall: '#f6d58a', style: 'swept', grin: true },
   thackeray: { skin: ['#d99c74', '#b87a58'], hair: '#6b4c35', coat: '#5f8f5a', trim: GOLD, wall: '#bfe3c0', style: 'cap', cap: '#4c7548', mustache: true, medals: true },
@@ -72,6 +72,7 @@ const LOOK: Record<Who, Look> = {
   whitehouse: { skin: ['#f7d3b2', '#e0ab88'], hair: '#9a6638', coat: '#5d5a78', trim: WHITE, tie: '#4b6fb3', wall: '#fff0c9', style: 'slick' },
   okafor: { skin: ['#7d4f36', '#613a28'], hair: '#2c2230', coat: '#7f9b56', trim: WHITE, wall: '#c8ecf5', style: 'crop' },
   lyle: { skin: ['#fbd6b4', '#e6ae8c'], hair: '#f0bd45', coat: '#c2517a', trim: WHITE, tie: GOLD, wall: '#ffd3cf', style: 'slick', grin: true },
+  colonel: { skin: ['#c68a62', '#a56d4a'], hair: '#4a3528', coat: '#7d8a4e', trim: '#4c7548', wall: '#cfe6b8', style: 'beret', cap: '#2f7a4c', medals: true },
   admiral: { skin: ['#cb8f6a', '#a96f50'], hair: '#cfcbd8', coat: '#2f3d70', trim: GOLD, wall: '#a9dfe6', style: 'cap', cap: WHITE, mustache: true, medals: true },
 };
 /** A visitor: a very large head on a small, important body. They close their eyes once they've had their answer. */
@@ -83,12 +84,13 @@ export function pixelPortrait(who: Who, answered: boolean): string {
   g.oval(X, 19, 14, 13, l.hair, (_, y) => y < (l.style === 'bun' ? 25 : 21));
   g.oval(X, 21, 12, 12, skin); g.oval(X - 13, 23, 1.5, 2.5, skin); g.oval(X + 13, 23, 1.5, 2.5, skin); g.oval(X, 21, 12, 12, shade, (_, y) => y > 30);
   if (l.style === 'cap') { g.oval(X, 10, 15, 7, l.cap!, (_, y) => y < 12); g.rect(6, 12, 28, 2, LINE); g.oval(X, 14, 11, 2, DARK, (_, y) => y >= 14); g.oval(X, 8, 2, 2, GOLD); }
+  else if (l.style === 'beret') { g.oval(X - 2, 9, 15, 6, l.cap!, (_, y) => y < 12); g.oval(X - 13, 12, 4, 3, l.cap!); g.rect(8, 12, 24, 2, LINE); g.rect(26, 7, 3, 4, GOLD); }
   else if (l.style === 'crop') g.oval(X, 13, 12, 6, l.hair, (_, y) => y < 14);
   else if (l.style === 'bun') g.oval(X, 13, 12, 6, l.hair, (x, y) => y < 13 + Math.abs(x - X) / 4);
   else if (l.style === 'swept') { g.oval(X, 11, 14, 7, l.hair, (x, y) => y < 12 + (x < X ? 3 : 0)); g.oval(X + 5, 5, 7, 3, l.hair); }
   else g.oval(X, 12, 13, 6, l.hair, (x, y) => y < 11 + (x > X ? (x - X) / 3 : 0));
   g.outline();
-  if (l.style !== 'cap') g.rect(14, l.style === 'swept' ? 4 : 8, 7, 1, l.hair === '#fbf8ee' ? '#e0d8ec' : '#ffffff55');
+  if (l.style !== 'cap' && l.style !== 'beret') g.rect(14, l.style === 'swept' ? 4 : 8, 7, 1, l.hair === '#fbf8ee' ? '#e0d8ec' : '#ffffff55');
   // The face
   for (const x of [13, 24]) {
     if (answered) { g.rect(x, 23, 4, 1, LINE); g.px(x, 22, LINE); g.px(x + 3, 22, LINE); }

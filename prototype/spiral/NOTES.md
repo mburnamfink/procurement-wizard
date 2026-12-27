@@ -10,6 +10,16 @@ Throwaway. Run `npm run prototype`. Rules are in `model.ts`, the page is in `mai
 
 **Art:** the plane is drawn from above (`art-top.ts`). To go back to the side view, change `ART` in `main.ts` to `'side'`, or add `?art=side` to the address to compare.
 
+**Twenty-fifth version (rules 25):** slices replace support, and Special Forces turn up between 1952 and 1954 and ask for the small wars ([ADR 0033](../../docs/adr/0033-slices-and-poachers.md)). The same bot, building whatever suits, in the 232 of 240 campaigns where they appeared before the war:
+
+| Answer | Wins | If a small war was half of the war | If not | Slices at the end | Won with 7 or more |
+|---|---|---|---|---|---|
+| Help | 55% | 71% | 47% | 5.2 | 19% |
+| Leave alone | 53% | 59% | 51% | 5.9 | 27% |
+| Undercut | 53% | 55% | 51% | 5.9 | 23% |
+
+In 16% of campaigns, only one of the three answers won: help 6%, leave alone 3%, undercut 7%. The first numbers were very different: undercutting won 16%. A campaign without Special Forces plays exactly as it did under rules 24, checked over 60 seeds. Not played yet.
+
 **Twenty-fourth version (rules 24):** Congress's limit is now 1.35 times a plain plane *with that year's best gun and a gunsight*, and going over it brings a warning first. The order is cut only if the price is still over a year later. With a simple bot that says yes to everybody and fits a bigger engine whenever it can:
 
 | Plane | Cut within a year of arriving, before | Now | Ever cut, before | Now |

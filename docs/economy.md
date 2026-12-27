@@ -13,13 +13,13 @@ This page has spoilers.
 
 ## Formulas
 
-`t` is years since 1949, `B` is breakthroughs so far, and `S` is support from 0 to 10. Money is in millions unless it says otherwise.
+`t` is years since 1949, `B` is breakthroughs so far, and `S` is slices of the budget held, from 0 to 10. Money is in millions unless it says otherwise.
 
 | What | Formula |
 |---|---|
 | Technology | `T = 0.35 t + 1.73 B` |
 | Congress's budget | `40 (1 + 0.25 t)(1 + 0.2 B) + 3 (1 + 0.1 t) S` |
-| What one support is worth | `3 (1 + 0.1 t)` a year |
+| What one slice is worth | `3 (1 + 0.1 t)` a year |
 | Upkeep | a tenth of the price of each plane, each year. Half that in the Guard |
 | Price of a plane | `weight × P(T) + 11 × thrust + 24,000 + equipment`, in dollars, then `+ design bill ÷ planes on order` |
 | Plain light plane | `thrust = E(T)`, `weight = 6,700 + 0.62 × thrust` |
@@ -29,11 +29,13 @@ This page has spoilers.
 | Congress's limit | `1.35 ×` the price of a plain plane with that year's best gun and a gunsight. After each cut: 1.75, 2.3, then 3.2 |
 | Planes on order | 800, then 600, 400, 250 and 120 after each cut |
 | Buying unfinished | 1.25 times the price |
-| Clean sheet | $8M a year for two years, and 2 support |
+| Clean sheet | $8M a year for two years, and 2 slices |
 | Research | a third of Congress's budget for one year |
 | First crisis | `150 + 40 t` planes |
 | Second crisis | `260 + 60 (t − 1)` planes |
 | War | `820 + 50 (year − 1953)` planes, and never fewer than 820. Half go to each kind of war |
+| Helping another service | −1 slice for good. If its fight was half of the war, the war is 75% of its size, all of it in the other half |
+| Undercutting another service | +1 slice, and 20% of Congress's budget a year. Its fight adds 25% of the usual size to a crisis, or 12.5% of the whole war |
 | Chance each year | 10, 25, 45, 70 and 100%, starting again after each fight |
 
 Engine thrust `E`, dollars a pound `P` and wing speed in mph, at each whole level of technology, with straight lines in between:
@@ -46,7 +48,7 @@ Engine thrust `E`, dollars a pound `P` and wing speed in mph, at each whole leve
 
 ## The average campaign
 
-Breakthroughs in 1951, 1954 and 1957, and support 6 unless it says otherwise. Each breakthrough can be up to a year earlier or later. "Equipped" means the year's best gun, a gunsight, tooling, easy maintenance and the all-moving tail, designed in from the start.
+Breakthroughs in 1951, 1954 and 1957, and 6 slices unless it says otherwise. Each breakthrough can be up to a year earlier or later. "Equipped" means the year's best gun, a gunsight, tooling, easy maintenance and the all-moving tail, designed in from the start.
 
 ### Prices of a plane begun that year
 
@@ -68,7 +70,7 @@ Breakthroughs in 1951, 1954 and 1957, and support 6 unless it says otherwise. Ea
 
 ### Budgets, and what has to be matched
 
-| Year | Support 3 | Support 6 | Support 9 | Equipped light planes a year, at 6 | First crisis | Second crisis | War |
+| Year | 3 slices | 6 slices | 9 slices | Equipped light planes a year, with 6 | First crisis | Second crisis | War |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1949 | $49M | $58M | $67M | 290 | 150 | – | – |
 | 1950 | $60M | $70M | $80M | 263 | 190 | 260 | – |
@@ -88,4 +90,4 @@ Breakthroughs in 1951, 1954 and 1957, and support 6 unless it says otherwise. Ea
 
 - **The Rival's speed falls behind.** From 1951 a new plain plane is faster than anything it flies. Its Thresher and Harvester are based on real planes, and the player's later planes are not. This matters most in a dogfight, and is one reason late planes feel strong.
 - **Breakthrough years are cliffs.** A plane begun in the year of one costs 45 to 120% more than one begun the year before. The budget jumps by a fifth to a third.
-- **Support matters less later.** Going from 3 to 9 adds 37% to the 1949 budget and 14% to the 1961 one.
+- **A slice matters less later.** Going from 3 to 9 adds 37% to the 1949 budget and 14% to the 1961 one.
