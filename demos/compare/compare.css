@@ -1,0 +1,319 @@
+/* Only for the demos. The game's own style does the rest. */
+:root {
+  --one: #6b6088;
+  --a: #e0561a;
+  --b: #257de0;
+}
+header.demo,
+main.demo {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 14px 16px;
+}
+header.demo {
+  position: static;
+  display: block;
+  max-width: none;
+}
+header.demo > * {
+  max-width: 1168px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.tabs.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 12px;
+  color: var(--ink);
+}
+.about {
+  max-width: 75ch;
+  margin: 0 4px 10px;
+  font-size: 17px;
+}
+main.demo .panel {
+  margin-bottom: 18px;
+}
+.phead,
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+}
+.phead {
+  justify-content: space-between;
+}
+.seg {
+  display: inline-flex;
+}
+.seg button {
+  margin: 0;
+  min-height: 40px;
+}
+.seg button.on,
+.chips > button.on {
+  background: var(--night);
+  color: #fff;
+}
+.row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(126px, 1fr);
+  gap: 10px;
+  overflow-x: auto;
+  padding: 6px;
+}
+.thumb {
+  margin: 0;
+  padding: 6px;
+  text-align: center;
+  display: block;
+}
+.thumb .tname {
+  display: block;
+  font-weight: 700;
+}
+.thumb.isa,
+.thumb.isb {
+  outline: 4px solid var(--a);
+  outline-offset: -2px;
+}
+.thumb.isb {
+  outline-color: var(--b);
+}
+.spider {
+  display: block;
+  overflow: visible;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+.spider.big {
+  max-width: 520px;
+}
+.spider.small {
+  max-width: 130px;
+}
+.web {
+  fill: none;
+  stroke: #ddd0b0;
+}
+line.web.hot {
+  stroke: #d9a514;
+  stroke-width: 3;
+}
+.ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.shape {
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  fill-opacity: 0.2;
+}
+.shape.one {
+  stroke: var(--one);
+  fill: var(--one);
+}
+.shape.a {
+  stroke: var(--a);
+  fill: var(--a);
+}
+.shape.b {
+  stroke: var(--b);
+  fill: var(--b);
+}
+.shape.next {
+  stroke: var(--ink);
+  fill: none;
+  stroke-dasharray: 6 5;
+}
+.dot {
+  stroke: var(--sheet);
+  stroke-width: 2;
+}
+.dot.a {
+  fill: var(--a);
+}
+.dot.b {
+  fill: var(--b);
+}
+.axis rect {
+  fill: transparent;
+}
+.axis text {
+  font: inherit;
+  font-size: 15px;
+  fill: var(--ink);
+}
+.axis text.hot {
+  font-weight: 700;
+}
+.axis.lit rect,
+tr.lit > * {
+  background: #ffe9a0;
+  fill: #ffe9a0;
+}
+.warkind {
+  background: var(--gold);
+  color: var(--ink);
+  padding: 0 5px;
+  font-size: 14px;
+  font-weight: 400;
+}
+.ringkey i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+.mark {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 5px;
+  background: var(--b);
+}
+.mark.a {
+  background: var(--a);
+  border-radius: 50%;
+}
+.detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+.numbers {
+  width: 100%;
+}
+.numbers th,
+.numbers td {
+  text-align: left;
+  padding: 5px 6px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 6px 2px;
+}
+.chips > button {
+  margin: 0;
+}
+.bench {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 18px;
+  align-items: start;
+}
+.parts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 4px;
+}
+.parts button {
+  margin: 0;
+}
+.parts button.on {
+  background: #ffe9a0;
+}
+.parts span {
+  display: block;
+  font-size: 13.5px;
+}
+.whatif {
+  min-height: 3em;
+  text-align: center;
+}
+.ringside {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 3fr);
+  gap: 12px;
+  align-items: center;
+  text-align: center;
+}
+.who {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.who button {
+  margin: 0;
+  min-width: 44px;
+  text-align: center;
+}
+.c1 .pixel {
+  transform: scaleX(-1);
+}
+.verdict {
+  font-size: 18px;
+  margin: 8px 0;
+}
+.tug {
+  width: 100%;
+  table-layout: fixed;
+}
+.tug td,
+.tug th {
+  padding: 3px 6px;
+  border: 0;
+  text-align: center;
+}
+.tug .win {
+  font-weight: 700;
+}
+.tug .bar {
+  width: 27%;
+}
+.tug .bar i {
+  display: block;
+  height: 14px;
+  background: var(--a);
+}
+.tug .l i {
+  margin-left: auto;
+}
+.tug .r i {
+  background: var(--b);
+}
+@media (max-width: 899px) {
+  .detail,
+  .bench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bench .stick {
+    order: -1;
+  }
+  .ringside {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ringside .mid {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .who {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .who h2 {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .tug .bar {
+    width: 20%;
+  }
+  .tug,
+  .numbers {
+    font-size: 14px;
+  }
+}
+
+.seg .mark {
+  outline: 2px solid var(--sheet);
+}
