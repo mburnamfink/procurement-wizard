@@ -30,3 +30,7 @@ npm run sim      # bots play about a thousand campaigns
 Add `?seed=4` to the address to play a particular campaign.
 
 [docs/rules.md](docs/rules.md) explains the older game's rules and assumptions, with spoilers. [docs/playtests.md](docs/playtests.md) records how each version played, and [docs/adr/](docs/adr/) why things were decided. [docs/plan.md](docs/plan.md) says what to build next. Terms are in [CONTEXT.md](CONTEXT.md).
+
+## License
+
+[MIT](LICENSE)
