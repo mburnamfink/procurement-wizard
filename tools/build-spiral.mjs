@@ -9,7 +9,7 @@ await build({
   configFile: false,
   base: './',
   logLevel: 'warn',
-  build: { outDir: dir, emptyOutDir: true, modulePreload: false, target: 'es2022' },
+  build: { outDir: dir, emptyOutDir: true, assetsInlineLimit: 1e6, modulePreload: false, target: 'es2022' },
 });
 const read = (file) => fs.readFileSync(path.join(dir, file), 'utf8');
 const html = read('index.html')

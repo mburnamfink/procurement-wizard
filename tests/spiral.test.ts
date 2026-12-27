@@ -20,3 +20,13 @@ it('won’t let a year end while a visitor is waiting', () => {
   const s = { ...M.act(M.newGame(3), { t: 'choose', heavy: false }), visitor: 'radar', answer: null };
   expect(M.refuse(s, { t: 'submit' })).toBe('You still have a decision to make');
 });
+it.each([1951, 1954, 1957])('leaves a normally equipped plane begun in %i room under Congress’s limit', (begun) => {
+  const s = { ...M.act(M.newGame(3), { t: 'choose', heavy: false }), year: begun };
+  for (const long of [false, true]) { const d = M.act(s, { t: 'clean', long, items: [begun >= 1956 ? 'gatling' : 'cannon', 'tooling', 'hardy', 'tail', 'sight'] }).next!; expect(M.price(d) / M.limit(d)).toBeLessThan(0.9); }
+});
+it('has Congress warn about a price for a year before it cuts the order', () => {
+  let s: M.State = { ...M.act(M.newGame(3), { t: 'choose', heavy: false }), visitor: null, support: 10 };
+  s = { ...s, crises: s.crises.map((c) => ({ ...c, year: 1990 })), plane: { ...s.plane, gear: 200000 } };
+  s = M.act(s, { t: 'submit' }); expect(s.plane).toMatchObject({ warned: true, plan: 800 });
+  s = M.act({ ...M.act(s, { t: 'read' }), visitor: null }, { t: 'submit' }); expect(s.plane.plan).toBe(600);
+});

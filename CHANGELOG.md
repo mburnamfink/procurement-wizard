@@ -6,7 +6,11 @@ Each version is a git tag, so an old one can always be played: `git checkout v0.
 
 ## Unreleased
 
-Rules 23. Logs from v0.2 only replay on v0.2.
+Rules 24. Logs from v0.2 only replay on v0.2.
+
+- **Pixel art.** Planes, people and windows now look like an old console role-playing game. Each new plane has its own color, and equipment still shows on it. Add `?art=top` to the address for the old planes.
+- **Fairer prices for later planes.** Congress compared every plane with one that had no gun, so the second, third and fourth were nearly over the limit the day they arrived. It now expects a cannon and a gunsight, and gives a year's warning before it cuts the order.
+- Planes keep improving, and getting dearer, after 1957. They used to stop.
 
 - **Harder.** The war is about a quarter to a third bigger. Crises now grow every year too, so a late one is no longer easy. The owner won three campaigns in a row on v0.2 without much thought.
 - **The five kinds of war are closer in difficulty.** Dogfights and crowded fronts are a little easier for their size, and bomber interception and the Long Way a little harder.

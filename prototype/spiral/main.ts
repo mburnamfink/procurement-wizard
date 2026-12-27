@@ -1,9 +1,10 @@
 /** PROTOTYPE, throwaway. The page around model.ts. */
 import './style.css';
-import { portrait } from '../../src/ui/art.ts';
+import './pixel.css';
 import * as M from './model.ts';
 import { side } from './art-side.ts';
 import { above } from './art-top.ts';
+import { pixelPlane, pixelPortrait } from './art-pixel.ts';
 import { INK, RED } from './art-ink.ts';
 import { lessons, type Lessons, type Result } from './whatif.ts';
 import type { Act, Design, Fix, Need, State } from './model.ts';
@@ -78,9 +79,9 @@ function btn(a: Act, label: string, cls = '', forced = false): string {
   return `<button class="${cls}" data-act='${JSON.stringify(a)}' ${no || forced ? `disabled title="${no ?? ''}"` : ''}>${label}</button>`;
 }
 
-// ---- The plane. To go back to the side view for good, change 'top' to 'side' here. `?art=side` does it for one visit.
-const ART: 'top' | 'side' = 'top';
-const draw = (new URLSearchParams(location.search).get('art') ?? ART) === 'side' ? side : above;
+// ---- The plane. The older drawings are still here to compare: add `?art=top` or `?art=side` to the address.
+const ART = new URLSearchParams(location.search).get('art');
+const draw = ART === 'side' ? side : ART === 'top' ? above : pixelPlane;
 
 // ---- Pages
 function start(): string {
@@ -102,7 +103,7 @@ function start(): string {
     <ul><li>Support is your budget. Run out and you lose the game.</li>
     <li>People will come to you with their own ideas for planes. Sometimes they’re bad.</li>
     <li>You can defer an idea by promising to study it. Studies cost money every year, and breaking a promise really hurts.</li>
-    <li>Each plane has a maximum price. Exceed it and Congress will cut the number you can buy.</li>
+    <li>Each plane has a maximum price. Stay over it for two years and Congress will cut the number you can buy.</li>
     <li>You can save money for a plane on the drawing board.</li></ul></div></div>
     <p class="fact">The weights, speeds and prices are based on real American fighters of the 1950s. The light Lancer is very nearly an F-86A.</p>
     <div class="acts"><button class="main big" data-new>Go to work</button></div></section></main>`;
@@ -207,7 +208,7 @@ function visitor(g: State): string {
   if (!g.visitor) return '<section class="panel"><h2>A visitor</h2><p>Nobody. You check the corridor twice.</p></section>';
   if (g.visitor === 'contest') return contest(g);
   const v = M.item(g.visitor), a = g.answer, d = M.drawing(g);
-  return `<section class="panel"><h2>A visitor</h2><div class="visitor ${a ? 'done' : ''}"><div class="face">${portrait(v.who, !!a)}</div><div><h3>${v.by}</h3><p class="say">${md(v.say)}</p>
+  return `<section class="panel"><h2>A visitor</h2><div class="visitor ${a ? 'done' : ''}"><div class="face">${pixelPortrait(v.who, !!a)}</div><div><h3>${v.by}</h3><p class="say">${md(v.say)}</p>
     ${a ? `<p class="reply">${md(a === 'fit' ? v.card : a === 'later' ? v.later : v.no)}</p>${undoBtn('answer')}` : `<p><b>Wants: ${v.name[0]!.toLowerCase() === '2' ? v.name : v.name.replace(/^[A-Z](?=[a-z ])/, (c) => c.toLowerCase())} on the ${d.name}.</b> ${about(v.id)}.${useful(g, v.id)}</p><div class="rowbtns">
       ${M.aboard(d, v.id) ? btn({ t: 'answer', a: 'fit' }, `<span>Tell them ${d.items.includes(v.id) ? 'it’s already aboard' : 'it already has something better'}</span><span class="fact good">Costs nothing. Support +${v.likes ?? 1}</span>`) : feature(g, { t: 'answer', a: 'fit' }, 'Fit it', '')}
       ${M.aboard(d, v.id) ? '' : btn({ t: 'answer', a: 'later' }, `<span>“It’ll be in the next version”</span><span class="fact">A study: <b class="bad">$${M.studies(g, 1) - M.studies(g)}M a year</b>, from now until it’s aboard. If it isn’t by ${g.year + 3}: support −3, or ${less(g, 3)}</span>`)}
@@ -222,7 +223,7 @@ function owed(g: State): string {
 function contest(g: State): string {
   const a = g.answer, d = M.drawing(g);
   const row = (id: 'legs' | 'climb', label: string) => feature(g, { t: 'answer', a: id }, label, `${about(id)}.`);
-  return `<section class="panel"><h2>Two visitors, both at once</h2><div class="visitor ${a ? 'done' : ''}"><div class="face">${portrait('oakes', !!a)}${a ? '' : portrait('thackeray', false)}</div><div><h3>Gen. Oakes and Gen. Thackeray</h3><p class="say">“It should go <em>further</em>,” says General Oakes. “It should go <em>up</em>,” says General Thackeray. They’ve arranged a contest, for Saturday. There’s a cup. Each has already had his name put on it.</p>
+  return `<section class="panel"><h2>Two visitors, both at once</h2><div class="visitor ${a ? 'done' : ''}"><div class="face">${pixelPortrait('oakes', !!a)}${a ? '' : pixelPortrait('thackeray', false)}</div><div><h3>Gen. Oakes and Gen. Thackeray</h3><p class="say">“It should go <em>further</em>,” says General Oakes. “It should go <em>up</em>,” says General Thackeray. They’ve arranged a contest, for Saturday. There’s a cup. Each has already had his name put on it.</p>
     ${a ? `<p class="reply">${a === 'legs' ? 'General Oakes wins the cup. General Thackeray says it’s a long way to go for a cup.' : a === 'climb' ? 'General Thackeray wins the cup. General Oakes says it came down again awfully soon.' : 'You cancel Saturday. They leave together, which is worse.'}</p>${undoBtn('answer')}` : `<p><b>The ${d.name} can be built to win one of them.</b></p><div class="rowbtns">${row('legs', 'Build it for range')}${row('climb', 'Build it for climb')}${btn({ t: 'answer', a: 'no' }, `<span>Cancel the contest</span><span class="fact">${costs(g, 1)}</span>`)}</div>`}</div></div></section>`;
 }
 function stats(d: Design): string {

@@ -15,6 +15,24 @@ The browser saves every decision, so a whole campaign can be replayed.
 - It replays only on the rules it was played with. Raise `RULES` in `src/core/rules.ts` when a change breaks old logs, and note the commit here.
 - `2-owner-act-one.json` is from rules 1. Replay it from commit `c7268c0`, using the script from the commit after it.
 
+## 15. The owner, v0.2 again
+
+No log.
+
+**What they said**
+
+- Prices don't seem to rise at the right rate. Congress gets angry about overruns at once on the third and fourth planes.
+- The look is a default. It should be cute pixel art, like a Japanese role-playing game.
+- They'd like formulas for prices and budgets in every year, and a roadmap to the end of the Cold War.
+
+**What the measurements showed**
+
+- Congress's limit was based on a plane with no gun. A light one with normal equipment was at 94 to 102% of it from 1951 on, and a simple bot had 55 to 64% of its later planes cut within a year.
+
+**What changed:** the limit and a warning (rules 24), pixel art, [economy.md](economy.md) and [roadmap.md](roadmap.md).
+
+**Lesson:** a limit has to be set against what players really build.
+
 ## 14. The owner, v0.2
 
 [Log](playtests/14-owner-spiral.json), rules 22. **A victory** in 1958: 1,157 against 820, and Secretary of Defense. The third win in a row. Replay it on `v0.2`.

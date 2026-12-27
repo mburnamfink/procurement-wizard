@@ -3,7 +3,7 @@
  *  Weights are in pounds, thrust in pounds, speed in mph, climb in feet a minute, prices in dollars, budgets in $M.
  *  FIGURES.md says which numbers are real. */
 /** Raise this when a change breaks old logs. */
-export const RULES = 23;
+export const RULES = 24;
 /** The kinds of war. Each is a real one: NORAD, Korea, Vietnam, the German war that never came, and Malaya or Algeria. */
 export type Need = 'pole' | 'dogfight' | 'long' | 'front' | 'small';
 export type Who = 'crandall' | 'thackeray' | 'oakes' | 'pruitt' | 'whitehouse' | 'okafor' | 'lyle' | 'admiral';
@@ -58,7 +58,7 @@ export const corner = (id: string) => CORNERS.find((c) => c.id === id)!;
 
 /** What a design can have at each level of technology: engine thrust, how fast the wing can go, and what a pound of it costs.
  *  The level creeps up every year, and jumps with each breakthrough. */
-const THRUST = [5200, 7500, 13000, 15500, 16000, 17000, 19500, 23000, 24500], WING = [730, 765, 805, 850, 950, 1080, 1200, 1300, 1380], POUND = [10, 12, 16, 21, 26, 32, 38, 44, 50];
+const THRUST = [5200, 7500, 13000, 15500, 16000, 17000, 19500, 23000, 24500, 26500, 28500], WING = [730, 765, 805, 850, 950, 1080, 1200, 1300, 1380, 1440, 1490], POUND = [10, 12, 16, 21, 26, 32, 38, 44, 50, 57, 64];
 const at = (xs: number[], tech: number) => { const t = Math.max(0, Math.min(xs.length - 1, tech)), i = Math.min(xs.length - 2, Math.floor(t)); return xs[i]! + (xs[i + 1]! - xs[i]!) * (t - i); };
 export const BREAKS = [
   { name: 'the big engine', rumor: 'The engine people are excited. They won’t say why. One of them has bought a hat.', head: 'THE ENGINE PEOPLE HAVE DONE IT', body: 'The new engine is twice the size of the old one and has broken every window in the building. They’re very happy.' },
@@ -75,7 +75,7 @@ export const ENGINES = [
   { name: 'A bigger engine', by: 1.23, lb: 1300, dev: 8, card: 'Given a bigger engine, to carry the afterburner.' }, { name: 'The engine from a bomber', by: 1.2, lb: 1900, dev: 12, card: 'Given the engine from a bomber. The bomber has asked after it.' },
 ];
 
-export interface Design { name: string; begun: number; tech: number; long: boolean; retool: number; marks: number; sold: string; friends: string[]; thrust: number; weight: number; frame: number; fuel: number; engines: number; items: string[]; faults: string[]; gear: number; bill: number; plan: number; built: number; asked: string[] }
+export interface Design { name: string; begun: number; tech: number; long: boolean; retool: number; marks: number; sold: string; friends: string[]; thrust: number; weight: number; frame: number; fuel: number; engines: number; items: string[]; faults: string[]; gear: number; bill: number; plan: number; built: number; asked: string[]; warned?: boolean }
 /** `turn` is degrees a second, `load` is pounds of bombs, and `ready` is the share that can fly on a given day. */
 export interface Stats { speed: number; climb: number; radius: number; kills: [number, number]; gun: string; turn: number; load: number; ready: number }
 export interface Batch extends Stats { name: string; mark: string; year: number; n: number; items: string[]; faults: string[]; keep: number; friends: string[]; d: Design; early?: boolean; away?: boolean; guard?: boolean; since?: number }
@@ -143,8 +143,14 @@ export const price = (d: Design) => Math.round((unit(d) + (d.bill * 1e6) / d.pla
 /** What a heavy plane is for: a bigger engine, a radar in the nose that sees further, more on its racks, and room to get at the gadgets. */
 export const HEAVY = { thrust: 1.2, radar: 1.6, racks: 5000, fuss: 0.5 };
 export const blank = (begun: number, long: boolean, tech = 0): Design => { const T = Math.round((at(THRUST, tech) * (long ? HEAVY.thrust : 1)) / 50) * 50, w = Math.round((6700 + 0.62 * T) * (long ? 1.15 : 1) / 10) * 10; return { name: '', begun, tech, long, retool: 0, marks: 0, sold: '', friends: [], thrust: T, weight: w, frame: w + (long ? 5000 : 2500), fuel: Math.round(w * (long ? 0.42 : 0.28)), engines: 0, items: [], faults: [], gear: 0, bill: 8, plan: 800, built: 0, asked: [] }; };
-/** The price at which Congress cuts the order: so many times what a plain plane of that year and size costs. */
-export const limit = (d: Design) => Math.round((price(blank(d.begun, d.long, d.tech)) * OVER[PLANS.indexOf(d.plan)]!) / 1000) * 1000;
+/** What Congress thinks a plane of that year and size should cost: a plain one with that year's best gun and a gunsight, once there are any. */
+export function expected(d: Design): number {
+  const e = blank(d.begun, d.long, d.tech);
+  for (const id of [d.begun >= item('gatling').from ? 'gatling' : 'cannon', 'sight']) if (item(id).from <= d.begun) { e.items.push(id); e.weight += item(id).lb; e.gear += each(e, id); }
+  return price(e);
+}
+/** The most Congress will pay without complaining: so many times what it expected. It warns you first, and cuts the order if you're still over a year later. */
+export const limit = (d: Design) => Math.round((expected(d) * OVER[PLANS.indexOf(d.plan)]!) / 1000) * 1000;
 export const drawing = (s: State) => s.next ?? s.plane;
 /** Two in three of the Guard's planes are ready when the war comes. The rest are in pieces in a hangar somewhere. */
 export const flying = (b: { n: number; ready: number; guard?: boolean; early?: boolean; away?: boolean }) => b.away ? 0 : Math.round(b.n * (b.guard ? 2 / 3 : 1) * (b.early ? EARLY.fly : 1) * b.ready);
@@ -620,7 +626,12 @@ function submit(s: State): void {
     } else if (due === s.year) news.push({ head: `CONGRESS HAS HEARD ABOUT ${b.name.toUpperCase()}`, tone: 'good', body: `You’ve had it since ${y}. Congress has now seen what the Rival might do with it, and found **$${more}M a year** more. It would like to know why nobody told it.` });
   });
   const q = s.plane, usd = (n: number) => `$${n.toLocaleString('en-US')}`;
-  if (price(q) > limit(q)) {
+  if (price(q) <= limit(q)) q.warned = false;
+  else if (!q.warned) {
+    q.warned = true;
+    news.push({ head: `CONGRESS HAS SEEN THE PRICE OF THE ${q.name.toUpperCase()}`, tone: 'bad', body: `It’s ${usd(price(q))} each, and Congress won’t pay more than **${usd(limit(q))}**. You have **this year** to bring it down. If it’s still over next year, they’ll buy ${PLANS[PLANS.indexOf(q.plan) + 1]!} instead of ${q.plan}, and each one will cost more.` });
+  } else {
+    q.warned = false;
     const was = q.plan, cost = price(q); q.plan = PLANS[PLANS.indexOf(q.plan) + 1]!;
     news.push({ head: `CONGRESS CUTS THE ${q.name.toUpperCase()}`, tone: 'bad', body: `At ${usd(cost)} each, it’s too expensive, so Congress will buy ${q.plan} instead of ${was}. ${q.built >= q.plan ? `You already have ${q.built}, so **the line has closed**. Only a clean sheet will get you more planes.` : `The cost of designing it is now shared among fewer planes, so **each one now costs ${usd(price(q))}.** Congress is shocked by the price.`}` });
     note(s, q, `Congress cut the order from ${was} to ${q.plan}, because of the price. This raised the price.`);

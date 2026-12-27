@@ -10,6 +10,17 @@ Throwaway. Run `npm run prototype`. Rules are in `model.ts`, the page is in `mai
 
 **Art:** the plane is drawn from above (`art-top.ts`). To go back to the side view, change `ART` in `main.ts` to `'side'`, or add `?art=side` to the address to compare.
 
+**Twenty-fourth version (rules 24):** Congress's limit is now 1.35 times a plain plane *with that year's best gun and a gunsight*, and going over it brings a warning first. The order is cut only if the price is still over a year later. With a simple bot that says yes to everybody and fits a bigger engine whenever it can:
+
+| Plane | Cut within a year of arriving, before | Now | Ever cut, before | Now |
+|---|---|---|---|---|
+| Lancer | 7% | 0% | 69% | 69% |
+| Halberd | 64% | 0% | 65% | 39% |
+| Partisan | 56% | 0% | 56% | 23% |
+| Glaive | 55% | 0% | 57% | 12% |
+
+Technology goes up to level 10 (was 8, reached in 1957). The best bot wins 53% (was 52%). All the numbers for each year are in [economy.md](../../docs/economy.md). The art is in `art-pixel.ts` and `pixel.css`. Not played yet.
+
 **Twenty-third version (rules 23):** harder. The war is 820 planes in 1953 and 50 more a year (was 620 and 40). The first crisis is 150 planes in 1949 and 40 more a year (was always 170), and the second is 260 in 1950 and 60 more a year (was always 300). `EVEN` was retuned to bring the kinds of war closer together. Over 240 campaigns:
 
 | Bot | Rules 22 | Rules 23 |

@@ -17,7 +17,7 @@ async function play(name, viewport, seed) {
   page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
   const look = async (what) => {
     const [tall, wide] = await page.evaluate(() => [document.documentElement.scrollHeight / innerHeight, document.documentElement.scrollWidth > innerWidth + 1]);
-    if (wide) errors.push(`${name}: ${what} scrolls sideways`);
+    if (wide) errors.push(`${name}: ${what} scrolls sideways, because of ${await page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1).slice(0, 3).map((e) => `${e.tagName}.${e.className}`).join(', '))}`);
     if (tall > (longest[what] ?? 0)) { longest[what] = tall; await page.screenshot({ path: `captures/spiral-${name}-${what}.png`, fullPage: true }); }
   };
   await page.goto(`${file}?seed=${seed}`); await look('start');
